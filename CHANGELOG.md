@@ -109,3 +109,12 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Added forward-only embedded SQL schema migration `apps/backend/migrations/0001_initial_schema.sql` matching `docs/DATA_MODEL.md`.
 - Implemented `/healthz`, `/readyz`, `/metrics`, `/api/v1/capabilities`, `/api/v1/curriculum/tracks`, `/api/v1/curriculum/lessons/{id}`, `/api/v1/search`, `/api/v1/progress`, `/api/v1/progress/events`, RFC 9457 `application/problem+json` errors, and root `package.json` backend test/vet/build scripts.
 - Verified `go -C apps/backend vet ./...`, `go -C apps/backend test -race ./...`, and `kea-api.exe` build.
+
+
+## [2026-12-01] — Stage 5 / Phase 5 / S5-P5-SP2
+### Added
+- Created `apps/lab-agent` Go module (`cmd/kea-lab-agent`, `internal/preflight`, `internal/kinddriver`, `internal/ws`, `internal/server`).
+- Implemented strict Windows 11 Podman/`kind`/`kubectl` preflight diagnostics (`PODMAN_HYPERV_PERMISSION`, `PODMAN_SOCKET_UNREACHABLE`, `PODMAN_STORAGE_BUDGET_EXCEEDED` at >=26 GiB / 30 GiB cap).
+- Implemented ephemeral `kind` session manager applying Pod Security Standards (`restricted`), `ResourceQuota`, `LimitRange`, scoped temporary kubeconfigs, unsafe manifest blocker (`privileged`/`hostPID`/`hostNetwork`/`hostPath`), and 30-minute idle TTL reaper.
+- Implemented pure-stdlib RFC 6455 WebSocket PTY terminal endpoint enforcing strict `Origin` allowlisting, constant-time session token checks, and isolated allowlisted `kubectl` execution without invoking host shells.
+- Added `test:lab-agent`, `vet:lab-agent`, `build:lab-agent` scripts in `package.json`; verified `go vet`, `go test -race ./...`, and `kea-lab-agent.exe`.

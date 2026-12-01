@@ -14,7 +14,10 @@
     "test:e2e": "pnpm --filter @kea/web test:e2e",
     "test:backend": "go -C apps/backend test ./...",
     "vet:backend": "go -C apps/backend vet ./...",
-    "build:backend": "go -C apps/backend build -o ../../dist/kea-api.exe ./cmd/kea-api"
+    "build:backend": "go -C apps/backend build -o ../../dist/kea-api.exe ./cmd/kea-api",
+    "test:lab-agent": "go -C apps/lab-agent test ./...",
+    "vet:lab-agent": "go -C apps/lab-agent vet ./...",
+    "build:lab-agent": "go -C apps/lab-agent build -o ../../dist/kea-lab-agent.exe ./cmd/kea-lab-agent"
   },
   "engines": {
     "node": ">=22.0.0",

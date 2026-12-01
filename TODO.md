@@ -228,7 +228,22 @@
 - **Requirements**: `REQ-LAB-001`, `REQ-LAB-002`, `REQ-LAB-003`, `NFR-SEC-001`
 - **Dependencies**: `S5-P5-SP1` (`COMPLETED`)
 - **Tasks**:
-  - [ ] Implement Podman + `kind` preflight probe enforcing the hard 30 GB Podman storage budget and detailed Hyper-V/socket diagnostics (zero silent fallback).
-  - [ ] Build ephemeral `kind` cluster driver injecting Pod Security Standards (`restricted`), `ResourceQuota`, `LimitRange`, scoped kubeconfig isolation, and 30-min idle TTL reaper.
-  - [ ] Implement authenticated WebSocket PTY terminal endpoint (`/sessions/{id}/terminal`) with strict `Origin` validation and per-session token auth.
-  - [ ] Write unit tests covering 30 GB budget rejection, Podman-offline `503`, PSS manifest hardening, TTL reaper, and WebSocket Origin/auth enforcement (`go test -race ./...`).
+  - [x] Implement Podman + `kind` preflight probe enforcing the hard 30 GB Podman storage budget and detailed Hyper-V/socket diagnostics (zero silent fallback).
+  - [x] Build ephemeral `kind` cluster driver injecting Pod Security Standards (`restricted`), `ResourceQuota`, `LimitRange`, scoped kubeconfig isolation, and 30-min idle TTL reaper.
+  - [x] Implement authenticated WebSocket PTY terminal endpoint (`/sessions/{id}/terminal`) with strict `Origin` validation and per-session token auth.
+  - [x] Write unit tests covering 30 GB budget rejection, Podman-offline `503`, PSS manifest hardening, TTL reaper, and WebSocket Origin/auth enforcement (`go test -race ./...`).
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `go -C apps/lab-agent vet ./...` & `go -C apps/lab-agent test -race ./...` -> exited 0 across all 4 tested packages (`kinddriver` 62.8%, `preflight` 60.9%, `server` 66.4%, `ws` 59.7%).
+  - `go -C apps/lab-agent build -o ../../dist/kea-lab-agent.exe ./cmd/kea-lab-agent` -> compiled cleanly.
+
+### `S5-P5-SP3` — Remote Cluster Driver Interface, `/api/v1/labs/sessions` & Integration Tests
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Backend Engineer + Lab Infrastructure Engineer
+- **Complexity / Max Budget**: Medium / 120 min
+- **Requirements**: `REQ-LAB-001`, `REQ-LAB-002`, `REQ-LAB-003`, `NFR-SEC-001`
+- **Dependencies**: `S5-P5-SP2` (`COMPLETED`)
+- **Tasks**:
+  - [ ] Implement `/api/v1/labs/sessions` lifecycle endpoints (`POST`, `GET`, `DELETE`, `/apply`, `/verify`, and WebSocket `/terminal` proxy) in `apps/backend`.
+  - [ ] Implement `RuntimeDriver` abstraction supporting `local_kind` (delegating to `apps/lab-agent`) and `remote` (disposable microVM/remote cluster driver interface returning `503` when unconfigured — zero mock fallback).
+  - [ ] Add end-to-end Go HTTP/WS integration tests connecting `apps/backend` directly to a live `apps/lab-agent` test server, verifying real session flow and honest `503` diagnostics.
