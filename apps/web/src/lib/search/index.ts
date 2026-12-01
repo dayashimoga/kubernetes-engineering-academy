@@ -1,10 +1,22 @@
 import { getAllLessons, TRACKS } from '#lib/data/curriculum.ts';
+import { SIMULATORS } from '#lib/sim/engines.ts';
 import type { SearchDocument } from '#lib/types/learning.ts';
 
 export type SearchFilterKind = 'all' | SearchDocument['kind'];
 
 export function buildSearchCorpus(): SearchDocument[] {
 	const docs: SearchDocument[] = [];
+
+	for (const sim of SIMULATORS) {
+		docs.push({
+			id: `sim:${sim.id}`,
+			kind: 'diagram',
+			title: `${sim.title} (Interactive Simulator)`,
+			subtitle: `${sim.category} · ${sim.subtitle}`,
+			href: `/visuals/${sim.id}`,
+			keywords: [sim.trackCode, sim.category, sim.id, 'simulator', 'interactive']
+		});
+	}
 
 	for (const track of TRACKS) {
 		docs.push({

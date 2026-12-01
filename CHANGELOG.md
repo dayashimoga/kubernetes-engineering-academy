@@ -95,3 +95,8 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 ## [2026-12-01] — Stage 4 / Phase 4 / S4-P4-SP3
 ### Added
 - Completed interactive controls, fault-injection toggles, and D3 utilization/capacity gauges across all 8 Kubernetes visual simulators (`networking-dns`, `csi-storage`, `rbac-pss`, `hpa-autoscaling`, `rollout-recovery`, `control-plane`, `pod-lifecycle`, `scheduler`).
+
+## [2026-12-01] — Stage 4 / Phase 4 / S4-P4-SP4
+### Added
+- Indexed all 8 interactive simulators in Global Search (`Ctrl/Cmd+K`) and added direct *Launch Simulator* links inside paired Lessons.
+- Expanded Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA verification to `/visuals`, `/visuals/scheduler`, and `/visuals/pod-lifecycle` OOM fault injection (18/18 passing).

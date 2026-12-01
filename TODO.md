@@ -184,3 +184,15 @@
 - **Changed Files**: `apps/web/src/routes/visuals/[simId]/+page.svelte`, `PROJECT_STATUS.md`, `TODO.md`, `CHANGELOG.md`.
 - **Verification**: `pnpm check:web` (0 errors, 0 warnings), `pnpm test:web` (25/25 Vitest tests passed), `pnpm build:web` passed.
 - **Actual Duration**: ~6 min (within 120 min budget).
+
+### [2026-12-01] `S4-P4-SP4` Completion Record
+- **Status**: `COMPLETED`
+- **Changed Files**: `apps/web/src/lib/search/index.ts`, `apps/web/src/routes/lessons/[lessonId]/+page.svelte`, `apps/web/tests/e2e/academy.spec.ts`, `ROADMAP.md`, `PROJECT_STATUS.md`, `TODO.md`, `CHANGELOG.md`.
+- **Verification**:
+  - `node scripts/validate-agents.mjs`, `node scripts/validate-docs.mjs`, `node scripts/validate-curriculum.mjs` → all passed
+  - `pnpm check:web` → 0 errors, 0 warnings
+  - `pnpm test:web` → 6/6 files, 25/25 Vitest tests passed
+  - `pnpm build:web` → succeeded cleanly with `@xyflow/svelte` code-split into `/visuals` chunk
+  - `pnpm test:e2e` → 18/18 Playwright tests passed (including `/visuals` & `/visuals/scheduler` dark+light WCAG 2.2 AA scans, `/visuals/pod-lifecycle` OOM fault injection & Accessible State Table)
+- **Actual Duration**: ~8 min (within 90 min budget).
+- **Phase 4 Gate**: Stage 4 → Phase 4 completed and validated. Waiting for explicit user confirmation before starting Stage 5 → Phase 5 (Go Backend API, Lab Infrastructure & Real Local/Remote Kubernetes Labs).

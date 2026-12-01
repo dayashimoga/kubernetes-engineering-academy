@@ -17,6 +17,7 @@
 	import InteractiveDiagram from '#lib/components/InteractiveDiagram.svelte';
 	import KnowledgeCheck from '#lib/components/KnowledgeCheck.svelte';
 	import { LESSONS } from '#lib/data/curriculum.ts';
+	import { SIMULATORS } from '#lib/sim/engines.ts';
 	import { getUnmetPrerequisites, learningState } from '#lib/stores/learning.svelte.ts';
 	import type { LearningMode, WorkspaceLayout } from '#lib/types/learning.ts';
 	import type { PageData } from './$types';
@@ -54,6 +55,7 @@
 	});
 
 	let completed = $derived(learningState.isCompleted(data.lesson.id));
+	let pairedSim = $derived(SIMULATORS.find((s) => s.lessonId === data.lesson.id));
 	let activeModeGuide = $derived(data.lesson.modes[learningState.mode]);
 	let unmetPrereqs = $derived(getUnmetPrerequisites(data.lesson.id, learningState.completedIds));
 
@@ -255,6 +257,21 @@
 						diagram={data.lesson.diagram}
 						onYamlHighlight={(field) => (yamlHighlight = field)}
 					/>
+					{#if pairedSim}
+						<div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
+							<div class="text-xs">
+								<span class="font-semibold text-[var(--text-primary)]">Full Parameter Simulator Available:</span>
+								<span class="text-[var(--text-secondary)]"> {pairedSim.title}</span>
+							</div>
+							<a
+								href={`/visuals/${pairedSim.id}`}
+								class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 text-xs font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-primary-hover)]"
+							>
+								<span>Launch Simulator</span>
+								<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+							</a>
+						</div>
+					{/if}
 				{/if}
 
 				{#if learningState.layout === 'lab' || learningState.layout === 'split'}

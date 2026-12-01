@@ -35,7 +35,7 @@ test.describe('Responsive Adaptive Shell & Zero Overflow', () => {
 });
 
 test.describe('WCAG 2.2 AA Accessibility (Light & Dark Themes)', () => {
-	const routes = ['/', '/tracks', '/graph', '/lessons/l0-linux-namespaces'];
+	const routes = ['/', '/tracks', '/graph', '/visuals', '/visuals/scheduler', '/lessons/l0-linux-namespaces'];
 
 	for (const route of routes) {
 		test(`passes axe-core WCAG 2.2 AA on ${route} in dark and light themes`, async ({ page }) => {
@@ -136,6 +136,25 @@ test.describe('Core Learning Workflows, Search & Performance', () => {
 		await expect(page.getByRole('heading', { name: 'Interactive Curriculum Knowledge Graph' })).toBeVisible();
 		await page.getByRole('button', { name: 'CKS', exact: true }).click();
 		await page.getByRole('button', { name: 'Accessible Dependency Table' }).click();
+		await expect(page.getByRole('table')).toBeVisible();
+	});
+
+	test('visual simulator renders Svelte Flow, reacts to OOM fault injection, and toggles accessible table', async ({
+		page
+	}) => {
+		await page.goto('/visuals/pod-lifecycle');
+		await expect(page.locator('html')).toHaveAttribute('data-kea-ready', 'true');
+		await expect(page.getByText('Interactive Simulation')).toBeVisible();
+		await expect(page.locator('.svelte-flow')).toBeVisible();
+
+		// Inject OOM fault by raising memory usage slider above 128Mi limit
+		const memSlider = page.getByRole('slider', { name: /Memory Usage/i });
+		await memSlider.fill('192');
+		await memSlider.dispatchEvent('input');
+		await page.getByRole('button', { name: 'Next simulation frame' }).click();
+		await expect(page.getByText(/OOMKilled \(Exit Code 137\)/)).toBeVisible();
+
+		await page.getByRole('button', { name: 'Accessible State Table' }).click();
 		await expect(page.getByRole('table')).toBeVisible();
 	});
 
