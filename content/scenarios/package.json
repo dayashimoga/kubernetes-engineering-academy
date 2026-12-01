@@ -1,0 +1,9 @@
+{
+  "name": "@kea/scenarios",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./catalog": "./catalog.json"
+  }
+}

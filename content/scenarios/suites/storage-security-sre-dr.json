@@ -1,0 +1,272 @@
+[
+  {
+    "id": "scn-pvc-storageclass-pending",
+    "version": "1.0.0",
+    "title": "Pending PVC & CSI StorageClass Name Mismatch",
+    "category": "storage",
+    "difficulty": "intermediate",
+    "runtime": "local_kind",
+    "estimatedMinutes": 20,
+    "certDomains": ["CKA", "CKAD"],
+    "relatedLessonIds": ["l5-pv-pvc-csi-storageclasses"],
+    "symptoms": [
+      "PersistentVolumeClaim ledger-data stays Pending; StatefulSet ledger-0 cannot schedule.",
+      "Events report: storageclass.storage.k8s.io \"fast-ssd-missing\" not found."
+    ],
+    "initialTelemetry": "NAME          STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS\nledger-data   Pending                                      fast-ssd-missing\nWarning  ProvisioningFailed  persistentvolume-controller  storageclass.storage.k8s.io \"fast-ssd-missing\" not found",
+    "setupManifests": [
+      {
+        "filename": "01-ledger-config.yaml",
+        "yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ledger-storage-meta\n  namespace: kea-lab\ndata:\n  DEFAULT_CLASS: standard\n"
+      }
+    ],
+    "faultInjectors": [
+      {
+        "id": "fault-missing-storageclass",
+        "type": "manifest_patch",
+        "description": "PVC requests non-existent StorageClass fast-ssd-missing instead of cluster's standard StorageClass.",
+        "filename": "02-pvc-pending.yaml",
+        "yaml": "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: ledger-data\n  namespace: kea-lab\nspec:\n  accessModes: [ReadWriteOnce]\n  storageClassName: fast-ssd-missing\n  resources:\n    requests:\n      storage: 128Mi\n"
+      }
+    ],
+    "hints": [
+      "List available StorageClasses via `kubectl get sc` to discover the default provisioner (`standard` on kind).",
+      "Replace the broken PVC with `storageClassName: standard` (note: PVC `storageClassName` is immutable once created—recreate the PVC)."
+    ],
+    "assertions": [
+      {
+        "id": "ledger-pvc-bound",
+        "type": "kubernetes_pvc_bound",
+        "title": "PersistentVolumeClaim ledger-data transitions to Bound",
+        "namespace": "kea-lab",
+        "resourceName": "ledger-data",
+        "expectedValue": "Bound"
+      }
+    ],
+    "postMortem": "PVCs referencing an unknown StorageClass remain Pending indefinitely with no dynamic CSI provisioning. With WaitForFirstConsumer volumeBindingMode, a Bound PVC also requires a scheduling consumer Pod.",
+    "officialRefs": [
+      {
+        "label": "Dynamic Volume Provisioning & StorageClasses",
+        "url": "https://kubernetes.io/docs/concepts/storage/dynamic-provisioning/"
+      }
+    ]
+  },
+  {
+    "id": "scn-rbac-sa-forbidden",
+    "version": "1.0.0",
+    "title": "403 Forbidden: Broken ServiceAccount RBAC RoleBinding",
+    "category": "security",
+    "difficulty": "intermediate",
+    "runtime": "local_kind",
+    "estimatedMinutes": 20,
+    "certDomains": ["KCSA", "CKA", "CKS"],
+    "relatedLessonIds": ["l7-rbac-pss-secrets", "l9-crd-operator-loop"],
+    "symptoms": [
+      "metrics-watcher controller fails API watches with 403 Forbidden: pods is forbidden for system:serviceaccount:kea-lab:watcher-sa.",
+      "An existing RoleBinding binds the wrong Role name or subject ServiceAccount."
+    ],
+    "initialTelemetry": "$ kubectl auth can-i list pods --as=system:serviceaccount:kea-lab:watcher-sa -n kea-lab\nno",
+    "setupManifests": [
+      {
+        "filename": "01-watcher-sa-and-role.yaml",
+        "yaml": "apiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: watcher-sa\n  namespace: kea-lab\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: pod-reader\n  namespace: kea-lab\nrules:\n  - apiGroups: [\"\"]\n    resources: [\"pods\"]\n    verbs: [\"get\", \"list\", \"watch\"]\n"
+      }
+    ],
+    "faultInjectors": [
+      {
+        "id": "fault-broken-rolebinding",
+        "type": "rbac_break",
+        "description": "RoleBinding references mistyped Role name pod-readers-typo instead of pod-reader.",
+        "filename": "02-broken-rolebinding.yaml",
+        "yaml": "apiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: watcher-pod-read\n  namespace: kea-lab\nsubjects:\n  - kind: ServiceAccount\n    name: watcher-sa\n    namespace: kea-lab\nroleRef:\n  kind: Role\n  name: pod-readers-typo\n  apiGroup: rbac.authorization.k8s.io\n"
+      }
+    ],
+    "hints": [
+      "Verify live permissions using `kubectl auth can-i list pods --as=system:serviceaccount:kea-lab:watcher-sa -n kea-lab`.",
+      "Fix `roleRef.name` in RoleBinding `watcher-pod-read` to `pod-reader` (note: `roleRef` is immutable, so replace the RoleBinding)."
+    ],
+    "assertions": [
+      {
+        "id": "watcher-rbac-can-list-pods",
+        "type": "kubernetes_rbac_can_i",
+        "title": "watcher-sa authorized to list pods in namespace kea-lab",
+        "namespace": "kea-lab",
+        "resourceName": "watcher-sa",
+        "expectedValue": "list pods"
+      }
+    ],
+    "postMortem": "Kubernetes RoleBinding `roleRef` fields are immutable after creation and silently accept dangling Role names. Always test effective ServiceAccount permissions with `kubectl auth can-i --as=...`.",
+    "officialRefs": [
+      {
+        "label": "Using RBAC Authorization",
+        "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+      }
+    ]
+  },
+  {
+    "id": "scn-pdb-drain-deadlock",
+    "version": "1.0.0",
+    "title": "PodDisruptionBudget Blocking Cluster Maintenance & Drain",
+    "category": "sre",
+    "difficulty": "advanced",
+    "runtime": "local_kind",
+    "estimatedMinutes": 25,
+    "certDomains": ["CKA", "KCNA"],
+    "relatedLessonIds": ["l8-sre-slos-pdb-chaos"],
+    "symptoms": [
+      "kubectl drain stalls indefinitely returning: Cannot evict pod as it would violate the pod's disruption budget.",
+      "Deployment auth-gateway has replicas: 1 while PDB enforces minAvailable: 1 (0 disruptions allowed)."
+    ],
+    "initialTelemetry": "NAME               MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE\nauth-gateway-pdb   1               N/A               0                     6m\nerror when evicting pods/\"auth-gateway-64c8\" -n \"kea-lab\": Cannot evict pod as it would violate the pod's disruption budget.",
+    "setupManifests": [
+      {
+        "filename": "01-auth-gateway-deploy.yaml",
+        "yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auth-gateway\n  namespace: kea-lab\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: auth-gateway\n  template:\n    metadata:\n      labels:\n        app: auth-gateway\n    spec:\n      securityContext:\n        runAsNonRoot: true\n      containers:\n        - name: gateway\n          image: nginxinc/nginx-unprivileged:1.27-alpine\n"
+      }
+    ],
+    "faultInjectors": [
+      {
+        "id": "fault-zero-allowed-disruptions-pdb",
+        "type": "manifest_patch",
+        "description": "Applies PodDisruptionBudget minAvailable: 1 on single-replica Deployment, freezing voluntary evictions.",
+        "filename": "02-auth-pdb-deadlock.yaml",
+        "yaml": "apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: auth-gateway-pdb\n  namespace: kea-lab\nspec:\n  minAvailable: 1\n  selector:\n    matchLabels:\n      app: auth-gateway\n"
+      }
+    ],
+    "hints": [
+      "Run `kubectl get pdb -n kea-lab` and look at the ALLOWED DISRUPTIONS column.",
+      "Scale `auth-gateway` Deployment to `replicas: 2` (preferred HA fix) or adjust PDB to `maxUnavailable: 1` when 2+ replicas exist."
+    ],
+    "assertions": [
+      {
+        "id": "auth-gateway-ha-replicas",
+        "type": "kubernetes_pods_ready",
+        "title": "auth-gateway runs at least 2 Ready replicas allowing PDB eviction",
+        "namespace": "kea-lab",
+        "resourceName": "auth-gateway",
+        "selector": "app=auth-gateway",
+        "expectedValue": "2"
+      }
+    ],
+    "postMortem": "Setting PDB `minAvailable: 1` on a 1-replica workload leaves `ALLOWED DISRUPTIONS = 0`, blocking voluntary node upgrades and drains. Always pair strict PDBs with `replicas >= 2` and topology spread.",
+    "officialRefs": [
+      {
+        "label": "Specifying a Disruption Budget for your Application",
+        "url": "https://kubernetes.io/docs/tasks/run-application/configure-pdb/"
+      }
+    ]
+  },
+  {
+    "id": "scn-probe-cascade-hpa",
+    "version": "1.0.0",
+    "title": "HPA Unknown CPU Metric & Broken Readiness Probe Path",
+    "category": "performance",
+    "difficulty": "advanced",
+    "runtime": "local_kind",
+    "estimatedMinutes": 25,
+    "certDomains": ["CKAD", "CKA"],
+    "relatedLessonIds": ["l3-pod-lifecycle-probes", "l8-prometheus-otel-observability"],
+    "symptoms": [
+      "HorizontalPodAutoscaler reports <unknown>/70% CPU utilization and refuses to autoscale.",
+      "Pods stay Running but unready (0/1 Ready) due to readinessProbe targeting /wrong-healthz."
+    ],
+    "initialTelemetry": "NAME          TARGETS         MINPODS   MAXPODS   REPLICAS\nweb-scale     <unknown>/70%   1         4         1\nWarning  Unhealthy  kubelet  Readiness probe failed: HTTP probe failed with statuscode: 404",
+    "setupManifests": [
+      {
+        "filename": "01-web-hpa.yaml",
+        "yaml": "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: web-scale-hpa\n  namespace: kea-lab\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: web-scale\n  minReplicas: 1\n  maxReplicas: 4\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target:\n          type: Utilization\n          averageUtilization: 70\n"
+      }
+    ],
+    "faultInjectors": [
+      {
+        "id": "fault-missing-cpu-request-and-404-probe",
+        "type": "manifest_patch",
+        "description": "Deployment omits container resources.requests.cpu (breaking HPA % calculation) and sets readinessProbe path to /wrong-healthz.",
+        "filename": "02-web-scale-broken.yaml",
+        "yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-scale\n  namespace: kea-lab\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: web-scale\n  template:\n    metadata:\n      labels:\n        app: web-scale\n    spec:\n      securityContext:\n        runAsNonRoot: true\n      containers:\n        - name: web\n          image: nginxinc/nginx-unprivileged:1.27-alpine\n          ports:\n            - containerPort: 8080\n          readinessProbe:\n            httpGet:\n              path: /wrong-healthz\n              port: 8080\n            periodSeconds: 5\n"
+      }
+    ],
+    "hints": [
+      "HPA Resource CPU utilization requires `resources.requests.cpu` on every container in the Pod.",
+      "Update `readinessProbe.httpGet.path` to `/` and define `resources.requests.cpu: \"100m\"`."
+    ],
+    "assertions": [
+      {
+        "id": "web-scale-ready",
+        "type": "kubernetes_pods_ready",
+        "title": "web-scale passes readinessProbe and declares CPU requests for HPA",
+        "namespace": "kea-lab",
+        "resourceName": "web-scale",
+        "selector": "app=web-scale",
+        "expectedValue": "1"
+      }
+    ],
+    "postMortem": "HorizontalPodAutoscaler computes CPU percentage as currentUsage / requests.cpu. Missing CPU requests produce <unknown> metrics and halt scaling, while 404 readiness probes strip healthy Pods from Service EndpointSlices.",
+    "officialRefs": [
+      {
+        "label": "Horizontal Pod Autoscaling",
+        "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+      }
+    ]
+  },
+  {
+    "id": "scn-etcd-dr-failover",
+    "version": "1.0.0",
+    "title": "Control Plane etcd Snapshot Restore & Multi-Cluster Failover Drill",
+    "category": "dr",
+    "difficulty": "expert",
+    "runtime": "remote_isolated",
+    "estimatedMinutes": 35,
+    "certDomains": ["CKA", "CKS"],
+    "relatedLessonIds": ["l6-etcd-upgrade-troubleshooting", "l10-multicluster-informers"],
+    "symptoms": [
+      "Primary control-plane state suffered accidental namespace/Secret deletion; backup snapshot sits on backup volume.",
+      "Multi-cluster standby region must verify etcd snapshot integrity and promote restored workloads safely."
+    ],
+    "initialTelemetry": "ETCDCTL_API=3 etcdctl snapshot status /var/lib/etcd-backup/snapshot.db --write-out=table\nCluster ID: 9a4f... | Revision: 48210 | Total Keys: 1418 | Restored Data Dir: pending",
+    "setupManifests": [
+      {
+        "filename": "01-dr-marker-config.yaml",
+        "yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: dr-drill-config\n  namespace: kea-lab\ndata:\n  BACKUP_PATH: /var/lib/etcd-backup/snapshot.db\n  TARGET_DATA_DIR: /var/lib/etcd-restored\n"
+      }
+    ],
+    "faultInjectors": [
+      {
+        "id": "fault-primary-state-drift",
+        "type": "manifest_patch",
+        "description": "Standby cluster lacks restored dr-verified Deployment and recovery verification ConfigMap.",
+        "filename": "02-standby-pre-restore.yaml",
+        "yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: dr-restore-status\n  namespace: kea-lab\ndata:\n  STATE: \"degraded-awaiting-restore\"\n"
+      }
+    ],
+    "hints": [
+      "Always pass a NEW `--data-dir` to `etcdutl snapshot restore` so existing corrupted files are not reused.",
+      "Verify `etcd.yaml` static Pod `hostPath` mount updates to `/var/lib/etcd-restored` before kubelet restarts etcd."
+    ],
+    "assertions": [
+      {
+        "id": "dr-config-verified",
+        "type": "kubernetes_object_exists",
+        "title": "DR restore verification marker exists in target cluster",
+        "namespace": "kea-lab",
+        "resourceName": "configmap/dr-drill-config"
+      },
+      {
+        "id": "dr-restored-workloads",
+        "type": "kubernetes_pods_ready",
+        "title": "Promoted standby workloads pass Ready health checks post-restore",
+        "namespace": "kea-lab",
+        "resourceName": "dr-restored-app",
+        "selector": "app=dr-restored-app",
+        "expectedValue": "1"
+      }
+    ],
+    "postMortem": "Full etcd disaster recovery requires restoring into a fresh `--data-dir`, pointing the static kube-apiserver/etcd Pod hostPath mount to that directory, and verifying object revision continuity before shifting global DNS.",
+    "officialRefs": [
+      {
+        "label": "Operating etcd clusters for Kubernetes",
+        "url": "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/"
+      }
+    ]
+  }
+]

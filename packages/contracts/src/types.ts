@@ -80,6 +80,77 @@ export interface CurriculumBundle {
 	lessons: Record<string, LessonContent>;
 }
 
+export type ScenarioCategory =
+	| 'troubleshooting'
+	| 'networking'
+	| 'storage'
+	| 'security'
+	| 'sre'
+	| 'performance'
+	| 'dr'
+	| 'multi-cluster';
+
+export type ScenarioDifficulty = 'beginner' | 'intermediate' | 'advanced' | 'expert';
+
+export type ScenarioRuntime = 'local_kind' | 'remote_isolated';
+
+export type ScenarioAssertionType =
+	| 'kubernetes_endpoints_nonempty'
+	| 'kubernetes_pods_ready'
+	| 'kubernetes_pvc_bound'
+	| 'kubernetes_rbac_can_i'
+	| 'pod_http_probe'
+	| 'kubernetes_object_exists';
+
+export interface ScenarioManifest {
+	filename: string;
+	yaml: string;
+}
+
+export interface ScenarioFaultInjector {
+	id: string;
+	type: 'manifest_patch' | 'network_policy' | 'rbac_break' | 'quota_pressure' | 'taint_mismatch';
+	description: string;
+	filename: string;
+	yaml: string;
+}
+
+export interface ScenarioAssertion {
+	id: string;
+	type: ScenarioAssertionType;
+	title: string;
+	namespace: string;
+	resourceName: string;
+	selector?: string;
+	expectedValue?: string;
+}
+
+export interface ScenarioDefinition {
+	id: string;
+	version: string;
+	title: string;
+	category: ScenarioCategory;
+	difficulty: ScenarioDifficulty;
+	runtime: ScenarioRuntime;
+	estimatedMinutes: number;
+	certDomains: CertCode[];
+	relatedLessonIds: string[];
+	symptoms: string[];
+	initialTelemetry: string;
+	setupManifests: ScenarioManifest[];
+	faultInjectors: ScenarioFaultInjector[];
+	hints: string[];
+	assertions: ScenarioAssertion[];
+	postMortem: string;
+	officialRefs: { label: string; url: string }[];
+}
+
+export interface ScenarioCatalog {
+	schemaVersion: '1.0.0';
+	catalogVersion: string;
+	scenarios: ScenarioDefinition[];
+}
+
 export interface SearchDocument {
 	id: string;
 	kind: 'track' | 'lesson' | 'command' | 'concept' | 'yaml' | 'diagram';

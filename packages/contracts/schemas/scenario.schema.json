@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kea.dev/schemas/scenario.v1.schema.json",
+  "title": "Kubernetes Engineering Academy Scenario Catalog",
+  "type": "object",
+  "required": ["schemaVersion", "catalogVersion", "scenarios"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "catalogVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "title",
+          "category",
+          "difficulty",
+          "runtime",
+          "estimatedMinutes",
+          "certDomains",
+          "relatedLessonIds",
+          "symptoms",
+          "initialTelemetry",
+          "setupManifests",
+          "faultInjectors",
+          "hints",
+          "assertions",
+          "postMortem",
+          "officialRefs"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^scn-[a-z0-9-]+$" },
+          "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+          "title": { "type": "string", "minLength": 5 },
+          "category": {
+            "enum": ["troubleshooting", "networking", "storage", "security", "sre", "performance", "dr", "multi-cluster"]
+          },
+          "difficulty": { "enum": ["beginner", "intermediate", "advanced", "expert"] },
+          "runtime": { "enum": ["local_kind", "remote_isolated"] },
+          "estimatedMinutes": { "type": "integer", "minimum": 5, "maximum": 120 },
+          "certDomains": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "enum": ["KCNA", "KCSA", "CKAD", "CKA", "CKS"] }
+          },
+          "relatedLessonIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "symptoms": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "initialTelemetry": { "type": "string", "minLength": 10 },
+          "setupManifests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["filename", "yaml"],
+              "properties": {
+                "filename": { "type": "string" },
+                "yaml": { "type": "string", "minLength": 10 }
+              }
+            }
+          },
+          "faultInjectors": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "type", "description", "filename", "yaml"],
+              "properties": {
+                "id": { "type": "string" },
+                "type": { "enum": ["manifest_patch", "network_policy", "rbac_break", "quota_pressure", "taint_mismatch"] },
+                "description": { "type": "string" },
+                "filename": { "type": "string" },
+                "yaml": { "type": "string", "minLength": 10 }
+              }
+            }
+          },
+          "hints": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "assertions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "type", "title", "namespace", "resourceName"],
+              "properties": {
+                "id": { "type": "string" },
+                "type": {
+                  "enum": [
+                    "kubernetes_endpoints_nonempty",
+                    "kubernetes_pods_ready",
+                    "kubernetes_pvc_bound",
+                    "kubernetes_rbac_can_i",
+                    "pod_http_probe",
+                    "kubernetes_object_exists"
+                  ]
+                },
+                "title": { "type": "string" },
+                "namespace": { "type": "string" },
+                "resourceName": { "type": "string" },
+                "selector": { "type": "string" },
+                "expectedValue": { "type": "string" }
+              }
+            }
+          },
+          "postMortem": { "type": "string", "minLength": 20 },
+          "officialRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["label", "url"],
+              "properties": {
+                "label": { "type": "string" },
+                "url": { "type": "string", "format": "uri" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

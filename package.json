@@ -7,6 +7,7 @@
     "validate:agents": "node scripts/validate-agents.mjs",
     "validate:docs": "node scripts/validate-docs.mjs",
     "validate:curriculum": "node scripts/validate-curriculum.mjs",
+    "validate:scenarios": "node scripts/validate-scenarios.mjs",
     "dev:web": "pnpm --filter @kea/web dev",
     "build:web": "pnpm --filter @kea/web build",
     "check:web": "pnpm --filter @kea/web check",

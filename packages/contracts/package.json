@@ -12,7 +12,12 @@
       "types": "./src/validator.d.ts",
       "default": "./src/validator.mjs"
     },
-    "./schema": "./schemas/curriculum.schema.json"
+    "./scenario-validator": {
+      "types": "./src/scenario-validator.d.ts",
+      "default": "./src/scenario-validator.mjs"
+    },
+    "./schema": "./schemas/curriculum.schema.json",
+    "./scenario-schema": "./schemas/scenario.schema.json"
   },
   "dependencies": {
     "yaml": "^2.7.0"

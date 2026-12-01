@@ -1,0 +1,621 @@
+{
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "1.0.0",
+  "scenarios": [
+    {
+      "id": "scn-crashloop-config",
+      "version": "1.0.0",
+      "title": "CrashLoopBackOff & Missing ConfigMap Key Outage",
+      "category": "troubleshooting",
+      "difficulty": "beginner",
+      "runtime": "local_kind",
+      "estimatedMinutes": 15,
+      "certDomains": [
+        "KCNA",
+        "CKAD",
+        "CKA"
+      ],
+      "relatedLessonIds": [
+        "l3-pod-lifecycle-probes"
+      ],
+      "symptoms": [
+        "orders-api Deployment rolls out with 0/2 Ready Pods and status CreateContainerConfigError.",
+        "kubectl describe pod reveals kubelet cannot find key DATABASE_URL in ConfigMap orders-config."
+      ],
+      "initialTelemetry": "NAME                         READY   STATUS                       RESTARTS   AGE\norders-api-7d98c4b59-k8x2n   0/1     CreateContainerConfigError   0          42s\nWarning  Failed  kubelet  couldn't find key DATABASE_URL in ConfigMap kea-lab/orders-config",
+      "setupManifests": [
+        {
+          "filename": "01-orders-config.yaml",
+          "yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: orders-config\n  namespace: kea-lab\ndata:\n  LOG_LEVEL: info\n  PORT: \"8080\"\n"
+        }
+      ],
+      "faultInjectors": [
+        {
+          "id": "fault-missing-config-key",
+          "type": "manifest_patch",
+          "description": "References non-existent key DATABASE_URL in env.valueFrom.configMapKeyRef while pod expects DB_DSN.",
+          "filename": "02-orders-deployment-broken.yaml",
+          "yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: orders-api\n  namespace: kea-lab\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: orders-api\n  template:\n    metadata:\n      labels:\n        app: orders-api\n    spec:\n      securityContext:\n        runAsNonRoot: true\n      containers:\n        - name: api\n          image: nginxinc/nginx-unprivileged:1.27-alpine\n          env:\n            - name: DB_DSN\n              valueFrom:\n                configMapKeyRef:\n                  name: orders-config\n                  key: DATABASE_URL\n"
+        }
+      ],
+      "hints": [
+        "Run `kubectl describe pod -l app=orders-api` and inspect the Warning Events at the bottom.",
+        "Compare keys present in `kubectl get configmap orders-config -o yaml` against env.valueFrom.configMapKeyRef."
+      ],
+      "assertions": [
+        {
+          "id": "config-key-present",
+          "type": "kubernetes_object_exists",
+          "title": "ConfigMap orders-config exists in namespace kea-lab",
+          "namespace": "kea-lab",
+          "resourceName": "configmap/orders-config"
+        },
+        {
+          "id": "orders-pods-ready",
+          "type": "kubernetes_pods_ready",
+          "title": "orders-api Pod reaches Running + Ready state",
+          "namespace": "kea-lab",
+          "resourceName": "orders-api",
+          "selector": "app=orders-api",
+          "expectedValue": "1"
+        }
+      ],
+      "postMortem": "CreateContainerConfigError occurs before container startup whenever kubelet fails to resolve a referenced ConfigMap or Secret key without optional: true. Always validate ConfigMap/Secret schemas in CI before rollout.",
+      "officialRefs": [
+        {
+          "label": "Configure Pods Using ConfigMaps",
+          "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/"
+        }
+      ]
+    },
+    {
+      "id": "scn-oom-memory-limit",
+      "version": "1.0.0",
+      "title": "Silent cgroups v2 OOMKilled (Exit Code 137) Storm",
+      "category": "troubleshooting",
+      "difficulty": "beginner",
+      "runtime": "local_kind",
+      "estimatedMinutes": 15,
+      "certDomains": [
+        "KCNA",
+        "CKAD",
+        "CKA"
+      ],
+      "relatedLessonIds": [
+        "l0-linux-namespaces",
+        "l1-podman-storage-oom"
+      ],
+      "symptoms": [
+        "worker-cache restarts every 20 seconds even though host nodes report > 60% free memory.",
+        "Last State shows Terminated: Reason OOMKilled, Exit Code 137."
+      ],
+      "initialTelemetry": "NAME            READY   STATUS      RESTARTS      AGE\nworker-cache    0/1     OOMKilled   4 (11s ago)   2m\nState: Waiting (CrashLoopBackOff) | Last State: Terminated (Reason: OOMKilled, Exit Code: 137)",
+      "setupManifests": [
+        {
+          "filename": "01-worker-baseline.yaml",
+          "yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: worker-args\n  namespace: kea-lab\ndata:\n  MEM_MB: \"48\"\n"
+        }
+      ],
+      "faultInjectors": [
+        {
+          "id": "fault-tight-memory-limit",
+          "type": "quota_pressure",
+          "description": "Sets container cgroup memory.max to 16Mi while workload allocates ~48Mi during startup.",
+          "filename": "02-worker-oom.yaml",
+          "yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: worker-cache\n  namespace: kea-lab\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: worker-cache\n  template:\n    metadata:\n      labels:\n        app: worker-cache\n    spec:\n      securityContext:\n        runAsNonRoot: true\n      containers:\n        - name: cache\n          image: busybox:1.36\n          command: [\"sh\", \"-c\", \"head -c 48m /dev/zero | tail && sleep 3600\"]\n          resources:\n            requests: { cpu: \"50m\", memory: \"16Mi\" }\n            limits: { cpu: \"100m\", memory: \"16Mi\" }\n"
+        }
+      ],
+      "hints": [
+        "Check `kubectl get pod -o jsonpath='{.items[0].status.containerStatuses[0].lastState}'` for Exit Code 137.",
+        "Raise `resources.requests.memory` and `resources.limits.memory` above the 48Mi working set (for example 96Mi–128Mi)."
+      ],
+      "assertions": [
+        {
+          "id": "worker-running-stable",
+          "type": "kubernetes_pods_ready",
+          "title": "worker-cache stays Ready with adequate cgroup memory limit",
+          "namespace": "kea-lab",
+          "resourceName": "worker-cache",
+          "selector": "app=worker-cache",
+          "expectedValue": "1"
+        }
+      ],
+      "postMortem": "Exit Code 137 equals 128 + 9 (SIGKILL) issued by the Linux kernel OOM killer scoped to the container's cgroups v2 memory.max boundary—not node-wide RAM.",
+      "officialRefs": [
+        {
+          "label": "Resource Management for Pods and Containers",
+          "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+        }
+      ]
+    },
+    {
+      "id": "scn-pending-taint-affinity",
+      "version": "1.0.0",
+      "title": "Unschedulable Batch Pods Stuck in Pending (Affinity & Requests)",
+      "category": "troubleshooting",
+      "difficulty": "intermediate",
+      "runtime": "local_kind",
+      "estimatedMinutes": 20,
+      "certDomains": [
+        "CKA",
+        "CKAD"
+      ],
+      "relatedLessonIds": [
+        "l3-scheduler-taints-affinity"
+      ],
+      "symptoms": [
+        "batch-ingest Pods stay Pending indefinitely with zero node assignments.",
+        "Scheduler event reports FailedScheduling: nodeAffinity rules and impossible 64 CPU request."
+      ],
+      "initialTelemetry": "NAME                            READY   STATUS    RESTARTS   AGE\nbatch-ingest-58d79b4459-n9q2m   0/1     Pending   0          3m\nWarning  FailedScheduling  default-scheduler  0/1 nodes are available: 1 Insufficient cpu, 1 node(s) didn't match Pod's node affinity/selector.",
+      "setupManifests": [
+        {
+          "filename": "01-namespace-marker.yaml",
+          "yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: scheduler-scenario-meta\n  namespace: kea-lab\ndata:\n  hint: \"Inspect nodeAffinity and cpu request\"\n"
+        }
+      ],
+      "faultInjectors": [
+        {
+          "id": "fault-impossible-scheduling",
+          "type": "taint_mismatch",
+          "description": "Injects unmatched nodeSelector label disktype=nvme-ultra and 64 CPU request.",
+          "filename": "02-batch-pending.yaml",
+          "yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: batch-ingest\n  namespace: kea-lab\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: batch-ingest\n  template:\n    metadata:\n      labels:\n        app: batch-ingest\n    spec:\n      nodeSelector:\n        disktype: nvme-ultra\n      securityContext:\n        runAsNonRoot: true\n      containers:\n        - name: ingest\n          image: nginxinc/nginx-unprivileged:1.27-alpine\n          resources:\n            requests: { cpu: \"64\", memory: \"64Mi\" }\n            limits: { cpu: \"64\", memory: \"128Mi\" }\n"
+        }
+      ],
+      "hints": [
+        "Run `kubectl describe pod -l app=batch-ingest` to read exact `kube-scheduler` predicate failures.",
+        "Remove or relax the non-existent `nodeSelector: disktype: nvme-ultra` and size `requests.cpu` realistically (e.g. `100m`)."
+      ],
+      "assertions": [
+        {
+          "id": "batch-scheduled-ready",
+          "type": "kubernetes_pods_ready",
+          "title": "batch-ingest passes kube-scheduler Filter predicates and becomes Ready",
+          "namespace": "kea-lab",
+          "resourceName": "batch-ingest",
+          "selector": "app=batch-ingest",
+          "expectedValue": "1"
+        }
+      ],
+      "postMortem": "kube-scheduler separates Filtering (hard constraints like NodeResourcesFit and NodeAffinity) from Scoring. A single unsatisfied filter leaves the Pod in Pending regardless of score weight.",
+      "officialRefs": [
+        {
+          "label": "Assigning Pods to Nodes",
+          "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/"
+        }
+      ]
+    },
+    {
+      "id": "scn-dns-ndots-outage",
+      "version": "1.0.0",
+      "title": "CoreDNS UDP/53 Blocked & Empty EndpointSlice Outage",
+      "category": "networking",
+      "difficulty": "intermediate",
+      "runtime": "local_kind",
+      "estimatedMinutes": 25,
+      "certDomains": [
+        "CKA",
+        "CKAD",
+        "CKS"
+      ],
+      "relatedLessonIds": [
+        "l4-service-discovery-coredns",
+        "l7-network-policy-zero-trust"
+      ],
+      "symptoms": [
+        "frontend-web cannot resolve payment-svc.kea-lab.svc.cluster.local (DNS timeout).",
+        "Even direct Pod-to-Service routing fails because Service payment-svc has 0 Endpoints."
+      ],
+      "initialTelemetry": "$ kubectl get endpoints payment-svc -n kea-lab\nNAME          ENDPOINTS   AGE\npayment-svc   <none>      2m\n$ kubectl exec frontend -- nslookup payment-svc\n;; connection timed out; no servers could be reached",
+      "setupManifests": [
+        {
+          "filename": "01-payment-deployment.yaml",
+          "yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: payment-api\n  namespace: kea-lab\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: payment-api\n  template:\n    metadata:\n      labels:\n        app: payment-api\n        tier: backend\n    spec:\n      securityContext:\n        runAsNonRoot: true\n      containers:\n        - name: api\n          image: nginxinc/nginx-unprivileged:1.27-alpine\n          ports:\n            - containerPort: 8080\n"
+        }
+      ],
+      "faultInjectors": [
+        {
+          "id": "fault-selector-and-dns-netpol",
+          "type": "network_policy",
+          "description": "Service selects app=payment-v1 (mismatch) and egress NetworkPolicy blocks UDP/TCP 53 to CoreDNS.",
+          "filename": "02-broken-svc-and-netpol.yaml",
+          "yaml": "apiVersion: v1\nkind: Service\nmetadata:\n  name: payment-svc\n  namespace: kea-lab\nspec:\n  selector:\n    app: payment-v1\n  ports:\n    - port: 8080\n      targetPort: 8080\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: strict-egress-missing-dns\n  namespace: kea-lab\nspec:\n  podSelector: {}\n  policyTypes: [Egress]\n  egress:\n    - to:\n        - podSelector:\n            matchLabels:\n              tier: backend\n"
+        }
+      ],
+      "hints": [
+        "Check `kubectl get pods --show-labels` vs `kubectl describe svc payment-svc` selector labels.",
+        "Every egress NetworkPolicy blocking all other traffic must explicitly allow UDP/TCP port 53 to kube-system (`k8s-app: kube-dns`)."
+      ],
+      "assertions": [
+        {
+          "id": "payment-endpoints-nonempty",
+          "type": "kubernetes_endpoints_nonempty",
+          "title": "Service payment-svc populates non-empty Ready Endpoints",
+          "namespace": "kea-lab",
+          "resourceName": "payment-svc"
+        },
+        {
+          "id": "payment-pods-ready",
+          "type": "kubernetes_pods_ready",
+          "title": "payment-api backend Pod is Running and Ready",
+          "namespace": "kea-lab",
+          "resourceName": "payment-api",
+          "selector": "app=payment-api",
+          "expectedValue": "1"
+        }
+      ],
+      "postMortem": "Service discovery relies on both EndpointSlice controller label matching and CoreDNS UDP/TCP 53 reachability. Adding a restrictive Egress NetworkPolicy without allowing kube-dns breaks all in-cluster name resolution immediately.",
+      "officialRefs": [
+        {
+          "label": "Debugging DNS Resolution",
+          "url": "https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/"
+        }
+      ]
+    },
+    {
+      "id": "scn-gateway-route-mismatch",
+      "version": "1.0.0",
+      "title": "Service targetPort & Ingress Backend Mismatch Returning 502/503",
+      "category": "networking",
+      "difficulty": "intermediate",
+      "runtime": "local_kind",
+      "estimatedMinutes": 20,
+      "certDomains": [
+        "CKAD",
+        "CKA"
+      ],
+      "relatedLessonIds": [
+        "l4-ingress-gateway-api"
+      ],
+      "symptoms": [
+        "Service catalog-svc has Ready Pods behind it, yet clients receive Connection Refused / HTTP 503.",
+        "Unprivileged nginx listens on port 8080, while Service routes to targetPort 80."
+      ],
+      "initialTelemetry": "$ kubectl describe svc catalog-svc -n kea-lab\nPort: http 80/TCP | TargetPort: 80/TCP | Endpoints: 10.244.0.14:80\nPod containerPort listening: 8080/TCP",
+      "setupManifests": [
+        {
+          "filename": "01-catalog-deployment.yaml",
+          "yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: catalog-api\n  namespace: kea-lab\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: catalog-api\n  template:\n    metadata:\n      labels:\n        app: catalog-api\n    spec:\n      securityContext:\n        runAsNonRoot: true\n      containers:\n        - name: web\n          image: nginxinc/nginx-unprivileged:1.27-alpine\n          ports:\n            - name: http\n              containerPort: 8080\n"
+        }
+      ],
+      "faultInjectors": [
+        {
+          "id": "fault-wrong-target-port",
+          "type": "manifest_patch",
+          "description": "Service points targetPort 80 instead of container listening port 8080.",
+          "filename": "02-catalog-svc-broken.yaml",
+          "yaml": "apiVersion: v1\nkind: Service\nmetadata:\n  name: catalog-svc\n  namespace: kea-lab\nspec:\n  selector:\n    app: catalog-api\n  ports:\n    - name: http\n      port: 80\n      targetPort: 80\n"
+        }
+      ],
+      "hints": [
+        "Non-root containers cannot bind privileged ports (< 1024) without extra capabilities; nginx-unprivileged listens on 8080.",
+        "Update Service `targetPort` to `8080` or the named port `http`."
+      ],
+      "assertions": [
+        {
+          "id": "catalog-endpoints-ready",
+          "type": "kubernetes_endpoints_nonempty",
+          "title": "catalog-svc EndpointSlice routes cleanly to container port",
+          "namespace": "kea-lab",
+          "resourceName": "catalog-svc"
+        },
+        {
+          "id": "catalog-http-probe",
+          "type": "pod_http_probe",
+          "title": "HTTP GET / against catalog-svc returns 200 OK",
+          "namespace": "kea-lab",
+          "resourceName": "catalog-svc",
+          "selector": "app=catalog-api",
+          "expectedValue": "200"
+        }
+      ],
+      "postMortem": "Service EndpointSlices mark Pods Ready based on Pod readinessProbes, even if the Service targetPort sends traffic to a closed container port. Using named ports (`targetPort: http`) avoids numeric port drift.",
+      "officialRefs": [
+        {
+          "label": "Kubernetes Services",
+          "url": "https://kubernetes.io/docs/concepts/services-networking/service/"
+        }
+      ]
+    },
+    {
+      "id": "scn-pvc-storageclass-pending",
+      "version": "1.0.0",
+      "title": "Pending PVC & CSI StorageClass Name Mismatch",
+      "category": "storage",
+      "difficulty": "intermediate",
+      "runtime": "local_kind",
+      "estimatedMinutes": 20,
+      "certDomains": [
+        "CKA",
+        "CKAD"
+      ],
+      "relatedLessonIds": [
+        "l5-pv-pvc-csi-storageclasses"
+      ],
+      "symptoms": [
+        "PersistentVolumeClaim ledger-data stays Pending; StatefulSet ledger-0 cannot schedule.",
+        "Events report: storageclass.storage.k8s.io \"fast-ssd-missing\" not found."
+      ],
+      "initialTelemetry": "NAME          STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS\nledger-data   Pending                                      fast-ssd-missing\nWarning  ProvisioningFailed  persistentvolume-controller  storageclass.storage.k8s.io \"fast-ssd-missing\" not found",
+      "setupManifests": [
+        {
+          "filename": "01-ledger-config.yaml",
+          "yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ledger-storage-meta\n  namespace: kea-lab\ndata:\n  DEFAULT_CLASS: standard\n"
+        }
+      ],
+      "faultInjectors": [
+        {
+          "id": "fault-missing-storageclass",
+          "type": "manifest_patch",
+          "description": "PVC requests non-existent StorageClass fast-ssd-missing instead of cluster's standard StorageClass.",
+          "filename": "02-pvc-pending.yaml",
+          "yaml": "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: ledger-data\n  namespace: kea-lab\nspec:\n  accessModes: [ReadWriteOnce]\n  storageClassName: fast-ssd-missing\n  resources:\n    requests:\n      storage: 128Mi\n"
+        }
+      ],
+      "hints": [
+        "List available StorageClasses via `kubectl get sc` to discover the default provisioner (`standard` on kind).",
+        "Replace the broken PVC with `storageClassName: standard` (note: PVC `storageClassName` is immutable once created—recreate the PVC)."
+      ],
+      "assertions": [
+        {
+          "id": "ledger-pvc-bound",
+          "type": "kubernetes_pvc_bound",
+          "title": "PersistentVolumeClaim ledger-data transitions to Bound",
+          "namespace": "kea-lab",
+          "resourceName": "ledger-data",
+          "expectedValue": "Bound"
+        }
+      ],
+      "postMortem": "PVCs referencing an unknown StorageClass remain Pending indefinitely with no dynamic CSI provisioning. With WaitForFirstConsumer volumeBindingMode, a Bound PVC also requires a scheduling consumer Pod.",
+      "officialRefs": [
+        {
+          "label": "Dynamic Volume Provisioning & StorageClasses",
+          "url": "https://kubernetes.io/docs/concepts/storage/dynamic-provisioning/"
+        }
+      ]
+    },
+    {
+      "id": "scn-rbac-sa-forbidden",
+      "version": "1.0.0",
+      "title": "403 Forbidden: Broken ServiceAccount RBAC RoleBinding",
+      "category": "security",
+      "difficulty": "intermediate",
+      "runtime": "local_kind",
+      "estimatedMinutes": 20,
+      "certDomains": [
+        "KCSA",
+        "CKA",
+        "CKS"
+      ],
+      "relatedLessonIds": [
+        "l7-rbac-pss-secrets",
+        "l9-crd-operator-loop"
+      ],
+      "symptoms": [
+        "metrics-watcher controller fails API watches with 403 Forbidden: pods is forbidden for system:serviceaccount:kea-lab:watcher-sa.",
+        "An existing RoleBinding binds the wrong Role name or subject ServiceAccount."
+      ],
+      "initialTelemetry": "$ kubectl auth can-i list pods --as=system:serviceaccount:kea-lab:watcher-sa -n kea-lab\nno",
+      "setupManifests": [
+        {
+          "filename": "01-watcher-sa-and-role.yaml",
+          "yaml": "apiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: watcher-sa\n  namespace: kea-lab\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: pod-reader\n  namespace: kea-lab\nrules:\n  - apiGroups: [\"\"]\n    resources: [\"pods\"]\n    verbs: [\"get\", \"list\", \"watch\"]\n"
+        }
+      ],
+      "faultInjectors": [
+        {
+          "id": "fault-broken-rolebinding",
+          "type": "rbac_break",
+          "description": "RoleBinding references mistyped Role name pod-readers-typo instead of pod-reader.",
+          "filename": "02-broken-rolebinding.yaml",
+          "yaml": "apiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: watcher-pod-read\n  namespace: kea-lab\nsubjects:\n  - kind: ServiceAccount\n    name: watcher-sa\n    namespace: kea-lab\nroleRef:\n  kind: Role\n  name: pod-readers-typo\n  apiGroup: rbac.authorization.k8s.io\n"
+        }
+      ],
+      "hints": [
+        "Verify live permissions using `kubectl auth can-i list pods --as=system:serviceaccount:kea-lab:watcher-sa -n kea-lab`.",
+        "Fix `roleRef.name` in RoleBinding `watcher-pod-read` to `pod-reader` (note: `roleRef` is immutable, so replace the RoleBinding)."
+      ],
+      "assertions": [
+        {
+          "id": "watcher-rbac-can-list-pods",
+          "type": "kubernetes_rbac_can_i",
+          "title": "watcher-sa authorized to list pods in namespace kea-lab",
+          "namespace": "kea-lab",
+          "resourceName": "watcher-sa",
+          "expectedValue": "list pods"
+        }
+      ],
+      "postMortem": "Kubernetes RoleBinding `roleRef` fields are immutable after creation and silently accept dangling Role names. Always test effective ServiceAccount permissions with `kubectl auth can-i --as=...`.",
+      "officialRefs": [
+        {
+          "label": "Using RBAC Authorization",
+          "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+        }
+      ]
+    },
+    {
+      "id": "scn-pdb-drain-deadlock",
+      "version": "1.0.0",
+      "title": "PodDisruptionBudget Blocking Cluster Maintenance & Drain",
+      "category": "sre",
+      "difficulty": "advanced",
+      "runtime": "local_kind",
+      "estimatedMinutes": 25,
+      "certDomains": [
+        "CKA",
+        "KCNA"
+      ],
+      "relatedLessonIds": [
+        "l8-sre-slos-pdb-chaos"
+      ],
+      "symptoms": [
+        "kubectl drain stalls indefinitely returning: Cannot evict pod as it would violate the pod's disruption budget.",
+        "Deployment auth-gateway has replicas: 1 while PDB enforces minAvailable: 1 (0 disruptions allowed)."
+      ],
+      "initialTelemetry": "NAME               MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE\nauth-gateway-pdb   1               N/A               0                     6m\nerror when evicting pods/\"auth-gateway-64c8\" -n \"kea-lab\": Cannot evict pod as it would violate the pod's disruption budget.",
+      "setupManifests": [
+        {
+          "filename": "01-auth-gateway-deploy.yaml",
+          "yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: auth-gateway\n  namespace: kea-lab\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: auth-gateway\n  template:\n    metadata:\n      labels:\n        app: auth-gateway\n    spec:\n      securityContext:\n        runAsNonRoot: true\n      containers:\n        - name: gateway\n          image: nginxinc/nginx-unprivileged:1.27-alpine\n"
+        }
+      ],
+      "faultInjectors": [
+        {
+          "id": "fault-zero-allowed-disruptions-pdb",
+          "type": "manifest_patch",
+          "description": "Applies PodDisruptionBudget minAvailable: 1 on single-replica Deployment, freezing voluntary evictions.",
+          "filename": "02-auth-pdb-deadlock.yaml",
+          "yaml": "apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: auth-gateway-pdb\n  namespace: kea-lab\nspec:\n  minAvailable: 1\n  selector:\n    matchLabels:\n      app: auth-gateway\n"
+        }
+      ],
+      "hints": [
+        "Run `kubectl get pdb -n kea-lab` and look at the ALLOWED DISRUPTIONS column.",
+        "Scale `auth-gateway` Deployment to `replicas: 2` (preferred HA fix) or adjust PDB to `maxUnavailable: 1` when 2+ replicas exist."
+      ],
+      "assertions": [
+        {
+          "id": "auth-gateway-ha-replicas",
+          "type": "kubernetes_pods_ready",
+          "title": "auth-gateway runs at least 2 Ready replicas allowing PDB eviction",
+          "namespace": "kea-lab",
+          "resourceName": "auth-gateway",
+          "selector": "app=auth-gateway",
+          "expectedValue": "2"
+        }
+      ],
+      "postMortem": "Setting PDB `minAvailable: 1` on a 1-replica workload leaves `ALLOWED DISRUPTIONS = 0`, blocking voluntary node upgrades and drains. Always pair strict PDBs with `replicas >= 2` and topology spread.",
+      "officialRefs": [
+        {
+          "label": "Specifying a Disruption Budget for your Application",
+          "url": "https://kubernetes.io/docs/tasks/run-application/configure-pdb/"
+        }
+      ]
+    },
+    {
+      "id": "scn-probe-cascade-hpa",
+      "version": "1.0.0",
+      "title": "HPA Unknown CPU Metric & Broken Readiness Probe Path",
+      "category": "performance",
+      "difficulty": "advanced",
+      "runtime": "local_kind",
+      "estimatedMinutes": 25,
+      "certDomains": [
+        "CKAD",
+        "CKA"
+      ],
+      "relatedLessonIds": [
+        "l3-pod-lifecycle-probes",
+        "l8-prometheus-otel-observability"
+      ],
+      "symptoms": [
+        "HorizontalPodAutoscaler reports <unknown>/70% CPU utilization and refuses to autoscale.",
+        "Pods stay Running but unready (0/1 Ready) due to readinessProbe targeting /wrong-healthz."
+      ],
+      "initialTelemetry": "NAME          TARGETS         MINPODS   MAXPODS   REPLICAS\nweb-scale     <unknown>/70%   1         4         1\nWarning  Unhealthy  kubelet  Readiness probe failed: HTTP probe failed with statuscode: 404",
+      "setupManifests": [
+        {
+          "filename": "01-web-hpa.yaml",
+          "yaml": "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: web-scale-hpa\n  namespace: kea-lab\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: web-scale\n  minReplicas: 1\n  maxReplicas: 4\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target:\n          type: Utilization\n          averageUtilization: 70\n"
+        }
+      ],
+      "faultInjectors": [
+        {
+          "id": "fault-missing-cpu-request-and-404-probe",
+          "type": "manifest_patch",
+          "description": "Deployment omits container resources.requests.cpu (breaking HPA % calculation) and sets readinessProbe path to /wrong-healthz.",
+          "filename": "02-web-scale-broken.yaml",
+          "yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-scale\n  namespace: kea-lab\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: web-scale\n  template:\n    metadata:\n      labels:\n        app: web-scale\n    spec:\n      securityContext:\n        runAsNonRoot: true\n      containers:\n        - name: web\n          image: nginxinc/nginx-unprivileged:1.27-alpine\n          ports:\n            - containerPort: 8080\n          readinessProbe:\n            httpGet:\n              path: /wrong-healthz\n              port: 8080\n            periodSeconds: 5\n"
+        }
+      ],
+      "hints": [
+        "HPA Resource CPU utilization requires `resources.requests.cpu` on every container in the Pod.",
+        "Update `readinessProbe.httpGet.path` to `/` and define `resources.requests.cpu: \"100m\"`."
+      ],
+      "assertions": [
+        {
+          "id": "web-scale-ready",
+          "type": "kubernetes_pods_ready",
+          "title": "web-scale passes readinessProbe and declares CPU requests for HPA",
+          "namespace": "kea-lab",
+          "resourceName": "web-scale",
+          "selector": "app=web-scale",
+          "expectedValue": "1"
+        }
+      ],
+      "postMortem": "HorizontalPodAutoscaler computes CPU percentage as currentUsage / requests.cpu. Missing CPU requests produce <unknown> metrics and halt scaling, while 404 readiness probes strip healthy Pods from Service EndpointSlices.",
+      "officialRefs": [
+        {
+          "label": "Horizontal Pod Autoscaling",
+          "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+        }
+      ]
+    },
+    {
+      "id": "scn-etcd-dr-failover",
+      "version": "1.0.0",
+      "title": "Control Plane etcd Snapshot Restore & Multi-Cluster Failover Drill",
+      "category": "dr",
+      "difficulty": "expert",
+      "runtime": "remote_isolated",
+      "estimatedMinutes": 35,
+      "certDomains": [
+        "CKA",
+        "CKS"
+      ],
+      "relatedLessonIds": [
+        "l6-etcd-upgrade-troubleshooting",
+        "l10-multicluster-informers"
+      ],
+      "symptoms": [
+        "Primary control-plane state suffered accidental namespace/Secret deletion; backup snapshot sits on backup volume.",
+        "Multi-cluster standby region must verify etcd snapshot integrity and promote restored workloads safely."
+      ],
+      "initialTelemetry": "ETCDCTL_API=3 etcdctl snapshot status /var/lib/etcd-backup/snapshot.db --write-out=table\nCluster ID: 9a4f... | Revision: 48210 | Total Keys: 1418 | Restored Data Dir: pending",
+      "setupManifests": [
+        {
+          "filename": "01-dr-marker-config.yaml",
+          "yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: dr-drill-config\n  namespace: kea-lab\ndata:\n  BACKUP_PATH: /var/lib/etcd-backup/snapshot.db\n  TARGET_DATA_DIR: /var/lib/etcd-restored\n"
+        }
+      ],
+      "faultInjectors": [
+        {
+          "id": "fault-primary-state-drift",
+          "type": "manifest_patch",
+          "description": "Standby cluster lacks restored dr-verified Deployment and recovery verification ConfigMap.",
+          "filename": "02-standby-pre-restore.yaml",
+          "yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: dr-restore-status\n  namespace: kea-lab\ndata:\n  STATE: \"degraded-awaiting-restore\"\n"
+        }
+      ],
+      "hints": [
+        "Always pass a NEW `--data-dir` to `etcdutl snapshot restore` so existing corrupted files are not reused.",
+        "Verify `etcd.yaml` static Pod `hostPath` mount updates to `/var/lib/etcd-restored` before kubelet restarts etcd."
+      ],
+      "assertions": [
+        {
+          "id": "dr-config-verified",
+          "type": "kubernetes_object_exists",
+          "title": "DR restore verification marker exists in target cluster",
+          "namespace": "kea-lab",
+          "resourceName": "configmap/dr-drill-config"
+        },
+        {
+          "id": "dr-restored-workloads",
+          "type": "kubernetes_pods_ready",
+          "title": "Promoted standby workloads pass Ready health checks post-restore",
+          "namespace": "kea-lab",
+          "resourceName": "dr-restored-app",
+          "selector": "app=dr-restored-app",
+          "expectedValue": "1"
+        }
+      ],
+      "postMortem": "Full etcd disaster recovery requires restoring into a fresh `--data-dir`, pointing the static kube-apiserver/etcd Pod hostPath mount to that directory, and verifying object revision continuity before shifting global DNS.",
+      "officialRefs": [
+        {
+          "label": "Operating etcd clusters for Kubernetes",
+          "url": "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/"
+        }
+      ]
+    }
+  ]
+}

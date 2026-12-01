@@ -135,3 +135,10 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Built `YamlEditor.svelte`, `LabTerminal.svelte`, and `LabWorkspace.svelte` components cleanly code-split via dynamic `import()`.
 - Added dedicated `/labs` interactive Kubernetes Lab Sandbox page, updated `AppShell.svelte` navigation across tablet/desktop/mobile drawer, and upgraded `/lessons/[lessonId]` `lab` layout to lazy-load `LabWorkspace.svelte`.
 - Expanded Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA verification to `/labs` and `/lessons/l3-pod-lifecycle-probes?layout=lab` (19/19 passing).
+
+
+## [2026-12-01] — Stage 6 / Phase 6 / S6-P6-SP1
+### Added
+- Extended `@kea/contracts` with `schemas/scenario.schema.json`, `ScenarioDefinition` TypeScript contracts, and `validateScenarioCatalog` validator (`src/scenario-validator.mjs`).
+- Created `@kea/scenarios` workspace package with 10 realistic scenarios across Troubleshooting, Networking/DNS, Storage, Security/RBAC, SRE, Performance, and DR/Multi-Cluster (`content/scenarios/suites/*.json` compiled to `catalog.json`).
+- Added `scripts/validate-scenarios.mjs` (`pnpm validate:scenarios`) and `apps/web/src/lib/data/scenario-validator.test.ts` (32/32 Vitest tests passing).

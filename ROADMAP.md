@@ -63,3 +63,11 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | `S5-P5-SP2` | `apps/lab-agent` Go daemon: Podman/kind driver, Windows 11 <=30 GB storage gate, PSS/RBAC scoping, TTL reaper & PTY WebSocket | Lab Infra + Security | Large | 180 min |
 | `S5-P5-SP3` | Remote isolated cluster driver interface + Backend `/api/v1/labs/sessions` orchestration & real/unavailability integration tests | Backend + Lab Infra | Medium | 120 min |
 | `S5-P5-SP4` | Frontend Lab Workspace upgrade (lazy-loaded CodeMirror 6 YAML editor + `xterm.js` PTY + honest `503` runtime diagnostics) & E2E | Frontend + QA | Medium | 120 min |
+
+## Stage 6 → Phase 6 Breakdown (`IN_PROGRESS`)
+
+| Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
+| --- | --- | --- | --- | --- |
+| `S6-P6-SP1` | Scenario DSL schema (`@kea/contracts`), 10 real-world scenario suites (`content/scenarios/`), compiled catalog & validator CLI | Scenarios + Kubernetes + QA | Medium | 90 min |
+| `S6-P6-SP2` | Backend `scenarios` module: deterministic fault injection lifecycle, server-side cluster-state grader (`observed` vs `expected`), attempt history & Go tests | Backend + Lab Infra + Scenarios | Medium | 120 min |
+| `S6-P6-SP3` | Frontend `/scenarios` catalog, interactive `/scenarios/[scenarioId]` Incident Console, Global Search indexing & Playwright WCAG 2.2 AA E2E | Frontend + Scenarios + QA | Medium | 90 min |

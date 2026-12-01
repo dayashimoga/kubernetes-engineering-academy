@@ -275,3 +275,34 @@
   - `pnpm build:web` -> succeeded cleanly with CodeMirror 6 (`2Ri7-2Zo.js`, 82.82 kB gzip) and `@xterm/xterm` (`C0eXjYZ7.js`, 65.85 kB gzip) dynamically code-split.
   - `pnpm --filter @kea/web test:e2e --workers=2` -> 19/19 Playwright tests passed including `/labs` CodeMirror 6 mount, honest `KEA Backend API Unreachable` alert (zero silent fallback), dark+light `@axe-core/playwright` WCAG 2.2 AA scans, and `/lessons/l3-pod-lifecycle-probes?layout=lab`.
 - **Phase 5 Gate**: Stage 5 → Phase 5 completed and validated. Waiting for explicit user confirmation before starting Stage 6 (Scenarios, Deterministic Fault Injection & Automated Grading).
+
+
+---
+
+## [2026-12-01] Stage 6 → Phase 6 Initialization (Approved by User)
+
+### `S6-P6-SP1` — Scenario DSL Schema, 10 Real-World Scenarios & Validator CLI
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Scenarios Evaluation Engineer + Kubernetes Engineer + QA Engineer
+- **Complexity / Max Budget**: Medium / 90 min
+- **Requirements**: `REQ-SCN-001`, `REQ-SCN-002`, `REQ-SCN-003`, `NFR-QUAL-001`
+- **Dependencies**: Stage 5 Phase 5 (`COMPLETED`), user approval for Stage 6
+- **Tasks**:
+  - [x] Add `schemas/scenario.schema.json`, `ScenarioDefinition` types, and `scenario-validator.mjs` in `packages/contracts`.
+  - [x] Author 10 realistic scenarios in `content/scenarios/` covering Troubleshooting, Networking/DNS, Storage, Security/RBAC/PSS, and SRE/Performance/DR with deterministic setup manifests, fault injectors, symptoms, progressive hints, objective assertions, and post-mortem root causes.
+  - [x] Build `scripts/validate-scenarios.mjs` (`pnpm validate:scenarios`), compile `content/scenarios/catalog.json`, expose `@kea/scenarios`, and add unit tests in `packages/contracts`.
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `pnpm validate:scenarios` -> `OK: Validated scenario catalog v1.0.0 (10 scenarios across all categories).`
+  - `pnpm test:web` -> 8 test files / 32 tests passed (`scenario-validator.test.ts` verified all 10 scenarios + malformed YAML rejection).
+
+### `S6-P6-SP2` — Backend Scenario Engine, Deterministic Fault Injector & Objective Grader
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Backend Engineer + Lab Infrastructure Engineer + Scenarios Evaluation Engineer
+- **Complexity / Max Budget**: Medium / 120 min
+- **Requirements**: `REQ-SCN-001`, `REQ-SCN-002`, `REQ-SCN-003`, `NFR-SEC-001`
+- **Dependencies**: `S6-P6-SP1` (`COMPLETED`)
+- **Tasks**:
+  - [ ] Add scenario assertion evaluation endpoint (`POST /v1/sessions/{id}/assertions`) inside `apps/lab-agent` executing real `kubectl` API checks with `observed` vs `expected` telemetry.
+  - [ ] Implement `apps/backend/internal/modules/scenarios` serving `GET /api/v1/scenarios`, `GET /api/v1/scenarios/{id}`, `POST /api/v1/scenarios/{id}/start`, `POST /api/v1/scenarios/{id}/grade`, and `GET /api/v1/scenarios/attempts`.
+  - [ ] Wire `scenarios` module into `kea-api`, verify `go vet` & `go test -race ./...` across both Go modules, and confirm honest `503` behavior when runtimes are offline.
