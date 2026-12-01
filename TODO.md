@@ -477,12 +477,22 @@
   - `pnpm build:target backend` & `pnpm build:target lab-agent` -> built `dist/backend/kea-api.exe` & `dist/lab-agent/kea-lab-agent.exe`.
 
 ### `S10-P10-SP2` — Android Native Kotlin Shell (`apps/mobile-android`) & Client Offline Sync Queue
-- **Status**: `IN_PROGRESS`
+- **Status**: `COMPLETED` (2026-12-01)
 - **Assigned Agent**: Frontend Engineer + Security Engineer + QA Testing Engineer
 - **Complexity / Max Budget**: Medium / 90 min
 - **Requirements**: `REQ-PLAT-002`, `REQ-OFFLINE-001`, `NFR-SEC-001`, `NFR-QUAL-001`
 - **Dependencies**: `S10-P10-SP1` (`COMPLETED`)
 - **Tasks**:
-  - [ ] Build Android Gradle Kotlin project under `apps/mobile-android/` bundling static KEA web output cleanly via `WebViewAssetLoader`, enforcing same-origin navigation security & external HTTPS doc intents, with Kotlin unit tests (`DeepLinkValidatorTest.kt`).
-  - [ ] Implement idempotent client Offline Sync Queue (`apps/web/src/lib/stores/offline-sync.ts` + Vitest tests) queueing `clientEventId` progress events offline and flushing cleanly to `POST /api/v1/progress/events` when online; surface live sync badge in `AppShell.svelte`.
-  - [ ] Verify `pnpm check:web`, `pnpm test:web`, `pnpm build:web`, `cargo test`, and all Playwright E2E + axe-core WCAG 2.2 AA tests.
+  - [x] Build Android Gradle Kotlin project under `apps/mobile-android/` bundling static KEA web output cleanly via `WebViewAssetLoader`, enforcing same-origin navigation security & external HTTPS doc intents, with Kotlin unit tests (`NavigationPolicy.kt` + `NavigationPolicyTest.kt` matching `apps/mobile-android`).
+  - [x] Implement idempotent client Offline Sync Queue (`apps/web/src/lib/stores/offline-sync.ts` + `offline-sync.test.ts`) queueing `clientEventId` progress events offline and flushing cleanly to `POST /api/v1/progress/events` when online; surface live sync badge (`data-testid="sync-status-badge"`) in `AppShell.svelte`.
+  - [x] Verify `pnpm check:web`, `pnpm test:web`, `pnpm build:web`, `cargo test`, `build:target android-assets`, Go vet/test, and all Playwright E2E + axe-core WCAG 2.2 AA tests.
+- **Evidence**:
+  - `pnpm check:web` -> 0 errors, 0 warnings.
+  - `pnpm test:web` -> 13/13 Vitest files passed (46/46 tests including `offline-sync.test.ts` + deterministic theme tests).
+  - `pnpm --filter @kea/web test:e2e -- --workers=2` -> 23/23 Playwright tests + `@axe-core/playwright` WCAG 2.2 AA passed (`academy.spec.ts`).
+  - `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml` -> 3/3 passed; `go -C apps/backend test ./...` & `go -C apps/lab-agent test ./...` -> all packages pass.
+  - `pnpm build:target android-assets` -> staged static bundle cleanly into `apps/mobile-android/app/src/main/assets/`.
+  - Note: Native Android Gradle JVM compilation (`./gradlew testDebugUnitTest assembleDebug`) runs in CI (`Stage 11`) as Android SDK/Gradle is not preinstalled locally on Windows 11.
+
+### Stage 10 Gate — awaiting user confirmation for Stage 11 (`CI/CD & Releases`)
+- **Status**: `IN_PROGRESS` (blocked on explicit user `proceed` for Stage 11)

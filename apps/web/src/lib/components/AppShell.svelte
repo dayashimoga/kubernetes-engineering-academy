@@ -93,6 +93,17 @@
 			</div>
 
 			<div class="flex items-center gap-2">
+				{#if learningState.isOffline || learningState.pendingSyncCount > 0}
+					<div
+						role="status"
+						aria-live="polite"
+						data-testid="sync-status-badge"
+						class="hidden sm:inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-medium text-[var(--text-primary)]"
+					>
+						<span>{learningState.isOffline ? 'Offline' : 'Queued sync'}: {learningState.pendingSyncCount}</span>
+					</div>
+				{/if}
+
 				<button
 					type="button"
 					onclick={() => (learningState.searchOpen = true)}

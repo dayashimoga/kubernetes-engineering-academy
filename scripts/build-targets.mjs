@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,10 +10,16 @@ const targetArg = (process.argv[2] ?? 'all').toLowerCase();
 
 const winGo = 'C:\\Program Files\\Go\\bin\\go.exe';
 const goCmd = process.platform === 'win32' && existsSync(winGo) ? winGo : 'go';
-const pnpmCmd = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
+
+function runPnpm(args) {
+	if (process.platform === 'win32') {
+		return run('cmd.exe', ['/c', 'pnpm', ...args]);
+	}
+	return run('pnpm', args);
+}
 
 const targets = {
-	web: () => run(pnpmCmd, ['--filter', '@kea/web', 'build']),
+	web: () => runPnpm(['--filter', '@kea/web', 'build']),
 	backend: () => {
 		mkdirSync(resolve(rootDir, 'dist', 'backend'), { recursive: true });
 		const ext = process.platform === 'win32' ? '.exe' : '';
@@ -24,7 +30,14 @@ const targets = {
 		const ext = process.platform === 'win32' ? '.exe' : '';
 		return run(goCmd, ['-C', 'apps/lab-agent', 'build', '-o', `../../dist/lab-agent/kea-lab-agent${ext}`, './cmd/kea-lab-agent']);
 	},
-	desktop: () => run('cargo', ['build', '--release', '--manifest-path', 'apps/desktop/src-tauri/Cargo.toml'])
+	desktop: () => run('cargo', ['build', '--release', '--manifest-path', 'apps/desktop/src-tauri/Cargo.toml']),
+	'android-assets': () => {
+		runPnpm(['--filter', '@kea/web', 'build']);
+		const dest = resolve(rootDir, 'apps', 'mobile-android', 'app', 'src', 'main', 'assets');
+		rmSync(dest, { recursive: true, force: true });
+		mkdirSync(dest, { recursive: true });
+		cpSync(resolve(rootDir, 'apps', 'web', 'build'), dest, { recursive: true });
+	}
 };
 
 function run(cmd, args) {

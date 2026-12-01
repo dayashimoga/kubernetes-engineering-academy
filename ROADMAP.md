@@ -93,3 +93,10 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | --- | --- | --- | --- | --- |
 | `S9-P9-SP1` | Backend `exams` module (`KCNA`/`KCSA`/`CKAD`/`CKA`/`CKS` blueprints, timed `/start` & `/submit`, `/api/v1/portfolio/{userId}`) & Go `-race` tests | Backend + Curriculum + QA | Medium | 120 min |
 | `S9-P9-SP2` | Frontend `/certifications` timed exam & readiness workspace, `/portfolio` exam integration, Global Search & Playwright WCAG 2.2 AA E2E | Frontend + Perf/A11y + QA | Medium | 90 min |
+
+## Stage 10 → Phase 10 Breakdown (`COMPLETED`)
+
+| Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
+| --- | --- | --- | --- | --- |
+| `S10-P10-SP1` | Tauri 2 Desktop App (`apps/desktop`), Rust IPC runtime probes & cross-platform Go target builds (`web`, `backend`, `lab-agent`, `desktop`) | Frontend + Backend + Docs/Releases | Medium | 120 min |
+| `S10-P10-SP2` | Android Gradle Kotlin shell (`apps/mobile-android`), client idempotent Offline Sync Queue (`offline-sync.ts`) & cross-platform E2E tests | Frontend + Security + QA | Medium | 90 min |

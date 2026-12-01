@@ -1,5 +1,6 @@
 import { getAllLessons, LESSONS, TRACKS } from '#lib/data/curriculum.ts';
 import { loadOfflineProgress, saveOfflineProgress } from '#lib/stores/offline.ts';
+import { enqueueProgressEvent, flushPendingSyncQueue, loadPendingSyncQueue } from '#lib/stores/offline-sync.ts';
 import type { LearningMode, WorkspaceLayout } from '#lib/types/learning.ts';
 
 const MODE_KEY = 'kea.learningMode';
@@ -33,6 +34,9 @@ class LearningState {
 	mobileDrawerOpen = $state<boolean>(false);
 	desktopSidebarOpen = $state<boolean>(true);
 	searchOpen = $state<boolean>(false);
+	pendingSyncCount = $state<number>(0);
+	isOffline = $state<boolean>(false);
+	private syncBound = false;
 
 	totalLessons = $derived(getAllLessons().length);
 	masteryPercent = $derived(calculateMasteryPercentage(this.completedIds, this.totalLessons));
@@ -69,6 +73,26 @@ class LearningState {
 				this.completedIds = snap.completedIds.filter((id) => Boolean(LESSONS[id]));
 			}
 		});
+		this.pendingSyncCount = loadPendingSyncQueue().length;
+		this.isOffline = !window.navigator.onLine;
+		if (!this.syncBound) {
+			this.syncBound = true;
+			window.addEventListener('online', () => {
+				this.isOffline = false;
+				void this.syncPendingQueue();
+			});
+			window.addEventListener('offline', () => {
+				this.isOffline = true;
+			});
+		}
+		if (window.navigator.onLine && this.pendingSyncCount > 0) {
+			void this.syncPendingQueue();
+		}
+	}
+
+	async syncPendingQueue(): Promise<void> {
+		const res = await flushPendingSyncQueue();
+		this.pendingSyncCount = res.remaining;
 	}
 
 	private persistOffline(): void {
@@ -115,6 +139,16 @@ class LearningState {
 			// Ignore
 		}
 		this.persistOffline();
+		const queued = enqueueProgressEvent(
+			lessonId,
+			this.mode,
+			exists ? 'in_progress' : 'completed',
+			exists ? 50 : 100
+		);
+		this.pendingSyncCount = queued.length;
+		if (typeof window !== 'undefined' && window.navigator?.onLine !== false) {
+			void this.syncPendingQueue();
+		}
 		return !exists;
 	}
 

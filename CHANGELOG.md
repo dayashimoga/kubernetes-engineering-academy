@@ -211,3 +211,11 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Scaffolded Tauri 2 desktop application (`apps/desktop/src-tauri`) configured with `dev.kea.academy` identifier, least-privilege capabilities, strict CSP, generated valid PNG/ICO icons, and pure-Rust IPC runtime probes (`platform_info`, `probe_local_endpoints`).
 - Added cross-platform target builder `scripts/build-targets.mjs` and root scripts (`test:desktop`, `build:desktop`, `build:target`).
 - Verified `cargo test` (3/3 passing), release `kea-desktop.exe` build, `dist/backend/kea-api.exe`, and `dist/lab-agent/kea-lab-agent.exe` on Windows 11 (`x86_64-pc-windows-gnullvm`).
+
+
+## [2026-12-01] — Stage 10 / Phase 10 / S10-P10-SP2
+### Added
+- Created Android Gradle Kotlin project under `apps/mobile-android/` (`WebViewAssetLoader` local bundle hosting, strict same-origin `NavigationPolicy.kt` allowing HTTPS external intents and blocking `file://`/`javascript:`/`content://` schemes, plus `NavigationPolicyTest.kt`).
+- Extended `scripts/build-targets.mjs` with `android-assets` target cleanly staging `@kea/web` static output into `apps/mobile-android/app/src/main/assets/` and wrapped `pnpm` invocations via `cmd.exe /c` on Windows.
+- Implemented idempotent client Offline Sync Queue (`apps/web/src/lib/stores/offline-sync.ts`, `offline-sync.test.ts`), wired online/offline listeners and `syncPendingQueue()` into `learning.svelte.ts`, and surfaced a live accessible `sync-status-badge` in `AppShell.svelte`.
+- Hardened theme toggle assertion in `apps/web/tests/e2e/academy.spec.ts` across OS light/dark defaults and verified 23/23 Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA passes, 46/46 Vitest, 0 `svelte-check` errors/warnings, Go vet/test, and `cargo test` 3/3 passing.

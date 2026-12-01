@@ -344,11 +344,15 @@ test.describe('Core Learning Workflows, Search & Performance', () => {
 			.analyze();
 		expect(certDark.violations).toEqual([]);
 
+		const initialTheme = await page.locator('html').getAttribute('data-theme');
+		const toggledTheme = initialTheme === 'dark' ? 'light' : 'dark';
 		await page.getByRole('button', { name: 'Toggle color theme' }).click();
-		const certLight = await new AxeBuilder({ page })
+		await expect(page.locator('html')).toHaveAttribute('data-theme', toggledTheme);
+		await page.waitForTimeout(200);
+		const certFlipped = await new AxeBuilder({ page })
 			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
 			.analyze();
-		expect(certLight.violations).toEqual([]);
+		expect(certFlipped.violations).toEqual([]);
 
 		// Verify /portfolio reflects the recorded exam
 		await page.goto('/portfolio');
