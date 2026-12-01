@@ -91,3 +91,7 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 ## [2026-12-01] — Stage 4 / Phase 4 / S4-P4-SP2
 ### Added
 - Built `/visuals/[simId]` interactive simulator workspace and `D3BarGauge` (`d3-scale`) capacity visualizations for Control Plane Reconciliation, Pod Lifecycle/OOMKilled, and `kube-scheduler` Filter/Score.
+
+## [2026-12-01] — Stage 4 / Phase 4 / S4-P4-SP3
+### Added
+- Completed interactive controls, fault-injection toggles, and D3 utilization/capacity gauges across all 8 Kubernetes visual simulators (`networking-dns`, `csi-storage`, `rbac-pss`, `hpa-autoscaling`, `rollout-recovery`, `control-plane`, `pod-lifecycle`, `scheduler`).

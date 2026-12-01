@@ -33,11 +33,38 @@
 	let toleratesTaint = $state(false);
 	let topologySpread = $state(false);
 
-	// Baseline params for SP3 sims (expanded with dedicated controls in S4-P4-SP3)
+	// Networking & DNS params
 	let selectorMatches = $state(true);
 	let defaultDenyEgress = $state(false);
 	let allowDns53 = $state(true);
 	let ndots = $state(5);
+
+	// CSI Storage params
+	let volumeBindingMode = $state<'Immediate' | 'WaitForFirstConsumer'>('WaitForFirstConsumer');
+	let podZone = $state('zone-a');
+	let volumeZone = $state('zone-b');
+	let reclaimPolicy = $state<'Retain' | 'Delete'>('Retain');
+
+	// RBAC + PSS params
+	let hasRoleBind = $state(true);
+	let runAsNonRoot = $state(true);
+	let allowPrivEsc = $state(false);
+	let dropAllCaps = $state(true);
+
+	// HPA Autoscaling params
+	let hpaCurrentReplicas = $state(2);
+	let hpaCpuUtil = $state(140);
+	let hpaTargetPct = $state(70);
+	let hpaHasCpuReq = $state(true);
+	let hpaMin = $state(2);
+	let hpaMax = $state(10);
+
+	// Rollout Recovery params
+	let rollReplicas = $state(4);
+	let rollMaxSurge = $state(1);
+	let rollMaxUnavail = $state(0);
+	let rollV2Healthy = $state(true);
+	let rollUndo = $state(true);
 
 	let frames = $derived.by(() => {
 		switch (data.sim.id) {
@@ -70,34 +97,34 @@
 				});
 			case 'csi-storage':
 				return simulateCsiStorage({
-					volumeBindingMode: 'WaitForFirstConsumer',
-					podZone: 'zone-a',
-					volumeZone: 'zone-b',
-					reclaimPolicy: 'Retain'
+					volumeBindingMode,
+					podZone,
+					volumeZone,
+					reclaimPolicy
 				});
 			case 'rbac-pss':
 				return simulateRbacPss({
-					hasRoleBind: true,
-					runAsNonRoot: true,
-					allowPrivEsc: false,
-					dropAllCaps: true
+					hasRoleBind,
+					runAsNonRoot,
+					allowPrivEsc,
+					dropAllCaps
 				});
 			case 'hpa-autoscaling':
 				return simulateHpaAutoscaling({
-					currentReplicas: 2,
-					cpuUtilizationPct: 140,
-					targetPct: 70,
-					hasCpuRequest: true,
-					minReplicas: 2,
-					maxReplicas: 10
+					currentReplicas: hpaCurrentReplicas,
+					cpuUtilizationPct: hpaCpuUtil,
+					targetPct: hpaTargetPct,
+					hasCpuRequest: hpaHasCpuReq,
+					minReplicas: hpaMin,
+					maxReplicas: hpaMax
 				});
 			case 'rollout-recovery':
 				return simulateRolloutRecovery({
-					replicas: 4,
-					maxSurge: 1,
-					maxUnavailable: 0,
-					v2Healthy: true,
-					rollbackOnFail: true
+					replicas: rollReplicas,
+					maxSurge: rollMaxSurge,
+					maxUnavailable: rollMaxUnavail,
+					v2Healthy: rollV2Healthy,
+					rollbackOnFail: rollUndo
 				});
 		}
 	});
@@ -126,6 +153,49 @@
 			max: 1000,
 			unit: 'm',
 			status: cpuRequestMillicores > 1000 ? 'error' : 'healthy'
+		}
+	]);
+
+	let hpaDesired = $derived(
+		hpaHasCpuReq
+			? Math.max(
+					hpaMin,
+					Math.min(hpaMax, Math.ceil(hpaCurrentReplicas * (hpaCpuUtil / Math.max(1, hpaTargetPct))))
+				)
+			: hpaCurrentReplicas
+	);
+
+	let hpaGaugeBars = $derived<GaugeBar[]>([
+		{
+			label: 'Observed CPU Utilization vs Target',
+			value: hpaHasCpuReq ? hpaCpuUtil : 0,
+			max: Math.max(100, hpaCpuUtil),
+			unit: '%',
+			status: !hpaHasCpuReq ? 'error' : hpaCpuUtil > hpaTargetPct ? 'warning' : 'healthy'
+		},
+		{
+			label: 'Desired Replicas vs Max Ceiling',
+			value: hpaDesired,
+			max: hpaMax,
+			unit: '',
+			status: !hpaHasCpuReq ? 'error' : hpaDesired === hpaMax ? 'warning' : 'healthy'
+		}
+	]);
+
+	let rolloutGaugeBars = $derived<GaugeBar[]>([
+		{
+			label: 'Minimum Preserved Healthy Capacity',
+			value: Math.max(0, rollReplicas - rollMaxUnavail),
+			max: rollReplicas,
+			unit: ' pods',
+			status: rollMaxUnavail >= rollReplicas ? 'error' : rollV2Healthy ? 'healthy' : 'warning'
+		},
+		{
+			label: 'Peak Surge Pod Count',
+			value: rollReplicas + rollMaxSurge,
+			max: rollReplicas + 3,
+			unit: ' pods',
+			status: 'healthy'
 		}
 	]);
 </script>
@@ -162,7 +232,6 @@
 	</header>
 
 	<div class="grid gap-6 xl:grid-cols-[340px_minmax(0,1fr)]">
-		<!-- Interactive Controls & D3 Gauges -->
 		<aside class="space-y-4">
 			<div class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
 				<div class="flex items-center gap-2">
@@ -223,10 +292,129 @@
 							<span>Enable Zone Topology Spread</span>
 						</label>
 					</div>
-				{:else}
-					<p class="text-xs text-[var(--text-secondary)]">
-						Interactive parameter controls for {data.sim.title} expand in S4-P4-SP3; step through the live flow canvas on the right.
-					</p>
+				{:else if data.sim.id === 'networking-dns'}
+					<div class="space-y-3 text-xs">
+						<label class="block space-y-1">
+							<span class="font-medium">Pod ndots Threshold: {ndots}</span>
+							<input type="range" min="1" max="5" bind:value={ndots} class="w-full accent-[var(--accent-primary)]" />
+						</label>
+						<label class="flex items-center gap-2">
+							<input type="checkbox" bind:checked={selectorMatches} />
+							<span>Service spec.selector matches Pod labels</span>
+						</label>
+						<label class="flex items-center gap-2">
+							<input type="checkbox" bind:checked={defaultDenyEgress} />
+							<span>Apply Default-Deny Egress NetworkPolicy</span>
+						</label>
+						<label class="flex items-center gap-2">
+							<input type="checkbox" bind:checked={allowDns53} />
+							<span>Explicitly allow UDP/TCP 53 to CoreDNS</span>
+						</label>
+					</div>
+				{:else if data.sim.id === 'csi-storage'}
+					<div class="space-y-3 text-xs">
+						<label class="block space-y-1">
+							<span class="font-medium">StorageClass volumeBindingMode</span>
+							<select
+								bind:value={volumeBindingMode}
+								class="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs text-[var(--text-primary)]"
+							>
+								<option value="WaitForFirstConsumer">WaitForFirstConsumer</option>
+								<option value="Immediate">Immediate</option>
+							</select>
+						</label>
+						<label class="block space-y-1">
+							<span class="font-medium">Scheduled Pod Zone</span>
+							<select
+								bind:value={podZone}
+								class="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs text-[var(--text-primary)]"
+							>
+								<option value="zone-a">zone-a</option>
+								<option value="zone-b">zone-b</option>
+							</select>
+						</label>
+						<label class="block space-y-1">
+							<span class="font-medium">Immediate Provisioned Volume Zone</span>
+							<select
+								bind:value={volumeZone}
+								class="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs text-[var(--text-primary)]"
+							>
+								<option value="zone-a">zone-a</option>
+								<option value="zone-b">zone-b</option>
+							</select>
+						</label>
+						<label class="block space-y-1">
+							<span class="font-medium">Reclaim Policy</span>
+							<select
+								bind:value={reclaimPolicy}
+								class="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs text-[var(--text-primary)]"
+							>
+								<option value="Retain">Retain</option>
+								<option value="Delete">Delete</option>
+							</select>
+						</label>
+					</div>
+				{:else if data.sim.id === 'rbac-pss'}
+					<div class="space-y-3 text-xs">
+						<label class="flex items-center gap-2">
+							<input type="checkbox" bind:checked={hasRoleBind} />
+							<span>RoleBinding grants pods/create</span>
+						</label>
+						<label class="flex items-center gap-2">
+							<input type="checkbox" bind:checked={runAsNonRoot} />
+							<span>PSS: runAsNonRoot: true</span>
+						</label>
+						<label class="flex items-center gap-2">
+							<input type="checkbox" bind:checked={allowPrivEsc} />
+							<span>Fault: allowPrivilegeEscalation: true</span>
+						</label>
+						<label class="flex items-center gap-2">
+							<input type="checkbox" bind:checked={dropAllCaps} />
+							<span>PSS: capabilities.drop: ["ALL"]</span>
+						</label>
+					</div>
+				{:else if data.sim.id === 'hpa-autoscaling'}
+					<div class="space-y-3 text-xs">
+						<label class="block space-y-1">
+							<span class="font-medium">Current Replicas: {hpaCurrentReplicas}</span>
+							<input type="range" min="1" max="6" bind:value={hpaCurrentReplicas} class="w-full accent-[var(--accent-primary)]" />
+						</label>
+						<label class="block space-y-1">
+							<span class="font-medium">Observed CPU Utilization: {hpaCpuUtil}%</span>
+							<input type="range" min="20" max="280" step="10" bind:value={hpaCpuUtil} class="w-full accent-[var(--accent-primary)]" />
+						</label>
+						<label class="block space-y-1">
+							<span class="font-medium">Target CPU Utilization: {hpaTargetPct}%</span>
+							<input type="range" min="30" max="90" step="10" bind:value={hpaTargetPct} class="w-full accent-[var(--accent-primary)]" />
+						</label>
+						<label class="flex items-center gap-2">
+							<input type="checkbox" bind:checked={hpaHasCpuReq} />
+							<span>Pod defines resources.requests.cpu</span>
+						</label>
+					</div>
+				{:else if data.sim.id === 'rollout-recovery'}
+					<div class="space-y-3 text-xs">
+						<label class="block space-y-1">
+							<span class="font-medium">Target Replicas: {rollReplicas}</span>
+							<input type="range" min="2" max="6" bind:value={rollReplicas} class="w-full accent-[var(--accent-primary)]" />
+						</label>
+						<label class="block space-y-1">
+							<span class="font-medium">maxSurge: {rollMaxSurge}</span>
+							<input type="range" min="0" max="2" bind:value={rollMaxSurge} class="w-full accent-[var(--accent-primary)]" />
+						</label>
+						<label class="block space-y-1">
+							<span class="font-medium">maxUnavailable: {rollMaxUnavail}</span>
+							<input type="range" min="0" max="2" bind:value={rollMaxUnavail} class="w-full accent-[var(--accent-primary)]" />
+						</label>
+						<label class="flex items-center gap-2">
+							<input type="checkbox" bind:checked={rollV2Healthy} />
+							<span>v2 Pods pass readinessProbe</span>
+						</label>
+						<label class="flex items-center gap-2">
+							<input type="checkbox" bind:checked={rollUndo} />
+							<span>Trigger kubectl rollout undo on failure</span>
+						</label>
+					</div>
 				{/if}
 			</div>
 
@@ -234,6 +422,10 @@
 				<D3BarGauge title="D3 cgroups v2 Memory Budget" bars={podGaugeBars} />
 			{:else if data.sim.id === 'scheduler'}
 				<D3BarGauge title="D3 Node Allocatable Capacity" bars={schedulerGaugeBars} />
+			{:else if data.sim.id === 'hpa-autoscaling'}
+				<D3BarGauge title="D3 HPA Scaling Telemetry" bars={hpaGaugeBars} />
+			{:else if data.sim.id === 'rollout-recovery'}
+				<D3BarGauge title="D3 Rollout Availability Budget" bars={rolloutGaugeBars} />
 			{/if}
 
 			<nav aria-label="Switch simulator" class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
