@@ -3,6 +3,7 @@
 	import {
 		Award,
 		BookOpen,
+		Bot,
 		Box,
 		Compass,
 		Cpu,
@@ -21,12 +22,14 @@
 		X
 	} from 'lucide-svelte';
 	import type { Snippet } from 'svelte';
+	import MentorDrawer from '#lib/components/MentorDrawer.svelte';
 	import { TRACKS } from '#lib/data/curriculum.ts';
 	import { learningState } from '#lib/stores/learning.svelte.ts';
 	import { themeState } from '#lib/stores/theme.svelte.ts';
 	import type { LearningMode } from '#lib/types/learning.ts';
 
 	let { children }: { children: Snippet } = $props();
+	let mentorOpen = $state(false);
 
 	const modes: { id: LearningMode; label: string; shortcut: string }[] = [
 		{ id: 'guided', label: 'Guided', shortcut: 'Alt+1' },
@@ -102,6 +105,16 @@
 					>
 						Ctrl+K
 					</kbd>
+				</button>
+
+				<button
+					type="button"
+					onclick={() => (mentorOpen = true)}
+					aria-label="Open AI Mentor"
+					class="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+				>
+					<Bot class="h-4 w-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+					<span class="hidden sm:inline text-xs font-semibold">AI Mentor</span>
 				</button>
 
 				<button
@@ -317,6 +330,16 @@
 							<span>Portfolio</span>
 						</a>
 						<a
+							href="/mentor"
+							aria-current={pathname.startsWith('/mentor') ? 'page' : undefined}
+							class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium {pathname.startsWith('/mentor')
+								? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+								: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
+						>
+							<Bot class="h-4 w-4" aria-hidden="true" />
+							<span>AI Mentor &amp; Gaps</span>
+						</a>
+						<a
 							href={`/lessons/${learningState.nextLessonId}`}
 							aria-current={pathname.startsWith('/lessons') ? 'page' : undefined}
 							class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium {pathname.startsWith('/lessons')
@@ -513,4 +536,5 @@
 			</div>
 		</div>
 	{/if}
+	<MentorDrawer bind:open={mentorOpen} />
 </div>

@@ -79,3 +79,10 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | `S7-P7-SP1` | Architecture Studio contracts (`@kea/contracts`), Go `studio` module (constraint checker, 4 enterprise blueprints, 3 guided projects, `/api/v1/studio/*`) & Go tests | Architecture + Backend + Security | Medium | 90 min |
 | `S7-P7-SP2` | Deterministic TS constraint & YAML export engine (`src/lib/studio/`), interactive `@xyflow/svelte` Architecture Studio (`/studio`) & accessible graph view | Architecture + Visualization + Frontend | Large | 120 min |
 | `S7-P7-SP3` | Learner `/portfolio` view (mastery, scenarios, saved architectures, export), Global Search indexing & Playwright WCAG 2.2 AA E2E | Frontend + QA + Perf/A11y | Medium | 90 min |
+
+## Stage 8 → Phase 8 Breakdown (`COMPLETED`)
+
+| Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
+| --- | --- | --- | --- | --- |
+| `S8-P8-SP1` | Provider-independent Go AI gateway (`deterministic_rules`, `ollama`, `openai_compat`, `gemini`, `anthropic`), secret redactor, adaptive gap recommendations, cost/privacy guardrails & tests | AI Learning + Backend + Security | Medium | 120 min |
+| `S8-P8-SP2` | Frontend Adaptive Learning Path & Gap view (`/mentor`), contextual `MentorDrawer`, client redactor, Global Search & Playwright WCAG 2.2 AA E2E | AI Learning + Frontend + QA | Medium | 90 min |

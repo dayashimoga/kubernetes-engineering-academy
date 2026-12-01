@@ -293,4 +293,36 @@ test.describe('Core Learning Workflows, Search & Performance', () => {
 			.analyze();
 		expect(portfolioScan.violations).toEqual([]);
 	});
+
+	test('AI Mentor scrubs secrets pre-dispatch, surfaces cert gaps, opens drawer, and passes WCAG 2.2 AA', async ({
+		page
+	}) => {
+		await page.goto('/mentor');
+		await page.waitForSelector('html[data-kea-ready="true"]');
+
+		await expect(page.getByRole('heading', { name: 'Adaptive Learning Path & Gap Detection' })).toBeVisible();
+		await expect(page.getByText('KCNA Readiness Coverage')).toBeVisible();
+
+		await page.locator('#mentor-question-input').fill('Why is Bearer my.secret.tok== hitting OOMKilled?');
+		await page.getByRole('button', { name: 'Get Grounded Answer' }).click();
+
+		await expect(page.getByTestId('mentor-redacted-badge')).toContainText('Redacted secrets: 1');
+		await expect(page.getByText('[REDACTED:JWT_OR_TOKEN]')).toBeVisible();
+		await expect(page.getByText('Exit Code 137')).toBeVisible();
+
+		const mentorDark = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(mentorDark.violations).toEqual([]);
+
+		await page.getByRole('button', { name: 'Toggle color theme' }).click();
+		const mentorLight = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(mentorLight.violations).toEqual([]);
+
+		// Verify contextual MentorDrawer opens cleanly from shell header
+		await page.getByRole('button', { name: 'Open AI Mentor' }).click();
+		await expect(page.getByRole('dialog', { name: 'Context-aware Kubernetes AI Mentor' })).toBeVisible();
+	});
 });

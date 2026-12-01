@@ -185,3 +185,10 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Created `apps/backend/internal/modules/ai` (`redactor.go`, `mentor.go`, `redactor_test.go`, `mentor_test.go`).
 - Implemented pre-LLM secret redaction scrubbing PEM private keys, kubeconfig credentials, JWT/Bearer tokens, cloud/API keys, and DSN passwords before any outbound prompt or audit log.
 - Implemented provider-independent AI gateway supporting `deterministic_rules` (zero API key/GPU), local `ollama`, `openai_compat`, `gemini`, and `anthropic` with `externalAiAllowed` privacy enforcement, session token budget guardrails, metadata-only `/api/v1/ai/audit`, and DAG-driven `/api/v1/ai/recommendations` (`go test -race ./...` passing across all 11 backend packages).
+
+
+## [2026-12-01] — Stage 8 / Phase 8 / S8-P8-SP2
+### Added
+- Built client AI mentor, pre-send secret redactor (`redactSecretsClient`), and DAG-driven adaptive readiness/gap engine (`computeAdaptivePlan`) in `apps/web/src/lib/ai/mentor.ts` (+ `mentor.test.ts`).
+- Built contextual `MentorDrawer.svelte` accessible slide-over inside `AppShell.svelte` header and dedicated `/mentor` Adaptive Learning Path & Gap Analysis page supporting zero-GPU `deterministic_rules`, local Ollama, and opt-in external LLMs with live secret redaction telemetry.
+- Fixed light-mode badge contrast (`>= 4.5:1`) caught by `@axe-core/playwright` and verified 22/22 Playwright E2E + WCAG 2.2 AA tests passing (`check:web` 0 warnings, 41/41 Vitest).

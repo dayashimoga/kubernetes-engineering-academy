@@ -409,6 +409,12 @@
 - **Requirements**: `REQ-AI-001`, `REQ-AI-002`, `REQ-ADAPT-001`, `NFR-A11Y-001`, `NFR-SEC-001`
 - **Dependencies**: `S8-P8-SP1` (`COMPLETED`)
 - **Tasks**:
-  - [ ] Build `apps/web/src/lib/ai/mentor.ts` (+ Vitest suite) implementing client-side secret redactor, DAG-driven adaptive path & cert gap engine, and backend API gateway sync (`POST /api/v1/ai/mentor`) with zero-GPU deterministic offline support.
-  - [ ] Build `MentorDrawer.svelte` contextual assistant inside `AppShell.svelte` header + `/mentor` Adaptive Learning Path & Gap Analysis page (provider selector, external-AI opt-in toggle, secret redaction counter, adaptive next-lessons & cert gaps across KCNA/KCSA/CKAD/CKA/CKS).
-  - [ ] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA tests covering `/mentor` & `MentorDrawer` secret redaction & Dark/Light compliance, then run full Stage 8 gate.
+  - [x] Build `apps/web/src/lib/ai/mentor.ts` (+ Vitest suite) implementing client-side secret redactor, DAG-driven adaptive path & cert gap engine, and backend API gateway sync (`POST /api/v1/ai/mentor`) with zero-GPU deterministic offline support.
+  - [x] Build `MentorDrawer.svelte` contextual assistant inside `AppShell.svelte` header + `/mentor` Adaptive Learning Path & Gap Analysis page (provider selector, external-AI opt-in toggle, secret redaction counter, adaptive next-lessons & cert gaps across KCNA/KCSA/CKAD/CKA/CKS).
+  - [x] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA tests covering `/mentor` & `MentorDrawer` secret redaction & Dark/Light compliance, then run full Stage 8 gate.
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `pnpm validate:agents`, `pnpm validate:docs`, `pnpm validate:curriculum`, `pnpm validate:scenarios` -> all passed cleanly.
+  - `pnpm check:web` -> 0 errors, 0 warnings; `pnpm test:web` -> 11 files / 41 tests passed; `pnpm build:web` succeeded.
+  - `pnpm --filter @kea/web test:e2e --workers=2` -> 22/22 Playwright tests passed including `/mentor` pre-dispatch `[REDACTED:JWT_OR_TOKEN]` scrubbing, cert gap display, `MentorDrawer` dialog, and Dark+Light WCAG 2.2 AA scans.
+- **Phase 8 Gate**: Stage 8 → Phase 8 completed and validated. Waiting for explicit user confirmation before starting Stage 9 (KCNA/KCSA/CKAD/CKA/CKS Timed Practical Assessments & Exam Readiness Engine).
