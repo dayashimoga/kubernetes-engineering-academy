@@ -1,0 +1,141 @@
+{
+  "track": {
+    "id": "t5-storage-stateful",
+    "code": "T5",
+    "title": "Storage & Stateful Workloads",
+    "level": "Intermediate",
+    "summary": "PV/PVC binding, StorageClass dynamic CSI provisioning, StatefulSet volumeClaimTemplates, snapshots.",
+    "certDomains": [
+      "CKAD",
+      "CKA"
+    ],
+    "prerequisites": [
+      "t3-pods-workloads"
+    ],
+    "lessonIds": [
+      "l5-csi-pvc-binding"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "l5-csi-pvc-binding",
+      "trackId": "t5-storage-stateful",
+      "title": "PV/PVC Lifecycle & Dynamic CSI Provisioning",
+      "subtitle": "StorageClass, accessModes, WaitForFirstConsumer, and StatefulSet persistence.",
+      "estimatedMinutes": 22,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l3-deployment-rollouts"
+      ],
+      "certDomains": [
+        "CKAD",
+        "CKA"
+      ],
+      "commands": [
+        "kubectl get sc,pv,pvc",
+        "kubectl describe pvc db-data-0"
+      ],
+      "concepts": [
+        "PersistentVolumeClaim",
+        "StorageClass",
+        "CSI",
+        "WaitForFirstConsumer"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Topology-Aware Dynamic Provisioning",
+          "body": "Using volumeBindingMode: WaitForFirstConsumer delays volume creation until the Scheduler picks a node for the consuming Pod, avoiding zone-mismatch deadlocks."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "pvc-storageclass.yaml",
+        "code": "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: postgres-data\nspec:\n  accessModes: [\"ReadWriteOnce\"]\n  storageClassName: standard\n  resources:\n    requests:\n      storage: 10Gi"
+      },
+      "diagram": {
+        "title": "WaitForFirstConsumer CSI Bind Sequence",
+        "description": "Prevent zonal volume attachment deadlocks during scheduling.",
+        "nodes": [
+          {
+            "id": "pvc",
+            "label": "PVC (Pending)",
+            "role": "Requests 10Gi"
+          },
+          {
+            "id": "sched",
+            "label": "Scheduler",
+            "role": "Selects Node in Zone A"
+          },
+          {
+            "id": "csi",
+            "label": "CSI Provisioner",
+            "role": "Creates Disk in Zone A & Binds PV"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. PVC Waits",
+            "caption": "PVC stays Pending until a Pod references it.",
+            "activeNodes": [
+              "pvc"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Scheduler Chooses Zone",
+            "caption": "Scheduler binds Pod to node in Zone A.",
+            "activeNodes": [
+              "pvc",
+              "sched"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. CSI Provisions & Binds",
+            "caption": "CSI creates volume in matching zone and binds PV to PVC.",
+            "activeNodes": [
+              "sched",
+              "csi"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Follow WaitForFirstConsumer binding.",
+          "steps": [
+            "Compare Immediate vs WaitForFirstConsumer."
+          ],
+          "hints": [
+            "RWO volumes can only attach to one node at a time."
+          ]
+        },
+        "explore": {
+          "summary": "Inspect Retain vs Delete reclaimPolicy.",
+          "steps": [
+            "Verify data safety implications of reclaimPolicy."
+          ],
+          "hints": [
+            "Production databases should use Retain or automated snapshots."
+          ]
+        },
+        "challenge": {
+          "summary": "Resolve a Pod stuck in Multi-Attach error during rolling update.",
+          "steps": [
+            "Check Deployment strategy on RWO PVC workloads."
+          ],
+          "hints": [
+            "Use Recreate or StatefulSet rather than RollingUpdate maxSurge with RWO PVCs."
+          ]
+        }
+      },
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Persistent Volumes",
+          "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+        }
+      ]
+    }
+  ]
+}

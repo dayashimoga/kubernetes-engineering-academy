@@ -1,0 +1,263 @@
+{
+  "track": {
+    "id": "t3-pods-workloads",
+    "code": "T3",
+    "title": "Pods & Workload Controllers",
+    "level": "Beginner",
+    "summary": "Pod lifecycle, startup/readiness/liveness probes, QoS, Deployments, StatefulSets, DaemonSets, Jobs.",
+    "certDomains": [
+      "KCNA",
+      "CKAD",
+      "CKA"
+    ],
+    "prerequisites": [
+      "t2-k8s-architecture"
+    ],
+    "lessonIds": [
+      "l3-pod-lifecycle-probes",
+      "l3-deployment-rollouts"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "l3-pod-lifecycle-probes",
+      "trackId": "t3-pods-workloads",
+      "title": "Pod Lifecycle, Probes & Graceful Shutdown",
+      "subtitle": "Pending, Running, CrashLoopBackOff, startup/readiness/liveness probes, and SIGTERM.",
+      "estimatedMinutes": 25,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l2-control-plane-reconciliation"
+      ],
+      "certDomains": [
+        "KCNA",
+        "CKAD",
+        "CKA"
+      ],
+      "commands": [
+        "kubectl describe pod api-0",
+        "kubectl logs api-0 --previous"
+      ],
+      "concepts": [
+        "readinessProbe",
+        "livenessProbe",
+        "startupProbe",
+        "SIGTERM"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Readiness Removes Traffic; Liveness Restarts Containers",
+          "body": "Confusing readiness and liveness probes causes cascading outages: a failing readinessProbe cleanly removes the Pod IP from EndpointSlices, whereas a failing livenessProbe kills and restarts the container."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "pod-probes.yaml",
+        "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: resilient-api\nspec:\n  terminationGracePeriodSeconds: 30\n  containers:\n    - name: api\n      image: nginx:1.27-alpine\n      readinessProbe:\n        httpGet: { path: /readyz, port: 8080 }\n        periodSeconds: 5\n      livenessProbe:\n        httpGet: { path: /healthz, port: 8080 }\n        initialDelaySeconds: 15"
+      },
+      "diagram": {
+        "title": "Pod Probe & Termination State Machine",
+        "description": "Compare readiness gate removal versus liveness container restart.",
+        "nodes": [
+          {
+            "id": "pending",
+            "label": "Pending",
+            "role": "Scheduling / Image Pull"
+          },
+          {
+            "id": "starting",
+            "label": "Starting",
+            "role": "startupProbe active"
+          },
+          {
+            "id": "ready",
+            "label": "Running + Ready",
+            "role": "In EndpointSlice"
+          },
+          {
+            "id": "unready",
+            "label": "Running (NotReady)",
+            "role": "Removed from Service"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Startup Gate",
+            "caption": "startupProbe suppresses liveness/readiness until app initializes.",
+            "activeNodes": [
+              "pending",
+              "starting"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Ready for Traffic",
+            "caption": "readinessProbe succeeds; EndpointSlice marks Pod ready.",
+            "activeNodes": [
+              "ready"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Readiness Failure",
+            "caption": "Transient dependency loss removes Pod from Service without restarting it.",
+            "activeNodes": [
+              "unready"
+            ],
+            "yamlHighlight": "readinessProbe"
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Master when to use startup, readiness, and liveness probes safely.",
+          "steps": [
+            "Step through startup → ready → unready transitions.",
+            "Inspect terminationGracePeriodSeconds."
+          ],
+          "hints": [
+            "Never point livenessProbe at an external database dependency!"
+          ]
+        },
+        "explore": {
+          "summary": "Inspect CrashLoopBackOff backoff progression.",
+          "steps": [
+            "Review previous container logs via --previous flagMental model."
+          ],
+          "hints": [
+            "Backoff doubles: 10s, 20s, 40s, up to 5 minutes."
+          ]
+        },
+        "challenge": {
+          "summary": "Stop cascading restarts when PostgreSQL blips for 20 seconds.",
+          "steps": [
+            "Separate /readyz (checks DB) from /healthz (checks process loop only)."
+          ],
+          "hints": [
+            "Keep liveness strictly local to the container process."
+          ]
+        }
+      },
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Pod Lifecycle & Probes",
+          "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
+        }
+      ]
+    },
+    {
+      "id": "l3-deployment-rollouts",
+      "trackId": "t3-pods-workloads",
+      "title": "Deployments, Rolling Updates & Instant Rollbacks",
+      "subtitle": "Zero-downtime maxSurge / maxUnavailable mechanics across ReplicaSets.",
+      "estimatedMinutes": 22,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l3-pod-lifecycle-probes"
+      ],
+      "certDomains": [
+        "KCNA",
+        "CKAD",
+        "CKA"
+      ],
+      "commands": [
+        "kubectl rollout status deploy/web",
+        "kubectl rollout undo deploy/web"
+      ],
+      "concepts": [
+        "ReplicaSet",
+        "maxSurge",
+        "maxUnavailable",
+        "Rollout"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Two ReplicaSets Coordinate Every Deployment Update",
+          "body": "Updating a Deployment Pod template creates a new ReplicaSet and scales it up according to maxSurge while scaling down the old ReplicaSet within maxUnavailable bounds."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "deployment-strategy.yaml",
+        "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 4\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 1\n      maxUnavailable: 0"
+      },
+      "diagram": {
+        "title": "Zero-Downtime RollingUpdate (maxSurge: 1, maxUnavailable: 0)",
+        "description": "Watch new ReplicaSet pods pass readiness before old pods terminate.",
+        "nodes": [
+          {
+            "id": "deploy",
+            "label": "Deployment (web)",
+            "role": "Owns ReplicaSets"
+          },
+          {
+            "id": "rs-v1",
+            "label": "ReplicaSet v1",
+            "role": "Scaling 4 → 0"
+          },
+          {
+            "id": "rs-v2",
+            "label": "ReplicaSet v2",
+            "role": "Scaling 0 → 4"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Surge New Pod",
+            "caption": "v2 scales to 1 while all 4 v1 pods remain Ready.",
+            "activeNodes": [
+              "deploy",
+              "rs-v2"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Readiness Confirmed",
+            "caption": "Once v2 pod passes readinessProbe, one v1 pod begins graceful termination.",
+            "activeNodes": [
+              "rs-v1",
+              "rs-v2"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Trace zero-downtime rollout constraints.",
+          "steps": [
+            "Check maxUnavailable: 0 guarantees full capacity."
+          ],
+          "hints": [
+            "Set readinessProbe before relying on RollingUpdate!"
+          ]
+        },
+        "explore": {
+          "summary": "Compare RollingUpdate vs Recreate strategies.",
+          "steps": [
+            "Review when Stateful/RWO workloads require Recreate."
+          ],
+          "hints": [
+            "Recreate terminates all old pods before starting new ones."
+          ]
+        },
+        "challenge": {
+          "summary": "A rollout froze at 1 Ready new pod and 3 old pods.",
+          "steps": [
+            "Inspect new ReplicaSet Pod events and readiness status."
+          ],
+          "hints": [
+            "maxUnavailable: 0 prevents terminating old pods if new pod never turns Ready."
+          ]
+        }
+      },
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Deployments",
+          "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+        }
+      ]
+    }
+  ]
+}

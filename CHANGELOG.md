@@ -59,3 +59,9 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Added comprehensive Playwright E2E suite (`academy.spec.ts`) covering 5 adaptive viewports, `@axe-core/playwright` WCAG 2.2 AA audits in light/dark themes, keyboard search latency, workspace flows, and initial load/navigation latency.
 ### Fixed
 - Fixed WCAG 2.2 AA contrast tokens (`--accent-fg`, `--status-success-fg`, light `#1d4ed8` primary accent), Search button accessible label alignment (WCAG 2.5.3), and removed contrast-diluting opacity on inactive diagram nodes.
+
+## [2026-12-01] — Stage 3 / Phase 3 / S3-P3-SP1
+### Added
+- Created `@kea/contracts` (`packages/contracts`) with Draft 2020-12 JSON Schema, shared TypeScript types, and deterministic curriculum/YAML/DAG validator.
+- Migrated curriculum source of truth to modular track files under `content/curriculum/v1/tracks/*.json` (`@kea/curriculum/v1`).
+- Added `scripts/validate-curriculum.mjs` CLI (`pnpm validate:curriculum`) and unit tests covering cycle detection and malformed Kubernetes YAML detection.

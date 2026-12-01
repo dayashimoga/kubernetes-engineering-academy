@@ -103,3 +103,25 @@
   - `pnpm test:e2e` → 13/13 Playwright tests passed (5 adaptive viewports, dark+light WCAG 2.2 AA axe-core scans, Ctrl+K search < 300ms, `< 150ms` client nav, PWA assets, Web Vitals)
 - **Actual Duration**: ~15 min (within 90 min budget).
 - **Phase 2 Gate**: Stage 2 → Phase 2 completed and validated. Waiting for explicit user confirmation before starting Stage 3 → Phase 3 (Curriculum Engine & Content Validation).
+
+---
+
+## [2026-12-01] Stage 3 → Phase 3 Initialization
+
+### `S3-P3-SP1` — Versioned Curriculum Schemas, Modular Content Source & Validator CLI
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Curriculum Architect + Kubernetes Engineer + QA Engineer
+- **Complexity / Max Budget**: Medium / 90 min
+- **Requirements**: `REQ-CUR-001`, `REQ-CUR-002`, `NFR-QUAL-001`
+- **Dependencies**: Stage 2 Phase 2 (`COMPLETED`), user approval for Stage 3 → Phase 3
+- **Tasks**:
+  - [ ] Create `packages/contracts` (`@kea/contracts`) with JSON Schema Draft 2020-12 (`curriculum.schema.json`), shared TypeScript types, and deterministic validator (`validateCurriculumBundle`).
+  - [ ] Migrate `apps/web` curriculum into modular single-source-of-truth `content/curriculum/v1/` JSON files (`manifest.json`, `tracks.json`, `lessons/*.json`) and wire `apps/web` to load from it cleanly.
+  - [ ] Implement `scripts/validate-curriculum.mjs` CLI validating schema, acyclic track & lesson DAGs, official references, certification domains, and YAML manifest syntax.
+  - [ ] Add Vitest unit tests covering valid/invalid schemas, cycle detection, broken prerequisites, and malformed Kubernetes YAML detection.
+
+### [2026-12-01] `S3-P3-SP1` Completion Record
+- **Status**: `COMPLETED`
+- **Changed Files**: `packages/contracts/{package.json,schemas/curriculum.schema.json,src/{types.ts,validator.mjs,validator.d.ts,index.mjs}}`, `content/curriculum/{package.json,v1/manifest.json,v1/bundle.json,v1/tracks/*.json}`, `scripts/validate-curriculum.mjs`, `apps/web/src/lib/{types/learning.ts,data/curriculum.ts,data/curriculum-validator.test.ts}`, `apps/web/package.json`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `ROADMAP.md`, `PROJECT_STATUS.md`, `TODO.md`, `CHANGELOG.md`.
+- **Verification**: `pnpm validate:curriculum` passed (11 tracks, 13 lessons, DAGs & YAML valid), `pnpm check:web` (0 errors/warnings), `pnpm test:web` (15/15 passed), `pnpm build:web` passed.
+- **Actual Duration**: ~10 min (within 90 min budget).

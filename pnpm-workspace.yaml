@@ -1,5 +1,7 @@
 packages:
   - "apps/web"
   - "packages/*"
+  - "content/*"
+
 minimumReleaseAgeExclude:
   - svelte-check@4.7.9

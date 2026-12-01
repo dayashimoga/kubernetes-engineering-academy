@@ -1,0 +1,143 @@
+{
+  "track": {
+    "id": "t4-networking-dns",
+    "code": "T4",
+    "title": "Networking, Services & DNS",
+    "level": "Intermediate",
+    "summary": "CNI dataplane, ClusterIP/NodePort/LoadBalancer, EndpointSlice, CoreDNS ndots, Gateway API, NetworkPolicy.",
+    "certDomains": [
+      "CKAD",
+      "CKA",
+      "CKS"
+    ],
+    "prerequisites": [
+      "t3-pods-workloads"
+    ],
+    "lessonIds": [
+      "l4-service-coredns-flow"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "l4-service-coredns-flow",
+      "trackId": "t4-networking-dns",
+      "title": "Services, EndpointSlices, CoreDNS & NetworkPolicies",
+      "subtitle": "How ClusterIP virtual IPs load-balance across healthy Pod endpoints.",
+      "estimatedMinutes": 25,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l3-deployment-rollouts",
+        "l0-packet-dns-basics"
+      ],
+      "certDomains": [
+        "CKAD",
+        "CKA",
+        "CKS"
+      ],
+      "commands": [
+        "kubectl get endpointslices -l kubernetes.io/service-name=api",
+        "kubectl describe netpol"
+      ],
+      "concepts": [
+        "ClusterIP",
+        "EndpointSlice",
+        "CoreDNS",
+        "NetworkPolicy"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Services Are Virtual Control-Plane Routing Rules",
+          "body": "A ClusterIP is never bound to a physical NIC. kube-proxy (iptables/IPVS) or eBPF CNI translates the Service VIP directly to a Ready Pod IP listed in EndpointSlice."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "service-netpol.yaml",
+        "code": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-frontend-to-api\nspec:\n  podSelector:\n    matchLabels:\n      app: api\n  policyTypes: [\"Ingress\"]\n  ingress:\n    - from:\n        - podSelector:\n            matchLabels:\n              app: frontend\n      ports:\n        - protocol: TCP\n          port: 8080"
+      },
+      "diagram": {
+        "title": "DNS Lookup → Service VIP → Ready Pod IP",
+        "description": "Trace client DNS resolution and virtual IP translation.",
+        "nodes": [
+          {
+            "id": "client",
+            "label": "Frontend Pod",
+            "role": "Calls api.default.svc"
+          },
+          {
+            "id": "dns",
+            "label": "CoreDNS",
+            "role": "Returns 10.96.42.10"
+          },
+          {
+            "id": "vip",
+            "label": "kube-proxy / eBPF",
+            "role": "DNAT to Ready Endpoint"
+          },
+          {
+            "id": "backend",
+            "label": "API Pod",
+            "role": "Receives packet on :8080"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. CoreDNS Query",
+            "caption": "Frontend resolves api -> 10.96.42.10 via UDP/53.",
+            "activeNodes": [
+              "client",
+              "dns"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. DNAT via EndpointSlice",
+            "caption": "Node datapath rewrites destination VIP to healthy Pod IP.",
+            "activeNodes": [
+              "client",
+              "vip",
+              "backend"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Connect DNS, EndpointSlices, and NetworkPolicy.",
+          "steps": [
+            "Verify selector matches Pod labels.",
+            "Check UDP/TCP 53 egress when applying default-deny NetworkPolicy."
+          ],
+          "hints": [
+            "Default-deny egress breaks DNS unless port 53 to kube-system is explicitly allowed!"
+          ]
+        },
+        "explore": {
+          "summary": "Inspect ClusterIP vs Headless (clusterIP: None) DNS records.",
+          "steps": [
+            "Compare single VIP A-record vs multi-A Pod IP records."
+          ],
+          "hints": [
+            "StatefulSets rely on Headless Services for stable pod-0 DNS names."
+          ]
+        },
+        "challenge": {
+          "summary": "Fix an empty EndpointSlice returning Connection Refused.",
+          "steps": [
+            "Compare Service spec.selector labels against Pod metadata.labels."
+          ],
+          "hints": [
+            "EndpointSlice stays empty if labels mismatch or Pods are NotReady."
+          ]
+        }
+      },
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Service Networking",
+          "url": "https://kubernetes.io/docs/concepts/services-networking/service/"
+        }
+      ]
+    }
+  ]
+}

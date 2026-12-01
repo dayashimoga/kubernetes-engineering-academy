@@ -1,0 +1,162 @@
+{
+  "track": {
+    "id": "t2-k8s-architecture",
+    "code": "T2",
+    "title": "Kubernetes Architecture & Control Plane",
+    "level": "Beginner",
+    "summary": "API Server, etcd Raft consensus, Scheduler, Controller Manager, Kubelet, and reconciliation loops.",
+    "certDomains": [
+      "KCNA",
+      "CKA"
+    ],
+    "prerequisites": [
+      "t1-containers-oci"
+    ],
+    "lessonIds": [
+      "l2-control-plane-reconciliation"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "l2-control-plane-reconciliation",
+      "trackId": "t2-k8s-architecture",
+      "title": "Control Plane & Declarative Reconciliation",
+      "subtitle": "Follow a kubectl apply through API Server, etcd, Scheduler, Controller Manager, and Kubelet.",
+      "estimatedMinutes": 25,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l1-oci-container-runtime"
+      ],
+      "certDomains": [
+        "KCNA",
+        "CKA"
+      ],
+      "commands": [
+        "kubectl apply -f deploy.yaml",
+        "kubectl get events --sort-by=.lastTimestamp"
+      ],
+      "concepts": [
+        "API Server",
+        "etcd",
+        "Watch Stream",
+        "Reconciliation Loop"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Level-Triggered Reconciliation, Not Imperative Commands",
+          "body": "Every Kubernetes controller continuously compares Desired State (stored in etcd via the API Server) against Observed State and takes corrective action until both converge."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "reconcile-deploy.yaml",
+        "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-api\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web-api\n  template:\n    metadata:\n      labels:\n        app: web-api\n    spec:\n      containers:\n        - name: api\n          image: nginx:1.27-alpine"
+      },
+      "diagram": {
+        "title": "API Request & Control-Plane Watch Flow",
+        "description": "Trace how only the API Server talks to etcd while controllers react over watch streams.",
+        "nodes": [
+          {
+            "id": "apiserver",
+            "label": "kube-apiserver",
+            "role": "AuthN/AuthZ/Admission"
+          },
+          {
+            "id": "etcd",
+            "label": "etcd",
+            "role": "Raft State Store"
+          },
+          {
+            "id": "controller",
+            "label": "Controller Manager",
+            "role": "Creates ReplicaSet & Pods"
+          },
+          {
+            "id": "scheduler",
+            "label": "kube-scheduler",
+            "role": "Binds spec.nodeName"
+          },
+          {
+            "id": "kubelet",
+            "label": "Kubelet",
+            "role": "Starts Pod via CRI"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Persist Desired State",
+            "caption": "API Server authenticates, admits, and writes Deployment to etcd.",
+            "activeNodes": [
+              "apiserver",
+              "etcd"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Controller Creates Pods",
+            "caption": "Deployment & ReplicaSet controllers observe change and create unscheduled Pods.",
+            "activeNodes": [
+              "apiserver",
+              "controller"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Scheduler Binds Node",
+            "caption": "Scheduler filters/scores nodes and writes spec.nodeName.",
+            "activeNodes": [
+              "apiserver",
+              "scheduler"
+            ]
+          },
+          {
+            "id": "s4",
+            "title": "4. Kubelet Converges",
+            "caption": "Target Kubelet watches bound Pod and starts container via CRI.",
+            "activeNodes": [
+              "apiserver",
+              "kubelet"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Walk through all 4 stages from kubectl apply to Running Pod.",
+          "steps": [
+            "Observe why etcd is only accessed by kube-apiserver.",
+            "Follow watch notifications to controllers and kubelet."
+          ],
+          "hints": [
+            "No component pushes commands directly to Kubelet from Scheduler—everything flows via API Server state."
+          ]
+        },
+        "explore": {
+          "summary": "Inspect failure points if Scheduler or Controller Manager stops.",
+          "steps": [
+            "Trace what stays Running vs what stalls in Pending."
+          ],
+          "hints": [
+            "Existing Pods keep running on nodes even if control plane temporarily restarts."
+          ]
+        },
+        "challenge": {
+          "summary": "A newly created Pod stays Pending with empty spec.nodeName and zero events. Identify the likely stalled component.",
+          "steps": [
+            "Check control plane logs/pods for kube-scheduler health."
+          ],
+          "hints": [
+            "Pending without FailedScheduling events points to scheduler unavailability."
+          ]
+        }
+      },
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Kubernetes Cluster Architecture",
+          "url": "https://kubernetes.io/docs/concepts/architecture/"
+        }
+      ]
+    }
+  ]
+}

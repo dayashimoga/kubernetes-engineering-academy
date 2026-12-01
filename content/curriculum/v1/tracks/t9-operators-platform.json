@@ -1,0 +1,132 @@
+{
+  "track": {
+    "id": "t9-operators-platform",
+    "code": "T9",
+    "title": "Extensibility, Operators & Platform Eng",
+    "level": "Expert",
+    "summary": "CRDs, OpenAPI schema validation, controller-runtime workqueues, admission webhooks, IDPs.",
+    "certDomains": [
+      "CKA"
+    ],
+    "prerequisites": [
+      "t6-cluster-admin",
+      "t7-security-hardening"
+    ],
+    "lessonIds": [
+      "l9-crd-operator-loop"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "l9-crd-operator-loop",
+      "trackId": "t9-operators-platform",
+      "title": "CRDs, Reconciliation Queues & Platform APIs",
+      "subtitle": "Extending Kubernetes declaratively with OpenAPI schemas and operators.",
+      "estimatedMinutes": 28,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l7-rbac-pss-restricted"
+      ],
+      "certDomains": [
+        "CKA"
+      ],
+      "commands": [
+        "kubectl get crds",
+        "kubectl explain postgrescluster.spec"
+      ],
+      "concepts": [
+        "CustomResourceDefinition",
+        "Operator Pattern",
+        "Workqueue",
+        "Finalizer"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Operators Encode Operational Runbooks in Code",
+          "body": "A CustomResourceDefinition extends the Kubernetes API server with typed OpenAPI validation, while a controller watches custom resources, uses finalizers for safe cleanup, and updates status subresources."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "crd-snippet.yaml",
+        "code": "apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: databases.platform.kea.dev\nspec:\n  group: platform.kea.dev\n  names:\n    kind: Database\n    plural: databases\n  scope: Namespaced\n  versions:\n    - name: v1alpha1\n      served: true\n      storage: true\n      subresources:\n        status: {}"
+      },
+      "diagram": {
+        "title": "Informer Cache → Workqueue → Reconcile(ctx, req)",
+        "description": "Inspect how controller-runtime deduplicates events and updates status.",
+        "nodes": [
+          {
+            "id": "informer",
+            "label": "SharedInformer",
+            "role": "Watch + Local Cache"
+          },
+          {
+            "id": "queue",
+            "label": "RateLimitingQueue",
+            "role": "Deduplicates Namespace/Name"
+          },
+          {
+            "id": "reconcile",
+            "label": "Reconciler",
+            "role": "Idempotent Convergence"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Watch Event Enqueues Key",
+            "caption": "Informer receives Add/Update and enqueues NamespacedName only.",
+            "activeNodes": [
+              "informer",
+              "queue"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Idempotent Reconcile",
+            "caption": "Reconciler reads latest state from cache and converges child resources.",
+            "activeNodes": [
+              "queue",
+              "reconcile"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Learn why workqueues pass keys rather than full objects.",
+          "steps": [
+            "Inspect Informer cache + status subresource split."
+          ],
+          "hints": [
+            "Separating spec and status prevents infinite reconcile loops."
+          ]
+        },
+        "explore": {
+          "summary": "Explore finalizer deletion lifecycle.",
+          "steps": [
+            "Trace deletionTimestamp before finalizer removal."
+          ],
+          "hints": [
+            "Never remove a finalizer until external cleanup succeeds."
+          ]
+        },
+        "challenge": {
+          "summary": "A Custom Resource stays stuck in Terminating forever.",
+          "steps": [
+            "Identify orphaned finalizer with dead controller."
+          ],
+          "hints": [
+            "Inspect metadata.finalizers on the stuck resource."
+          ]
+        }
+      },
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "Custom Resources",
+          "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/"
+        }
+      ]
+    }
+  ]
+}

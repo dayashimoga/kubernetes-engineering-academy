@@ -1,0 +1,144 @@
+{
+  "track": {
+    "id": "t7-security-hardening",
+    "code": "T7",
+    "title": "Security & Hardening",
+    "level": "Advanced",
+    "summary": "RBAC least privilege, Pod Security Standards (restricted), Secrets/KMS, supply chain & admission.",
+    "certDomains": [
+      "KCSA",
+      "CKS",
+      "CKAD"
+    ],
+    "prerequisites": [
+      "t4-networking-dns",
+      "t6-cluster-admin"
+    ],
+    "lessonIds": [
+      "l7-rbac-pss-restricted"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "l7-rbac-pss-restricted",
+      "trackId": "t7-security-hardening",
+      "title": "RBAC Least Privilege & Pod Security Standards",
+      "subtitle": "Scoped Roles, ServiceAccount token hygiene, and PSS restricted enforcement.",
+      "estimatedMinutes": 25,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l6-etcd-drain-upgrades"
+      ],
+      "certDomains": [
+        "KCSA",
+        "CKS",
+        "CKAD"
+      ],
+      "commands": [
+        "kubectl auth can-i list pods --as=system:serviceaccount:app:reader -n app"
+      ],
+      "concepts": [
+        "RBAC",
+        "Pod Security Standards",
+        "seccompProfile",
+        "Least Privilege"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Defense in Depth Beyond Namespaces",
+          "body": "Namespace boundaries organize resources; they do not harden host kernels. Enforce Pod Security Standards (restricted), drop ALL Linux capabilities, and bind minimal namespace-scoped Roles."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "restricted-pod-security.yaml",
+        "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: hardened-worker\nspec:\n  automountServiceAccountToken: false\n  securityContext:\n    runAsNonRoot: true\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n    - name: worker\n      image: gcr.io/distroless/static-debian12:nonroot\n      securityContext:\n        allowPrivilegeEscalation: false\n        readOnlyRootFilesystem: true\n        capabilities:\n          drop: [\"ALL\"]"
+      },
+      "diagram": {
+        "title": "API AuthN → RBAC AuthZ → Pod Security Admission",
+        "description": "Evaluate how every Pod creation passes identity, RBAC, and PSS restricted gates.",
+        "nodes": [
+          {
+            "id": "authn",
+            "label": "AuthN",
+            "role": "OIDC / SA Token"
+          },
+          {
+            "id": "rbac",
+            "label": "RBAC AuthZ",
+            "role": "Role + RoleBinding"
+          },
+          {
+            "id": "psa",
+            "label": "Pod Security Admission",
+            "role": "Enforces restricted profile"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Authenticate Caller",
+            "caption": "API Server verifies client cert or bound ServiceAccount JWT.",
+            "activeNodes": [
+              "authn"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Check RBAC Verbs",
+            "caption": "Verify Role grants create pods in target namespace.",
+            "activeNodes": [
+              "authn",
+              "rbac"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Enforce PSS Restricted",
+            "caption": "Admission rejects privileged, root, or missing drop ALL.",
+            "activeNodes": [
+              "rbac",
+              "psa"
+            ],
+            "yamlHighlight": "capabilities.drop"
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Audit a Pod manifest against PSS restricted.",
+          "steps": [
+            "Check runAsNonRoot, allowPrivilegeEscalation: false, drop: [\"ALL\"], RuntimeDefault seccomp."
+          ],
+          "hints": [
+            "Set automountServiceAccountToken: false when the Pod does not call the Kubernetes API."
+          ]
+        },
+        "explore": {
+          "summary": "Test Role vs ClusterRole scoping mentally.",
+          "steps": [
+            "Verify why RoleBinding + ClusterRole scopes permissions to one namespace."
+          ],
+          "hints": [
+            "Avoid ClusterRoleBindings for app workloads."
+          ]
+        },
+        "challenge": {
+          "summary": "Fix a Pod rejected by pod-security.kubernetes.io/enforce=restricted.",
+          "steps": [
+            "Add missing securityContext fields without granting extra privileges."
+          ],
+          "hints": [
+            "Check both pod-level and container-level securityContext requirements."
+          ]
+        }
+      },
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Pod Security Standards",
+          "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+        }
+      ]
+    }
+  ]
+}

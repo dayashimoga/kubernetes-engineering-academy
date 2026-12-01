@@ -1,0 +1,271 @@
+{
+  "track": {
+    "id": "t0-linux-networking",
+    "code": "T0",
+    "title": "Linux, OS & Networking Foundations",
+    "level": "Beginner",
+    "summary": "Processes, namespaces, cgroups v2, overlayfs, TCP/UDP, DNS, TLS, and diagnostic tooling.",
+    "certDomains": [
+      "KCNA",
+      "CKS"
+    ],
+    "prerequisites": [],
+    "lessonIds": [
+      "l0-linux-namespaces",
+      "l0-packet-dns-basics"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "l0-linux-namespaces",
+      "trackId": "t0-linux-networking",
+      "title": "Linux Namespaces & cgroups v2",
+      "subtitle": "How the Linux kernel isolates visibility and caps CPU, memory, and PIDs for every container.",
+      "estimatedMinutes": 18,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [],
+      "certDomains": [
+        "KCNA",
+        "CKS"
+      ],
+      "commands": [
+        "unshare --pid --fork --mount-proc ps aux",
+        "lsns",
+        "cat /sys/fs/cgroup/memory.max"
+      ],
+      "concepts": [
+        "PID Namespace",
+        "NET Namespace",
+        "cgroups v2",
+        "overlayfs"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Containers Are Isolated Linux Processes",
+          "body": "There is no \"container object\" inside the Linux kernel. Instead, a container is a regular process constrained by Namespaces (what it can see) and cgroups v2 (how much CPU, memory, and PIDs it can consume)."
+        },
+        {
+          "heading": "Why Kubernetes Pods Share Certain Namespaces",
+          "body": "Inside a Kubernetes Pod, containers share the Network (NET) and IPC namespaces via a pause container, allowing localhost communication while keeping separate Mount (MNT) and PID trees."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "pod-resources-limits.yaml",
+        "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: cgroup-demo\nspec:\n  containers:\n    - name: app\n      image: nginx:1.27-alpine\n      resources:\n        requests:\n          cpu: \"100m\"\n          memory: \"64Mi\"\n        limits:\n          cpu: \"250m\"\n          memory: \"128Mi\""
+      },
+      "diagram": {
+        "title": "Kernel Isolation Boundary (Pod Pause + Container)",
+        "description": "Step through how kubelet and containerd assemble shared NET/IPC namespaces and per-container cgroup v2 limits.",
+        "nodes": [
+          {
+            "id": "kernel",
+            "label": "Linux Kernel",
+            "role": "Namespaces + cgroups v2"
+          },
+          {
+            "id": "pause",
+            "label": "Pod Sandbox (pause)",
+            "role": "Owns shared NET/IPC NS"
+          },
+          {
+            "id": "app",
+            "label": "App Container",
+            "role": "Own MNT/PID NS + memory.max"
+          }
+        ],
+        "steps": [
+          {
+            "id": "step-1",
+            "title": "1. Create Pod cgroup slice",
+            "caption": "Kubelet creates kubepods.slice cgroup hierarchy enforcing aggregate Pod memory/CPU caps.",
+            "activeNodes": [
+              "kernel"
+            ],
+            "yamlHighlight": "resources.limits"
+          },
+          {
+            "id": "step-2",
+            "title": "2. Start Pod Sandbox (NET NS)",
+            "caption": "CRI spawns the pause container to hold the Pod IP eth0 interface and loopback.",
+            "activeNodes": [
+              "kernel",
+              "pause"
+            ]
+          },
+          {
+            "id": "step-3",
+            "title": "3. Join App Container",
+            "caption": "App container joins the Pod NET namespace while isolating its own rootfs via overlayfs.",
+            "activeNodes": [
+              "pause",
+              "app"
+            ],
+            "yamlHighlight": "image: nginx:1.27-alpine"
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Step-by-step walkthrough of how cgroup memory limits map to Pod specs.",
+          "steps": [
+            "Inspect the kernel isolation steps in the diagram.",
+            "Compare requests (scheduler guarantee) vs. limits (cgroup enforcement).",
+            "Observe how memory limit breach triggers OOMKilled (exit code 137)."
+          ],
+          "hints": [
+            "CPU limits throttle via CFS/bandwidth; memory limits trigger the kernel OOM killer."
+          ]
+        },
+        "explore": {
+          "summary": "Experiment freely with diagram transitions and cgroup resource fields.",
+          "steps": [
+            "Toggle diagram steps in any order and inspect highlighted YAML fields."
+          ],
+          "hints": [
+            "Try changing QoS mental model: requests == limits produces Guaranteed QoS."
+          ]
+        },
+        "challenge": {
+          "summary": "Diagnose why a container exits with code 137 even when the node has free RAM.",
+          "steps": [
+            "Identify which cgroup file enforces the Pod container limit.",
+            "Verify the difference between node memory pressure and container memory.max."
+          ],
+          "hints": [
+            "Exit code 137 = 128 + 9 (SIGKILL from cgroup OOM killer)."
+          ]
+        }
+      },
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "Kubernetes Resource Management",
+          "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+        }
+      ]
+    },
+    {
+      "id": "l0-packet-dns-basics",
+      "trackId": "t0-linux-networking",
+      "title": "Linux Virtual Networking & DNS Resolution",
+      "subtitle": "veth pairs, network bridges, routing tables, and DNS search domains.",
+      "estimatedMinutes": 20,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l0-linux-namespaces"
+      ],
+      "certDomains": [
+        "KCNA",
+        "CKA"
+      ],
+      "commands": [
+        "ip addr show",
+        "ip route",
+        "ss -tulpn",
+        "dig +search my-svc"
+      ],
+      "concepts": [
+        "veth pair",
+        "Linux bridge",
+        "resolv.conf",
+        "ndots"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Virtual Ethernet (veth) Pairs Connect Namespaces",
+          "body": "A veth pair acts like a virtual patch cable with two interfaces: one end lives inside the Pod network namespace as eth0, and the other sits in the host root namespace attached to a CNI bridge or eBPF hook."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "pod-dns-config.yaml",
+        "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: dns-probe\nspec:\n  dnsPolicy: ClusterFirst\n  containers:\n    - name: netshoot\n      image: busybox:1.37\n      command: [\"sleep\", \"3600\"]"
+      },
+      "diagram": {
+        "title": "Pod eth0 to Host Bridge Packet Path",
+        "description": "Trace an outbound packet from a Pod network namespace across its veth pair.",
+        "nodes": [
+          {
+            "id": "pod-eth0",
+            "label": "Pod eth0 (10.244.1.8)",
+            "role": "Pod NET Namespace"
+          },
+          {
+            "id": "veth",
+            "label": "Host vethX",
+            "role": "Root NET Namespace"
+          },
+          {
+            "id": "cni",
+            "label": "CNI Bridge / eBPF",
+            "role": "L2/L3 Forwarding"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Pod Default Route",
+            "caption": "Packet leaves Pod eth0 toward default gateway inside Pod routing table.",
+            "activeNodes": [
+              "pod-eth0"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Cross veth Boundary",
+            "caption": "Kernel moves sk_buff across the veth peer into the host network namespace.",
+            "activeNodes": [
+              "pod-eth0",
+              "veth"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. CNI Datapath Routing",
+            "caption": "Bridge or eBPF program routes packet locally or encapsulates for another node.",
+            "activeNodes": [
+              "veth",
+              "cni"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Follow a packet from Pod eth0 across the veth pair.",
+          "steps": [
+            "Step through the 3 packet hops.",
+            "Inspect dnsPolicy: ClusterFirst behavior."
+          ],
+          "hints": [
+            "Default ndots:5 in Kubernetes causes short names to try cluster search suffixes first."
+          ]
+        },
+        "explore": {
+          "summary": "Inspect Pod-to-host interface bindings.",
+          "steps": [
+            "Compare ClusterFirst vs Default dnsPolicy."
+          ],
+          "hints": [
+            "Trailing dots (example.com.) bypass search path expansion."
+          ]
+        },
+        "challenge": {
+          "summary": "Explain why external domain lookups generate 4+ NXDOMAIN queries before succeeding.",
+          "steps": [
+            "Count dots in api.github.com vs ndots:5 threshold."
+          ],
+          "hints": [
+            "2 dots < 5 triggers search list appending svc.cluster.local first."
+          ]
+        }
+      },
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "DNS for Services and Pods",
+          "url": "https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/"
+        }
+      ]
+    }
+  ]
+}

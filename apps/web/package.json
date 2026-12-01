@@ -15,6 +15,10 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test"
   },
+  "dependencies": {
+    "@kea/contracts": "workspace:*",
+    "@kea/curriculum": "workspace:*"
+  },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",

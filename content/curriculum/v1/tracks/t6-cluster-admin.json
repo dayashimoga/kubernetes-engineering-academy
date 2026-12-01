@@ -1,0 +1,143 @@
+{
+  "track": {
+    "id": "t6-cluster-admin",
+    "code": "T6",
+    "title": "Cluster Administration & GitOps",
+    "level": "Intermediate",
+    "summary": "kubeadm lifecycle, cordon/drain, etcd backup/restore, TLS CSRs, Helm v3, Kustomize, GitOps.",
+    "certDomains": [
+      "CKA",
+      "KCNA"
+    ],
+    "prerequisites": [
+      "t4-networking-dns",
+      "t5-storage-stateful"
+    ],
+    "lessonIds": [
+      "l6-etcd-drain-upgrades"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "l6-etcd-drain-upgrades",
+      "trackId": "t6-cluster-admin",
+      "title": "Node Maintenance, etcd Backup & Cluster Upgrades",
+      "subtitle": "Safe cordon/drain, etcdctl snapshots, version skew, Helm & Kustomize.",
+      "estimatedMinutes": 30,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l4-service-coredns-flow",
+        "l5-csi-pvc-binding"
+      ],
+      "certDomains": [
+        "CKA",
+        "KCNA"
+      ],
+      "commands": [
+        "kubectl drain node-2 --ignore-daemonsets --delete-emptydir-data",
+        "etcdctl snapshot save /tmp/etcd.db"
+      ],
+      "concepts": [
+        "cordon/drain",
+        "etcd snapshot",
+        "Version Skew",
+        "Helm & Kustomize"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Zero-Surprise Node Drains & Control-Plane Order",
+          "body": "Always upgrade kube-apiserver first, keep kubelet within supported minor version skew, and snapshot etcd before every control-plane upgrade."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "kustomization.yaml",
+        "code": "apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n  - ../../base\npatches:\n  - patch: |-\n      - op: replace\n        path: /spec/replicas\n        value: 3\n    target:\n      kind: Deployment\n      name: web"
+      },
+      "diagram": {
+        "title": "Ordered Cluster Upgrade Sequence",
+        "description": "Respect Kubernetes version skew policy across control plane and worker nodes.",
+        "nodes": [
+          {
+            "id": "backup",
+            "label": "1. etcd Snapshot",
+            "role": "Verified backup"
+          },
+          {
+            "id": "cp",
+            "label": "2. Control Plane",
+            "role": "API Server → Controller → Scheduler"
+          },
+          {
+            "id": "worker",
+            "label": "3. Drain & Upgrade Nodes",
+            "role": "Cordon → Evict → Upgrade Kubelet"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Snapshot etcd",
+            "caption": "Verify snapshot status before mutating control plane.",
+            "activeNodes": [
+              "backup"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Upgrade Control Plane",
+            "caption": "Upgrade primary then secondary control plane nodes.",
+            "activeNodes": [
+              "backup",
+              "cp"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Rolling Node Drain",
+            "caption": "Drain one worker at a time respecting PodDisruptionBudgets.",
+            "activeNodes": [
+              "cp",
+              "worker"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Step through safe etcd snapshot and node drain.",
+          "steps": [
+            "Follow backup -> control plane -> worker sequence."
+          ],
+          "hints": [
+            "PodDisruptionBudget can block drain if minAvailable cannot be satisfied."
+          ]
+        },
+        "explore": {
+          "summary": "Inspect Kustomize vs Helm packaging tradeoffs.",
+          "steps": [
+            "Compare overlay patching vs templated Helm charts."
+          ],
+          "hints": [
+            "Both integrate cleanly into GitOps controllers like Argo CD and Flux."
+          ]
+        },
+        "challenge": {
+          "summary": "Recover a cluster where kubectl drain hangs indefinitely.",
+          "steps": [
+            "Inspect PDBs and remaining pods on the cordoned node."
+          ],
+          "hints": [
+            "Check kubectl get pdb -A for minAvailable == current replicas."
+          ]
+        }
+      },
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Upgrading kubeadm clusters",
+          "url": "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/"
+        }
+      ]
+    }
+  ]
+}

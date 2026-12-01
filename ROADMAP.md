@@ -36,3 +36,12 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | `S2-P2-SP2` | Adaptive 5-breakpoint learning shell, contextual navigation, light/dark toggle, and learner dashboard | UX/Design + Frontend | Medium | 90 min |
 | `S2-P2-SP3` | Global indexed search (`Ctrl/Cmd+K`, `< 300ms`) & flexible lesson workspace (Narrative, Diagram, Split, Lab-ready + Guided/Explore/Challenge modes) | Frontend + Curriculum | Medium | 90 min |
 | `S2-P2-SP4` | Offline PWA Service Worker + IndexedDB sync, Playwright multi-viewport E2E, `@axe-core/playwright` WCAG 2.2 AA audit, & Web Vitals budgets | Perf/A11y + QA/Testing | Medium | 90 min |
+
+## Stage 3 → Phase 3 Breakdown (`IN_PROGRESS`)
+
+| Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
+| --- | --- | --- | --- | --- |
+| `S3-P3-SP1` | Versioned curriculum schemas (`packages/contracts`), modular `content/curriculum/v1/` single source of truth, YAML & DAG validator CLI | Curriculum + Kubernetes + Backend/QA | Medium | 90 min |
+| `S3-P3-SP2` | Interactive Prerequisite Knowledge Graph (`/graph`) with DAG inspection, cert path highlighting, and accessible table view | Visualization + Frontend + UX | Medium | 90 min |
+| `S3-P3-SP3` | Expand Foundation & Core Kubernetes Curriculum (`T0`–`T5`) with interactive Knowledge Checks inside Lesson Workspace | Curriculum + Kubernetes + Frontend | Medium | 120 min |
+| `S3-P3-SP4` | Expand Admin, Security, SRE, GitOps, Operators & Multi-Cluster Curriculum (`T6`–`T10`), technical accuracy audit & Playwright E2E | Curriculum + Kubernetes + Security + QA | Medium | 120 min |

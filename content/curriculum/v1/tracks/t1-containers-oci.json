@@ -1,0 +1,145 @@
+{
+  "track": {
+    "id": "t1-containers-oci",
+    "code": "T1",
+    "title": "Containers & OCI Internals",
+    "level": "Beginner",
+    "summary": "OCI layers, multi-stage Containerfiles, containerd, CRI, rootless Podman, and memory limits.",
+    "certDomains": [
+      "KCNA",
+      "CKAD",
+      "KCSA"
+    ],
+    "prerequisites": [
+      "t0-linux-networking"
+    ],
+    "lessonIds": [
+      "l1-oci-container-runtime"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "l1-oci-container-runtime",
+      "trackId": "t1-containers-oci",
+      "title": "OCI Images, CRI & Rootless Podman",
+      "subtitle": "Multi-stage builds, immutable layers, containerd shims, and storage hygiene.",
+      "estimatedMinutes": 20,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l0-linux-namespaces"
+      ],
+      "certDomains": [
+        "KCNA",
+        "CKAD",
+        "KCSA"
+      ],
+      "commands": [
+        "podman build -t kea-app:v1 .",
+        "podman images",
+        "podman system df"
+      ],
+      "concepts": [
+        "OCI Image Manifest",
+        "CRI",
+        "containerd",
+        "Multi-stage build"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "From Containerfile to Kubelet CRI",
+          "body": "Kubelet never builds images or invokes a Docker CLI. It communicates over gRPC using the Container Runtime Interface (CRI) to containerd or CRI-O, which unpacks OCI image layers and spawns runc."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "Containerfile",
+        "code": "FROM golang:1.24-alpine AS builder\nWORKDIR /src\nCOPY . .\nRUN CGO_ENABLED=0 go build -o /out/server ./cmd/server\n\nFROM gcr.io/distroless/static-debian12:nonroot\nCOPY --from=builder /out/server /server\nUSER 65532:65532\nENTRYPOINT [\"/server\"]"
+      },
+      "diagram": {
+        "title": "Kubelet → CRI → containerd → runc Execution Stack",
+        "description": "Visualize how Kubelet starts a Pod container without owning container internals.",
+        "nodes": [
+          {
+            "id": "kubelet",
+            "label": "Kubelet",
+            "role": "Node Agent"
+          },
+          {
+            "id": "cri",
+            "label": "containerd (CRI)",
+            "role": "Image & Sandbox Manager"
+          },
+          {
+            "id": "runc",
+            "label": "runc + shim",
+            "role": "OCI Spawner"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. RunPodSandbox",
+            "caption": "Kubelet calls CRI RunPodSandbox.",
+            "activeNodes": [
+              "kubelet",
+              "cri"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Pull & Unpack OCI Layers",
+            "caption": "containerd verifies manifest digest and mounts overlayfs.",
+            "activeNodes": [
+              "cri"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Spawn Container Process",
+            "caption": "runc configures namespaces/cgroups and hands off to shim.",
+            "activeNodes": [
+              "cri",
+              "runc"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Understand why multi-stage distroless images reduce both attack surface and Podman disk footprint.",
+          "steps": [
+            "Review the 2-stage Containerfile.",
+            "Step through CRI sandbox creation."
+          ],
+          "hints": [
+            "Keeping lab images slim protects the 30 GB Windows 11 Podman budget."
+          ]
+        },
+        "explore": {
+          "summary": "Inspect OCI layer separation between build tools and runtime binaries.",
+          "steps": [
+            "Compare alpine vs distroless nonroot runtime layers."
+          ],
+          "hints": [
+            "Distroless images omit shells and package managers."
+          ]
+        },
+        "challenge": {
+          "summary": "Reduce a 950 MB Go image down below 25 MB with non-root execution.",
+          "steps": [
+            "Separate compiler stage from static runtime stage and set numeric UID."
+          ],
+          "hints": [
+            "Use numeric USER 65532:65532 so runAsNonRoot passes without /etc/passwd lookups."
+          ]
+        }
+      },
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "Container Runtime Interface (CRI)",
+          "url": "https://kubernetes.io/docs/concepts/architecture/cri/"
+        }
+      ]
+    }
+  ]
+}

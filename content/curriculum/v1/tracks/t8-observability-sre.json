@@ -1,0 +1,134 @@
+{
+  "track": {
+    "id": "t8-observability-sre",
+    "code": "T8",
+    "title": "Observability & SRE",
+    "level": "Advanced",
+    "summary": "Prometheus, OpenTelemetry, SLIs/SLOs, HPA/VPA/KEDA, PDBs, topology spread, incident triage & DR.",
+    "certDomains": [
+      "CKA",
+      "CKAD"
+    ],
+    "prerequisites": [
+      "t3-pods-workloads",
+      "t4-networking-dns"
+    ],
+    "lessonIds": [
+      "l8-hpa-pdb-resilience"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "l8-hpa-pdb-resilience",
+      "trackId": "t8-observability-sre",
+      "title": "Autoscaling (HPA), PDBs & SRE Incident Triage",
+      "subtitle": "SLI-driven autoscaling, stabilization windows, and disruption budgets.",
+      "estimatedMinutes": 25,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l4-service-coredns-flow"
+      ],
+      "certDomains": [
+        "CKA",
+        "CKAD"
+      ],
+      "commands": [
+        "kubectl get hpa,pdb",
+        "kubectl top pods -A"
+      ],
+      "concepts": [
+        "autoscaling/v2",
+        "PodDisruptionBudget",
+        "TopologySpreadConstraints",
+        "SLI/SLO"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Scale Smoothly Without Thrashing",
+          "body": "HorizontalPodAutoscaler v2 calculates desiredReplicas = ceil(currentReplicas * (currentMetric / desiredMetric)) and uses scaleDown stabilization windows to prevent oscillation."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "hpa-pdb.yaml",
+        "code": "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: web-hpa\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: web\n  minReplicas: 2\n  maxReplicas: 10\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target:\n          type: Utilization\n          averageUtilization: 70"
+      },
+      "diagram": {
+        "title": "Metrics Pipeline → HPA Controller → Deployment Scale",
+        "description": "Trace metric sampling through HPA stabilization and PDB protection.",
+        "nodes": [
+          {
+            "id": "metrics",
+            "label": "Metrics Server / Prometheus",
+            "role": "CPU/Custom Metrics"
+          },
+          {
+            "id": "hpa",
+            "label": "HPA Controller",
+            "role": "15s Sync Loop"
+          },
+          {
+            "id": "pdb",
+            "label": "PDB Guard",
+            "role": "Protects minAvailable"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Scrape Utilization",
+            "caption": "HPA fetches pod CPU utilization against spec.requests.",
+            "activeNodes": [
+              "metrics",
+              "hpa"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Scale & Protect Availability",
+            "caption": "Deployment scales within min/max while PDB guards voluntary evictions.",
+            "activeNodes": [
+              "hpa",
+              "pdb"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Understand why HPA Utilization requires CPU requests.",
+          "steps": [
+            "Inspect HPA formula and stabilizationWindowSeconds."
+          ],
+          "hints": [
+            "Missing resources.requests.cpu causes HPA status Unknown!"
+          ]
+        },
+        "explore": {
+          "summary": "Pair HPA with topologySpreadConstraints across zones.",
+          "steps": [
+            "Verify AZ resilience during node failures."
+          ],
+          "hints": [
+            "Combine maxSkew: 1 with ScheduleAnyway or DoNotSchedule deliberately."
+          ]
+        },
+        "challenge": {
+          "summary": "HPA reports <unknown>/70% and refuses to scale.",
+          "steps": [
+            "Identify missing prerequisite on Pod template or metrics-server."
+          ],
+          "hints": [
+            "Check container resources.requests.cpu first."
+          ]
+        }
+      },
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Horizontal Pod Autoscaling",
+          "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+        }
+      ]
+    }
+  ]
+}

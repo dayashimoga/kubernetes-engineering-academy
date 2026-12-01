@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kea.dev/schemas/curriculum/v1.0.0.json",
+  "title": "KEA Versioned Curriculum Bundle",
+  "type": "object",
+  "required": ["schemaVersion", "curriculumVersion", "defaultKubernetesVersion", "tracks", "lessons"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "curriculumVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "defaultKubernetesVersion": { "type": "string", "pattern": "^v\\d+\\.\\d+$" },
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "code", "title", "level", "summary", "certDomains", "prerequisites", "lessonIds"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "code": { "type": "string", "pattern": "^T\\d+$" },
+          "title": { "type": "string", "minLength": 3 },
+          "level": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced", "Expert"] },
+          "summary": { "type": "string", "minLength": 10 },
+          "certDomains": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["KCNA", "KCSA", "CKAD", "CKA", "CKS"] }
+          },
+          "prerequisites": { "type": "array", "items": { "type": "string" } },
+          "lessonIds": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "lessons": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "id",
+          "trackId",
+          "title",
+          "subtitle",
+          "estimatedMinutes",
+          "kubernetesVersion",
+          "prerequisites",
+          "certDomains",
+          "commands",
+          "concepts",
+          "narrativeBlocks",
+          "yamlSnippet",
+          "diagram",
+          "modes",
+          "hasRealLab",
+          "officialRefs"
+        ]
+      }
+    }
+  }
+}

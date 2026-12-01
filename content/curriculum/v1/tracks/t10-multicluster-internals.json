@@ -1,0 +1,136 @@
+{
+  "track": {
+    "id": "t10-multicluster-internals",
+    "code": "T10",
+    "title": "Multi-Cluster, Hybrid, Edge & Internals",
+    "level": "Expert",
+    "summary": "Managed K8s, multi-cluster DR/DNS, edge k3s, API watch/informer caches, scheduler tuning.",
+    "certDomains": [
+      "CKA",
+      "CKS"
+    ],
+    "prerequisites": [
+      "t8-observability-sre",
+      "t9-operators-platform"
+    ],
+    "lessonIds": [
+      "l10-multicluster-informers"
+    ]
+  },
+  "lessons": [
+    {
+      "id": "l10-multicluster-informers",
+      "trackId": "t10-multicluster-internals",
+      "title": "Multi-Cluster DR, Edge & API Server Internals",
+      "subtitle": "Active-active vs active-passive DR, k3s edge topologies, and API watch caches.",
+      "estimatedMinutes": 30,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l8-hpa-pdb-resilience",
+        "l9-crd-operator-loop"
+      ],
+      "certDomains": [
+        "CKA",
+        "CKS"
+      ],
+      "commands": [
+        "kubectl get --raw /metrics | head",
+        "kubectl config get-contexts"
+      ],
+      "concepts": [
+        "Multi-Cluster DR",
+        "API Priority & Fairness",
+        "Watch Cache",
+        "Edge k3s"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Never Stretch One Control Plane Across High-Latency WANs",
+          "body": "Keep each etcd cluster within low-latency regional AZs. Achieve multi-region resilience via independent clusters, GitOps state sync, global DNS/Anycast routing, and replicated data planes."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "apf-flowschema.yaml",
+        "code": "apiVersion: flowcontrol.apiserver.k8s.io/v1\nkind: FlowSchema\nmetadata:\n  name: critical-health-checks\nspec:\n  matchingPrecedence: 100\n  priorityLevelConfiguration:\n    name: workload-high"
+      },
+      "diagram": {
+        "title": "Multi-Region Active-Active GitOps Topology",
+        "description": "Independent regional control planes fed from declarative GitOps.",
+        "nodes": [
+          {
+            "id": "glb",
+            "label": "Global DNS / GSLB",
+            "role": "Health-checked routing"
+          },
+          {
+            "id": "region-a",
+            "label": "Cluster Region A",
+            "role": "Independent etcd + workers"
+          },
+          {
+            "id": "region-b",
+            "label": "Cluster Region B",
+            "role": "Independent etcd + workers"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Healthy Dual-Region Serve",
+            "caption": "Traffic routes to nearest healthy regional ingress.",
+            "activeNodes": [
+              "glb",
+              "region-a",
+              "region-b"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Region A Drain / Failover",
+            "caption": "GSLB shifts 100% traffic to Region B without cross-WAN etcd split-brain.",
+            "activeNodes": [
+              "glb",
+              "region-b"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Design blast-radius-isolated multi-cluster DR.",
+          "steps": [
+            "Inspect independent control planes vs stretched etcd risks."
+          ],
+          "hints": [
+            "GitOps keeps cluster manifests convergent without sharing an API server."
+          ]
+        },
+        "explore": {
+          "summary": "Inspect API Priority & Fairness (APF) queuing.",
+          "steps": [
+            "Prevent noisy list-watch clients from starving kubelet heartbeats."
+          ],
+          "hints": [
+            "Use resourceVersion=\"0\" or watch pagination for large clusters."
+          ]
+        },
+        "challenge": {
+          "summary": "Design a 2-region failover architecture for RPO < 1m, RTO < 2m.",
+          "steps": [
+            "Eliminate single-region control-plane SPOFs in Architecture Studio."
+          ],
+          "hints": [
+            "Pair active-active stateless clusters with async/multi-region database replication."
+          ]
+        }
+      },
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "API Priority and Fairness",
+          "url": "https://kubernetes.io/docs/concepts/cluster-administration/flow-control/"
+        }
+      ]
+    }
+  ]
+}
