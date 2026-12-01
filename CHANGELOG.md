@@ -219,3 +219,17 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Extended `scripts/build-targets.mjs` with `android-assets` target cleanly staging `@kea/web` static output into `apps/mobile-android/app/src/main/assets/` and wrapped `pnpm` invocations via `cmd.exe /c` on Windows.
 - Implemented idempotent client Offline Sync Queue (`apps/web/src/lib/stores/offline-sync.ts`, `offline-sync.test.ts`), wired online/offline listeners and `syncPendingQueue()` into `learning.svelte.ts`, and surfaced a live accessible `sync-status-badge` in `AppShell.svelte`.
 - Hardened theme toggle assertion in `apps/web/tests/e2e/academy.spec.ts` across OS light/dark defaults and verified 23/23 Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA passes, 46/46 Vitest, 0 `svelte-check` errors/warnings, Go vet/test, and `cargo test` 3/3 passing.
+
+
+## [2026-12-01] — Stage 11 / Phase 11 / S11-P11-SP1
+### Added
+- Created canonical build target registry `config/build-targets.json` covering all 7 deliverable targets (`web`, `backend`, `lab-agent`, `desktop-windows`, `desktop-linux`, `desktop-macos`, `android`) and updated `scripts/build-targets.mjs` to drive builds from it.
+- Implemented deterministic SHA-256 checksum (`SHA256SUMS.txt`) and SPDX 2.3 JSON SBOM generator (`scripts/generate-release-manifest.mjs`) with Node test coverage (`scripts/release-manifest.test.mjs`, 3/3 passing).
+- Added non-root multi-stage Containerfiles (`apps/backend/Containerfile`, `apps/lab-agent/Containerfile`, `apps/web/Containerfile`, `apps/web/nginx.conf`), `.env.example`, and `compose.yaml`.
+
+
+## [2026-12-01] — Stage 11 / Phase 11 / S11-P11-SP2
+### Added
+- Created modular SHA-pinned GitHub Actions workflows (`.github/workflows/build-reusable.yml`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`) with least-privilege permissions, concurrency cancellation, `workflow_dispatch` `application` selection (`all` or any single target), native Win/Linux/macOS/Android jobs, per-app artifact uploads, SHA-256 checksums, SPDX 2.3 SBOMs, and GitHub build provenance attestations.
+- Added automated CI & Containerfile policy validator (`scripts/validate-ci.mjs`, `pnpm validate:ci`) verifying 40-char SHA pinning, target registry alignment, non-root `USER`, and zero `continue-on-error: true`.
+- Updated `docs/DEPLOYMENT_GUIDE.md` and `README.md` with accurate build/release documentation and passed all workspace checks and manifest generation suites.

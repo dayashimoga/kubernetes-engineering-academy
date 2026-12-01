@@ -6,10 +6,20 @@ Kubernetes Engineering Academy is a learning-first, visually immersive, high-per
 
 ## Current Project State
 
-- **Stage**: Stage 2 — Learning-First UX
-- **Phase**: Phase 2 — Responsive Adaptive Shell, Design System, Dashboard, Global Search & Lesson Workspace
-- **Status**: `IN_PROGRESS` (See [PROJECT_STATUS.md](./PROJECT_STATUS.md) and [TODO.md](./TODO.md))
+- **Stage**: Stage 11 — CI/CD & Releases (`COMPLETED` upon Stage 11 push; see [PROJECT_STATUS.md](./PROJECT_STATUS.md))
 - **License**: [Apache-2.0](./LICENSE)
+
+## Quick Build & Verification
+
+```bash
+pnpm install --frozen-lockfile
+pnpm validate:agents && pnpm validate:docs && pnpm validate:curriculum && pnpm validate:scenarios && pnpm validate:ci
+pnpm test:scripts && pnpm check:web && pnpm test:web
+pnpm vet:backend && pnpm test:backend && pnpm vet:lab-agent && pnpm test:lab-agent
+pnpm test:desktop
+pnpm build:target <web|backend|lab-agent|desktop|desktop-windows|desktop-linux|desktop-macos|android>
+pnpm generate:manifest <target-id>
+```
 
 ## Core Capabilities (Roadmap Overview)
 
@@ -26,10 +36,14 @@ Kubernetes Engineering Academy is a learning-first, visually immersive, high-per
 ```text
 kea/
 ├── .agents/                  # Antigravity multi-agent team, skills, and rules
-├── .github/                  # Issue/PR templates, CODEOWNERS, GitHub Actions (Stage 11)
+├── .github/                  # Issue/PR templates, CODEOWNERS, pinned GitHub Actions CI/CD
+├── apps/                     # web (SvelteKit), backend (Go), lab-agent (Go), desktop (Tauri 2), mobile-android (Kotlin)
+├── config/                   # Canonical build target registry (build-targets.json)
+├── content/                  # Versioned curriculum & fault-injection scenario suites
 ├── docs/                     # Specifications, architecture, curriculum & ADRs
 │   └── adr/                  # Architecture Decision Records
-├── scripts/                  # Validation, build, and developer automation scripts
+├── packages/                 # Shared @kea/contracts, @kea/curriculum, @kea/scenarios packages
+├── scripts/                  # Validation, build target runner, and SPDX SBOM / SHA-256 generator
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 ├── ROADMAP.md

@@ -495,4 +495,41 @@
   - Note: Native Android Gradle JVM compilation (`./gradlew testDebugUnitTest assembleDebug`) runs in CI (`Stage 11`) as Android SDK/Gradle is not preinstalled locally on Windows 11.
 
 ### Stage 10 Gate — awaiting user confirmation for Stage 11 (`CI/CD & Releases`)
-- **Status**: `IN_PROGRESS` (blocked on explicit user `proceed` for Stage 11)
+- **Status**: `COMPLETED` (Approved by user via `proceed`)
+
+---
+
+## Stage 11 — Phase 11: CI/CD, Target Registry & Release Automation
+
+### `S11-P11-SP1` — Canonical Target Registry, Release Manifest/SBOM Generator & Containerfiles
+- **Status**: `COMPLETED` (2026-12-01)
+- **Assigned Agent**: Documentation & Releases Engineer + Backend Engineer + Security Engineer
+- **Complexity / Max Budget**: Medium / 90 min
+- **Requirements**: `ADR-005`, `NFR-SEC-002`, `REQ-PLAT-001`
+- **Dependencies**: `S10-P10-SP2` (`COMPLETED`)
+- **Tasks**:
+  - [x] Create canonical single source-of-truth target registry `config/build-targets.json` covering every buildable KEA target (`web`, `backend`, `lab-agent`, `desktop-windows`, `desktop-linux`, `desktop-macos`, `android`) and update `scripts/build-targets.mjs` to drive builds directly from it.
+  - [x] Implement deterministic SHA-256 checksum (`SHA256SUMS.txt`) and SPDX 2.3 JSON SBOM generator (`scripts/generate-release-manifest.mjs`) + unit tests covering artifact hashing and SBOM completeness.
+  - [x] Create hardened non-root multi-stage Containerfiles (`apps/backend/Containerfile`, `apps/lab-agent/Containerfile`, `apps/web/Containerfile`) and `compose.yaml` matching `docs/DEPLOYMENT_GUIDE.md`.
+- **Evidence**:
+  - `pnpm test:scripts` -> 3/3 passed (`scripts/release-manifest.test.mjs`).
+  - `pnpm build:target list` & `pnpm build:target backend` + `pnpm generate:manifest backend` -> produced `dist/backend/kea-api.exe`, `SHA256SUMS.txt`, and `kea-backend.spdx.json`.
+
+### `S11-P11-SP2` — Modular SHA-Pinned GitHub Actions Workflows & Release Documentation
+- **Status**: `COMPLETED` (2026-12-01)
+- **Assigned Agent**: Documentation & Releases Engineer + Security Engineer + QA Testing Engineer
+- **Complexity / Max Budget**: Medium / 120 min
+- **Requirements**: `ADR-005`, `NFR-SEC-002`, `NFR-QUAL-001`
+- **Dependencies**: `S11-P11-SP1` (`COMPLETED`)
+- **Tasks**:
+  - [x] Create modular `.github/workflows/build-reusable.yml`, `.github/workflows/ci.yml`, and `.github/workflows/release.yml` with pinned 40-char action SHAs, least-privilege permissions, concurrency groups, `workflow_dispatch` `application` selector, native OS runners, per-app artifact uploads, SHA-256 checksums, SPDX SBOMs, and GitHub build provenance attestations.
+  - [x] Add `scripts/validate-ci.mjs` (`pnpm validate:ci`) verifying every workflow references valid target registry IDs, pinned action SHAs, minimal permissions, non-root Containerfiles, and zero `continue-on-error: true`.
+  - [x] Update `docs/DEPLOYMENT_GUIDE.md` & `README.md`, then run full test & validator regression.
+- **Evidence**:
+  - `pnpm validate:ci` -> OK (`3` workflows, `7` canonical build targets, 40-char SHA pinning, `3` non-root Containerfiles).
+  - `pnpm test:scripts` -> `3/3` passed; `pnpm validate:docs` -> OK (`24` docs, `5` ADRs, `64` files); `pnpm validate:agents` / `curriculum` / `scenarios` -> OK.
+  - `pnpm check:web` -> `0` errors/warnings; `pnpm test:web` -> `13` files / `46` tests passed; `go test` (`backend`, `lab-agent`) -> passed; `pnpm test:desktop` -> `3/3` passed.
+  - `pnpm build:target all` + `pnpm generate:manifest` (`web` `148` files, `backend`, `lab-agent`, `desktop-windows`) -> `SHA256SUMS.txt` + `*.spdx.json` generated cleanly.
+
+### Stage 11 Gate — awaiting user confirmation for Stage 12 (`Final Production Readiness`)
+- **Status**: `IN_PROGRESS` (blocked on explicit user `proceed` for Stage 12)

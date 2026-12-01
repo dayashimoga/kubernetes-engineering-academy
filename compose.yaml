@@ -1,0 +1,80 @@
+services:
+  postgres:
+    image: docker.io/library/postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kea
+      POSTGRES_USER: ${KEA_DB_USER:-kea}
+      POSTGRES_PASSWORD: ${KEA_DB_PASSWORD:?Set KEA_DB_PASSWORD in .env}
+    volumes:
+      - kea-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${KEA_DB_USER:-kea} -d kea"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Containerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      KEA_PORT: "8080"
+      KEA_DATABASE_URL: "postgres://${KEA_DB_USER:-kea}:${KEA_DB_PASSWORD}@postgres:5432/kea?sslmode=disable"
+      KEA_REDIS_URL: "redis://redis:6379/0"
+      KEA_LAB_AGENT_URL: "${KEA_LAB_AGENT_URL:-http://host.containers.internal:8090}"
+      KEA_EXTERNAL_AI_ALLOWED: "${KEA_EXTERNAL_AI_ALLOWED:-false}"
+    ports:
+      - "8080:8080"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Containerfile
+    restart: unless-stopped
+    ports:
+      - "4173:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+volumes:
+  kea-pgdata:

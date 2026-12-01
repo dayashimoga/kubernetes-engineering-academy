@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1.7
+FROM docker.io/library/golang:1.24-alpine AS builder
+WORKDIR /src
+COPY apps/backend/go.mod ./
+RUN go mod download
+COPY apps/backend/ ./
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/kea-api ./cmd/kea-api
+
+FROM gcr.io/distroless/static-debian12:nonroot
+LABEL org.opencontainers.image.title="KEA Go Backend API" \
+      org.opencontainers.image.source="https://github.com/dayashimoga/kubernetes-engineering-academy" \
+      org.opencontainers.image.licenses="Apache-2.0"
+USER 65532:65532
+WORKDIR /app
+COPY --from=builder --chown=65532:65532 /out/kea-api /app/kea-api
+ENV KEA_PORT=8080
+EXPOSE 8080
+ENTRYPOINT ["/app/kea-api"]

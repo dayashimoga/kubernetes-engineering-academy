@@ -1,0 +1,40 @@
+name: CI — Validate, Test & Build Multi-Target Apps
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      application:
+        description: Application target to build and verify
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - web
+          - backend
+          - lab-agent
+          - desktop-windows
+          - desktop-linux
+          - desktop-macos
+          - android
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci-matrix:
+    uses: ./.github/workflows/build-reusable.yml
+    with:
+      application: ${{ inputs.application || 'all' }}
+      run_tests: true
+      attest_provenance: false

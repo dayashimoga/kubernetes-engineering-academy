@@ -100,3 +100,10 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | --- | --- | --- | --- | --- |
 | `S10-P10-SP1` | Tauri 2 Desktop App (`apps/desktop`), Rust IPC runtime probes & cross-platform Go target builds (`web`, `backend`, `lab-agent`, `desktop`) | Frontend + Backend + Docs/Releases | Medium | 120 min |
 | `S10-P10-SP2` | Android Gradle Kotlin shell (`apps/mobile-android`), client idempotent Offline Sync Queue (`offline-sync.ts`) & cross-platform E2E tests | Frontend + Security + QA | Medium | 90 min |
+
+## Stage 11 → Phase 11 Breakdown (`COMPLETED`)
+
+| Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
+| --- | --- | --- | --- | --- |
+| `S11-P11-SP1` | Single source-of-truth build target registry, SHA-256 checksum & SPDX SBOM generator, multi-stage Containerfiles, `compose.yaml` & registry validator | Documentation/Releases + Backend + Lab Infra | Medium | 90 min |
+| `S11-P11-SP2` | Modular SHA-pinned GitHub Actions CI & Release workflows (`workflow_dispatch` app selector, native Win/Linux/macOS/Android jobs, separate artifacts) & release guide | Documentation/Releases + Security + QA | Medium | 120 min |

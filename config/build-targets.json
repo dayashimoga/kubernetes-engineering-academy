@@ -1,0 +1,88 @@
+{
+  "$schema": "./build-targets.schema.json",
+  "version": "1.0.0",
+  "project": "kubernetes-engineering-academy",
+  "license": "Apache-2.0",
+  "targets": [
+    {
+      "id": "web",
+      "name": "KEA Web Academy & PWA",
+      "description": "SvelteKit + Svelte 5 static web bundle and offline PWA assets",
+      "kind": "web",
+      "runner": "ubuntu-24.04",
+      "artifactName": "kea-web",
+      "distDir": "dist/web",
+      "workflowInput": true,
+      "outputs": ["index.html", "manifest.webmanifest", "service-worker.js"]
+    },
+    {
+      "id": "backend",
+      "name": "KEA Go API Backend",
+      "description": "Modular monolith REST/WebSocket API server (kea-api)",
+      "kind": "go-service",
+      "runner": "ubuntu-24.04",
+      "artifactName": "kea-backend",
+      "distDir": "dist/backend",
+      "workflowInput": true,
+      "outputs": ["kea-api"]
+    },
+    {
+      "id": "lab-agent",
+      "name": "KEA Local Lab Agent",
+      "description": "Podman/kind/k3d real Kubernetes lab lifecycle & PTY daemon (kea-lab-agent)",
+      "kind": "go-service",
+      "runner": "ubuntu-24.04",
+      "artifactName": "kea-lab-agent",
+      "distDir": "dist/lab-agent",
+      "workflowInput": true,
+      "outputs": ["kea-lab-agent"]
+    },
+    {
+      "id": "desktop-windows",
+      "name": "KEA Desktop (Windows)",
+      "description": "Tauri 2 desktop application for Windows x64",
+      "kind": "desktop",
+      "os": "win32",
+      "runner": "windows-2025",
+      "artifactName": "kea-desktop-windows",
+      "distDir": "dist/desktop-windows",
+      "workflowInput": true,
+      "outputs": ["kea-desktop.exe"]
+    },
+    {
+      "id": "desktop-linux",
+      "name": "KEA Desktop (Linux)",
+      "description": "Tauri 2 desktop application for Linux x64",
+      "kind": "desktop",
+      "os": "linux",
+      "runner": "ubuntu-24.04",
+      "artifactName": "kea-desktop-linux",
+      "distDir": "dist/desktop-linux",
+      "workflowInput": true,
+      "outputs": ["kea-desktop"]
+    },
+    {
+      "id": "desktop-macos",
+      "name": "KEA Desktop (macOS)",
+      "description": "Tauri 2 desktop application for macOS Apple Silicon",
+      "kind": "desktop",
+      "os": "darwin",
+      "runner": "macos-15",
+      "artifactName": "kea-desktop-macos",
+      "distDir": "dist/desktop-macos",
+      "workflowInput": true,
+      "outputs": ["kea-desktop"]
+    },
+    {
+      "id": "android",
+      "name": "KEA Android App",
+      "description": "Native Kotlin Android shell bundling static KEA web assets via WebViewAssetLoader",
+      "kind": "mobile",
+      "runner": "ubuntu-24.04",
+      "artifactName": "kea-android",
+      "distDir": "dist/android",
+      "workflowInput": true,
+      "outputs": ["app-debug.apk"]
+    }
+  ]
+}

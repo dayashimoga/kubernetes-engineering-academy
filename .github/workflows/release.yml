@@ -1,0 +1,77 @@
+name: Release — Standalone Multi-App Artifacts & Provenance
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      application:
+        description: Release target to build and package
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - web
+          - backend
+          - lab-agent
+          - desktop-windows
+          - desktop-linux
+          - desktop-macos
+          - android
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-release:
+    uses: ./.github/workflows/build-reusable.yml
+    with:
+      application: ${{ inputs.application || 'all' }}
+      run_tests: true
+      attest_provenance: true
+
+  publish-assets:
+    name: Attach Standalone Artifacts to GitHub Release
+    needs: build-release
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download all standalone artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: release-artifacts
+
+      - name: Archive multi-file web bundle & upload per-app assets to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p release-upload
+          if [ -d release-artifacts/kea-web ]; then
+            tar -czf release-upload/kea-web.tar.gz -C release-artifacts/kea-web .
+            cp release-artifacts/kea-web/SHA256SUMS.txt release-upload/kea-web.SHA256SUMS.txt
+            cp release-artifacts/kea-web/kea-web.spdx.json release-upload/kea-web.spdx.json
+          fi
+          for target in kea-backend kea-lab-agent kea-desktop-windows kea-desktop-linux kea-desktop-macos kea-android; do
+            if [ -d "release-artifacts/$target" ]; then
+              for file in release-artifacts/$target/*; do
+                base="$(basename "$file")"
+                if [ "$base" = "SHA256SUMS.txt" ]; then
+                  cp "$file" "release-upload/${target}.SHA256SUMS.txt"
+                else
+                  cp "$file" "release-upload/${target}-${base}"
+                fi
+              done
+            fi
+          done
+          gh release upload "$RELEASE_TAG" release-upload/* --clobber

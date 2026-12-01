@@ -1,9 +1,9 @@
 # Project Status
 
 **Last Updated**: 2026-12-01  
-**Active Stage**: Stage 10 — Cross-Platform (`COMPLETED`) · Awaiting confirmation for Stage 11  
-**Active Phase**: Phase 10 — Desktop Tauri 2, Android Shell & Offline Sync (`COMPLETED`)  
-**Active Subphase**: `S10-P10-SP2` (`COMPLETED`) — Ready for Stage 11 (`S11-P11-SP1`) upon user confirmation  
+**Active Stage**: Stage 11 — CI/CD & Releases (`COMPLETED`) · Awaiting confirmation for Stage 12  
+**Active Phase**: Phase 11 — Target Registry, Containerfiles & GitHub Actions Workflows (`COMPLETED`)  
+**Active Subphase**: `S11-P11-SP2` (`COMPLETED`) — Ready for Stage 12 (`S12-P12-SP1`) upon user confirmation  
 **License**: Apache-2.0 (`LICENSE`)  
 **GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
@@ -57,3 +57,5 @@
 | `S9-P9-SP2` | `/certifications` timed workspace, `/portfolio` sync & E2E | Frontend + QA + Perf/A11y | Medium | 90 min | 2026-12-01 | `COMPLETED` | `exams/engine.ts` (`44/44` Vitest), `/certifications`, `/portfolio` sync, 23/23 Playwright + axe-core WCAG 2.2 AA |
 | `S10-P10-SP1` | Tauri 2 desktop (`apps/desktop`) & native Go target builder | Frontend + Backend + Releases | Medium | 120 min | 2026-12-01 | `COMPLETED` | `cargo test` 3/3 pass, release `kea-desktop.exe` + `kea-api.exe` + `kea-lab-agent.exe` built |
 | `S10-P10-SP2` | Android Kotlin app (`apps/mobile-android`), offline sync queue & E2E | Frontend + Security + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `NavigationPolicy.kt` + unit test, `offline-sync.ts`, `sync-status-badge`, `android-assets` staged, 46/46 Vitest, 23/23 Playwright + WCAG 2.2 AA, 3/3 `cargo test` |
+| `S11-P11-SP1` | Build target registry, SHA-256/SPDX SBOM generator & Containerfiles | Docs/Releases + Backend | Medium | 90 min | 2026-12-01 | `COMPLETED` | `config/build-targets.json` (7 targets), `generate-release-manifest.mjs` (3/3 `node --test`), hardened Containerfiles + `compose.yaml` |
+| `S11-P11-SP2` | Pinned GitHub Actions CI/CD (`workflow_dispatch`, SBOMs, artifacts) | Docs/Releases + Security + QA | Medium | 120 min | 2026-12-01 | `COMPLETED` | `.github/workflows/{build-reusable,ci,release}.yml`, `validate:ci` OK, `test:scripts` 3/3, `46/46` Vitest, Go/Rust tests & `generate:manifest` OK |
