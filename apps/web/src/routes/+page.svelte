@@ -50,7 +50,7 @@
 							<ArrowRight class="h-4 w-4" aria-hidden="true" />
 						</a>
 						<a
-							href="/tracks"
+							href="/graph"
 							class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
 						>
 							<Compass class="h-4 w-4" aria-hidden="true" />

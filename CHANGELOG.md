@@ -65,3 +65,8 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Created `@kea/contracts` (`packages/contracts`) with Draft 2020-12 JSON Schema, shared TypeScript types, and deterministic curriculum/YAML/DAG validator.
 - Migrated curriculum source of truth to modular track files under `content/curriculum/v1/tracks/*.json` (`@kea/curriculum/v1`).
 - Added `scripts/validate-curriculum.mjs` CLI (`pnpm validate:curriculum`) and unit tests covering cycle detection and malformed Kubernetes YAML detection.
+
+## [2026-12-01] — Stage 3 / Phase 3 / S3-P3-SP2
+### Added
+- Built deterministic topological Knowledge Graph solver (`knowledge-graph.ts`) with unit tests verifying strict prerequisite layer ordering and transitive upstream/downstream queries.
+- Implemented interactive `/graph` Prerequisite Knowledge Graph Explorer with certification path highlighting (`KCNA`, `KCSA`, `CKAD`, `CKA`, `CKS`), inspector panel, and accessible dependency table toggle.

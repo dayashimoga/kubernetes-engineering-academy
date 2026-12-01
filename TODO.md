@@ -125,3 +125,9 @@
 - **Changed Files**: `packages/contracts/{package.json,schemas/curriculum.schema.json,src/{types.ts,validator.mjs,validator.d.ts,index.mjs}}`, `content/curriculum/{package.json,v1/manifest.json,v1/bundle.json,v1/tracks/*.json}`, `scripts/validate-curriculum.mjs`, `apps/web/src/lib/{types/learning.ts,data/curriculum.ts,data/curriculum-validator.test.ts}`, `apps/web/package.json`, `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `ROADMAP.md`, `PROJECT_STATUS.md`, `TODO.md`, `CHANGELOG.md`.
 - **Verification**: `pnpm validate:curriculum` passed (11 tracks, 13 lessons, DAGs & YAML valid), `pnpm check:web` (0 errors/warnings), `pnpm test:web` (15/15 passed), `pnpm build:web` passed.
 - **Actual Duration**: ~10 min (within 90 min budget).
+
+### [2026-12-01] `S3-P3-SP2` Completion Record
+- **Status**: `COMPLETED`
+- **Changed Files**: `apps/web/src/lib/graph/{knowledge-graph.ts,knowledge-graph.test.ts}`, `apps/web/src/routes/graph/+page.svelte`, `apps/web/src/lib/components/AppShell.svelte`, `apps/web/src/routes/+page.svelte`, `PROJECT_STATUS.md`, `TODO.md`, `CHANGELOG.md`.
+- **Verification**: `pnpm check:web` (0 errors, 0 warnings), `pnpm test:web` (18/18 tests passed), `pnpm build:web` passed.
+- **Actual Duration**: ~6 min (within 90 min budget).

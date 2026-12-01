@@ -7,6 +7,7 @@
 		Layers,
 		Menu,
 		Moon,
+		Network,
 		PanelLeftClose,
 		PanelLeftOpen,
 		Search,
@@ -151,6 +152,16 @@
 				<Compass class="h-5 w-5" aria-hidden="true" />
 			</a>
 			<a
+				href="/graph"
+				aria-label="Knowledge Graph"
+				aria-current={pathname === '/graph' ? 'page' : undefined}
+				class="flex h-11 w-11 items-center justify-center rounded-xl {pathname === '/graph'
+					? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+					: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'}"
+			>
+				<Network class="h-5 w-5" aria-hidden="true" />
+			</a>
+			<a
 				href={`/lessons/${learningState.nextLessonId}`}
 				aria-label="Current Lesson"
 				aria-current={pathname.startsWith('/lessons') ? 'page' : undefined}
@@ -189,6 +200,16 @@
 						>
 							<Compass class="h-4 w-4" aria-hidden="true" />
 							<span>All Tracks (T0–T10)</span>
+						</a>
+						<a
+							href="/graph"
+							aria-current={pathname === '/graph' ? 'page' : undefined}
+							class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium {pathname === '/graph'
+								? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+								: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
+						>
+							<Network class="h-4 w-4" aria-hidden="true" />
+							<span>Knowledge Graph</span>
 						</a>
 						<a
 							href={`/lessons/${learningState.nextLessonId}`}
@@ -318,6 +339,15 @@
 				</div>
 
 				<ul class="mt-5 space-y-1">
+					<li>
+						<a
+							href="/graph"
+							onclick={() => (learningState.mobileDrawerOpen = false)}
+							class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-elevated)]"
+						>
+							Knowledge Graph (DAG)
+						</a>
+					</li>
 					{#each TRACKS as track}
 						<li>
 							<a
