@@ -1,9 +1,9 @@
 # Project Status
 
 **Last Updated**: 2026-12-01  
-**Active Stage**: Stage 8 — AI Mentor (`COMPLETED` pending Stage 9 confirmation)  
-**Active Phase**: Phase 8 — Provider-Independent AI Mentor & Adaptive Paths (`COMPLETED`)  
-**Active Subphase**: `S8-P8-SP2` (`COMPLETED`) — Awaiting explicit confirmation before Stage 9  
+**Active Stage**: Stage 9 — Professional Readiness (`IN_PROGRESS`)  
+**Active Phase**: Phase 9 — Certification Readiness & Timed Exam Engine (`IN_PROGRESS`)  
+**Active Subphase**: `S9-P9-SP2` (`IN_PROGRESS`) — `S9-P9-SP1` (`COMPLETED`)  
 **License**: Apache-2.0 (`LICENSE`)  
 **GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
@@ -53,3 +53,5 @@
 | `S7-P7-SP3` | `/portfolio` showcase, Global Search indexing & Playwright E2E | Frontend + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `/portfolio` Markdown export, `Studio` search filter, 37/37 Vitest, 21/21 Playwright + axe-core WCAG 2.2 AA |
 | `S8-P8-SP1` | AI mentor gateway, secret redactor, provider adapters & gap detection | AI Learning + Backend + Sec | Medium | 120 min | 2026-12-01 | `COMPLETED` | Redactor + 5 providers (`deterministic_rules`, `ollama`, `openai_compat`, `gemini`, `anthropic`), budget cap, `-race` pass |
 | `S8-P8-SP2` | `/mentor` adaptive paths, contextual `MentorDrawer` & Playwright E2E | AI Learning + Frontend + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `/mentor` + `MentorDrawer`, client redactor, 41/41 Vitest, 22/22 Playwright + axe-core WCAG 2.2 AA |
+| `S9-P9-SP1` | Backend `exams` timed engine & `/api/v1/portfolio/{userId}` | Backend + Curriculum + QA | Medium | 120 min | 2026-12-01 | `COMPLETED` | 5 CNCF blueprints (`KCNA`..`CKS`), timer expiry enforcement (`80.4%`), portfolio endpoint, `-race` pass |
+| `S9-P9-SP2` | `/certifications` timed workspace, `/portfolio` sync & E2E | Frontend + QA + Perf/A11y | Medium | 90 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |

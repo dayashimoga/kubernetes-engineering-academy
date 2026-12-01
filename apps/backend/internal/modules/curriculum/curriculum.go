@@ -28,21 +28,31 @@ type OfficialRef struct {
 	URL   string `json:"url"`
 }
 
+// KnowledgeCheck represents an embedded lesson verification question.
+type KnowledgeCheck struct {
+	ID           string   `json:"id"`
+	Prompt       string   `json:"prompt"`
+	Options      []string `json:"options"`
+	CorrectIndex int      `json:"correctIndex"`
+	Explanation  string   `json:"explanation"`
+}
+
 // Lesson represents a complete lesson entry from the published curriculum bundle.
 type Lesson struct {
-	ID                string         `json:"id"`
-	TrackID           string         `json:"trackId"`
-	Title             string         `json:"title"`
-	Subtitle          string         `json:"subtitle"`
-	EstimatedMinutes  int            `json:"estimatedMinutes"`
-	KubernetesVersion string         `json:"kubernetesVersion"`
-	Prerequisites     []string       `json:"prerequisites"`
-	CertDomains       []string       `json:"certDomains"`
-	Commands          []string       `json:"commands"`
-	Concepts          []string       `json:"concepts"`
-	HasRealLab        bool           `json:"hasRealLab"`
-	OfficialRefs      []OfficialRef  `json:"officialRefs"`
-	Raw               map[string]any `json:"-"`
+	ID                string           `json:"id"`
+	TrackID           string           `json:"trackId"`
+	Title             string           `json:"title"`
+	Subtitle          string           `json:"subtitle"`
+	EstimatedMinutes  int              `json:"estimatedMinutes"`
+	KubernetesVersion string           `json:"kubernetesVersion"`
+	Prerequisites     []string         `json:"prerequisites"`
+	CertDomains       []string         `json:"certDomains"`
+	Commands          []string         `json:"commands"`
+	Concepts          []string         `json:"concepts"`
+	Checks            []KnowledgeCheck `json:"checks"`
+	HasRealLab        bool             `json:"hasRealLab"`
+	OfficialRefs      []OfficialRef    `json:"officialRefs"`
+	Raw               map[string]any   `json:"-"`
 }
 
 // Bundle matches content/curriculum/v1/bundle.json.

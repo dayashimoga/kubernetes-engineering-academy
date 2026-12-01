@@ -359,6 +359,15 @@ func (s *Service) HandleValidate(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, report)
 }
 
+// DesignsSnapshot returns a copy of saved portfolio designs.
+func (s *Service) DesignsSnapshot() []SavedDesign {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	out := make([]SavedDesign, len(s.designs))
+	copy(out, s.designs)
+	return out
+}
+
 // HandleListDesigns handles GET /api/v1/studio/designs.
 func (s *Service) HandleListDesigns(w http.ResponseWriter, r *http.Request) {
 	s.mu.RLock()

@@ -11,8 +11,10 @@ import (
 
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/ai"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/curriculum"
+	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/exams"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/labs"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/scenarios"
+	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/studio"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/platform/config"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/platform/observability"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/platform/store"
@@ -59,7 +61,9 @@ func main() {
 		AnthropicAPIKey: os.Getenv("KEA_ANTHROPIC_API_KEY"),
 	})
 
+	studioSvc := studio.NewService()
 	repo := store.NewMemoryRepository()
+	examsSvc := exams.NewService(currSvc, repo, scnSvc, studioSvc)
 	handler := server.New(server.Dependencies{
 		Config:      cfg,
 		Logger:      logger,
@@ -68,7 +72,9 @@ func main() {
 		Curriculum:  currSvc,
 		LabSessions: labSessions,
 		Scenarios:   scnSvc,
+		Studio:      studioSvc,
 		AI:          aiSvc,
+		Exams:       examsSvc,
 	})
 
 	srv := &http.Server{

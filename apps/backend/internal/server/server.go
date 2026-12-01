@@ -9,6 +9,7 @@ import (
 
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/ai"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/curriculum"
+	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/exams"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/labs"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/progress"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/scenarios"
@@ -30,6 +31,7 @@ type Dependencies struct {
 	Scenarios   *scenarios.Service
 	Studio      *studio.Service
 	AI          *ai.Service
+	Exams       *exams.Service
 	ProbeAgent  func(ctx context.Context, baseURL string) labs.RuntimeCapability
 }
 
@@ -46,6 +48,9 @@ func New(deps Dependencies) http.Handler {
 	}
 	if deps.AI == nil {
 		deps.AI = ai.NewService(deps.Curriculum, ai.ProviderConfig{})
+	}
+	if deps.Exams == nil {
+		deps.Exams = exams.NewService(deps.Curriculum, deps.Repo, deps.Scenarios, deps.Studio)
 	}
 	if deps.LabSessions == nil {
 		deps.LabSessions = labs.NewSessionsHandler(
@@ -137,6 +142,12 @@ func New(deps Dependencies) http.Handler {
 	mux.HandleFunc("POST /api/v1/ai/mentor", deps.AI.HandleMentor)
 	mux.HandleFunc("POST /api/v1/ai/recommendations", deps.AI.HandleRecommendations)
 	mux.HandleFunc("GET /api/v1/ai/audit", deps.AI.HandleAudit)
+
+	mux.HandleFunc("GET /api/v1/exams/blueprints", deps.Exams.HandleBlueprints)
+	mux.HandleFunc("POST /api/v1/exams/start", deps.Exams.HandleStart)
+	mux.HandleFunc("POST /api/v1/exams/{id}/submit", deps.Exams.HandleSubmit)
+	mux.HandleFunc("GET /api/v1/exams/attempts", deps.Exams.HandleAttempts)
+	mux.HandleFunc("GET /api/v1/portfolio/{userId}", deps.Exams.HandlePortfolio)
 
 	// Catch-all JSON Problem Details for unmatched routes.
 	root := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

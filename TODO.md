@@ -418,3 +418,33 @@
   - `pnpm check:web` -> 0 errors, 0 warnings; `pnpm test:web` -> 11 files / 41 tests passed; `pnpm build:web` succeeded.
   - `pnpm --filter @kea/web test:e2e --workers=2` -> 22/22 Playwright tests passed including `/mentor` pre-dispatch `[REDACTED:JWT_OR_TOKEN]` scrubbing, cert gap display, `MentorDrawer` dialog, and Dark+Light WCAG 2.2 AA scans.
 - **Phase 8 Gate**: Stage 8 → Phase 8 completed and validated. Waiting for explicit user confirmation before starting Stage 9 (KCNA/KCSA/CKAD/CKA/CKS Timed Practical Assessments & Exam Readiness Engine).
+
+
+---
+
+## [2026-12-01] Stage 9 → Phase 9 Initialization (Approved by User)
+
+### `S9-P9-SP1` — Backend Certification Exam Engine (`exams`) & Verifiable Portfolio Endpoint
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Backend Engineer + Curriculum Architect + QA Engineer
+- **Complexity / Max Budget**: Medium / 120 min
+- **Requirements**: `REQ-CERT-001`, `REQ-PORT-001`, `NFR-QUAL-001`
+- **Dependencies**: Stage 8 Phase 8 (`COMPLETED`), user approval for Stage 9
+- **Tasks**:
+  - [x] Implement `apps/backend/internal/modules/exams` defining CNCF blueprints (`KCNA`, `KCSA`, `CKAD`, `CKA`, `CKS`), domain weights, official passing scores, timed exam generation from live curriculum checks, server-side grading, and attempt history.
+  - [x] Expose `GET /api/v1/exams/blueprints`, `POST /api/v1/exams/start`, `POST /api/v1/exams/{id}/submit`, `GET /api/v1/exams/attempts`, and `GET /api/v1/portfolio/{userId}` cleanly on `kea-api`.
+  - [x] Write thorough Go unit/HTTP tests verifying timer expiry rejection, passing threshold computation, domain breakdown, portfolio aggregation, and `go test -race ./...`.
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `go -C apps/backend vet ./...` & `go -C apps/backend test -race ./...` -> exited 0 across all 12 tested packages (`exams` 80.4%, `server` 89.1%); `kea-api.exe` built cleanly.
+
+### `S9-P9-SP2` — `/certifications` Timed Exam Workspace, `/portfolio` Integration & Playwright E2E
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Frontend Engineer + Perf/A11y Engineer + QA Testing Engineer
+- **Complexity / Max Budget**: Medium / 90 min
+- **Requirements**: `REQ-CERT-001`, `REQ-PORT-001`, `NFR-A11Y-001`, `NFR-PERF-001`
+- **Dependencies**: `S9-P9-SP1` (`COMPLETED`)
+- **Tasks**:
+  - [ ] Build `apps/web/src/lib/exams/engine.ts` (+ Vitest suite) covering all 5 CNCF blueprints (`KCNA`, `KCSA`, `CKAD`, `CKA`, `CKS`), readiness calculation, live countdown expiry check, local persistence, and optional `kea-api` grading sync.
+  - [ ] Build `/certifications` Readiness & Timed Practical Assessment page, wire passed exam attempts into `/portfolio`, index `/certifications` in Global Search, and add nav link in `AppShell.svelte`.
+  - [ ] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA tests covering `/certifications` timed `KCNA` exam flow + `/portfolio` reflection (Dark+Light) and verify full Stage 9 gate.

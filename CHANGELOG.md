@@ -192,3 +192,8 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Built client AI mentor, pre-send secret redactor (`redactSecretsClient`), and DAG-driven adaptive readiness/gap engine (`computeAdaptivePlan`) in `apps/web/src/lib/ai/mentor.ts` (+ `mentor.test.ts`).
 - Built contextual `MentorDrawer.svelte` accessible slide-over inside `AppShell.svelte` header and dedicated `/mentor` Adaptive Learning Path & Gap Analysis page supporting zero-GPU `deterministic_rules`, local Ollama, and opt-in external LLMs with live secret redaction telemetry.
 - Fixed light-mode badge contrast (`>= 4.5:1`) caught by `@axe-core/playwright` and verified 22/22 Playwright E2E + WCAG 2.2 AA tests passing (`check:web` 0 warnings, 41/41 Vitest).
+
+
+## [2026-12-01] — Stage 9 / Phase 9 / S9-P9-SP1
+### Added
+- Created `apps/backend/internal/modules/exams` (`exams.go`, `exams_test.go`) implementing all 5 CNCF certification blueprints (`KCNA`, `KCSA`, `CKAD`, `CKA`, `CKS`), domain weights, official passing thresholds, timed exam `/start` & `/submit` with strict expiry enforcement (`409 EXAM_EXPIRED`), and `/api/v1/portfolio/{userId}` aggregation (`go test -race ./...` passing across all 12 backend packages).

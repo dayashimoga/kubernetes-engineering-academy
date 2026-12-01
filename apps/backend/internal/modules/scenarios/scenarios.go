@@ -265,6 +265,15 @@ func (s *Service) HandleGrade(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, payload)
 }
 
+// AttemptsSnapshot returns a copy of graded scenario attempts for portfolio reporting.
+func (s *Service) AttemptsSnapshot() []AttemptRecord {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	out := make([]AttemptRecord, len(s.attempts))
+	copy(out, s.attempts)
+	return out
+}
+
 // HandleAttempts handles GET /api/v1/scenarios/attempts.
 func (s *Service) HandleAttempts(w http.ResponseWriter, r *http.Request) {
 	s.mu.RLock()
