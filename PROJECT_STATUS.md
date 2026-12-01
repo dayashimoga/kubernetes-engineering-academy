@@ -1,9 +1,9 @@
 # Project Status
 
 **Last Updated**: 2026-12-01  
-**Active Stage**: Stage 4 — Visual Learning  
-**Active Phase**: Phase 4 — `COMPLETED` (Awaiting user approval to begin Stage 5 → Phase 5)  
-**Active Subphase**: `S4-P4-SP4` (`COMPLETED`)  
+**Active Stage**: Stage 5 — Hands-On Practice  
+**Active Phase**: Phase 5 — Go Backend API, Lab Infrastructure & Real Labs (`IN_PROGRESS`)  
+**Active Subphase**: `S5-P5-SP2` (`IN_PROGRESS`) — `S5-P5-SP1` (`COMPLETED`)  
 **License**: Apache-2.0 (`LICENSE`)  
 **GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
@@ -16,7 +16,7 @@
 | GitHub Auth | `ssh -T git@github.com-acc1` (`dayashimoga`), `git@github.com-acc2` (`dayahere918`), HTTPS GCM (`dayashimoga`) | `gh` CLI not installed |
 | Node / pnpm | `v25.8.2` / `12.23.0` | Ready for SvelteKit/Vite/Playwright |
 | Rust / Cargo | `rustc 1.99.1` | Ready for Tauri 2 desktop builds |
-| Go | `NOT FOUND` | Needed for backend & lab agent in Stage 5+ (or container build / host install) |
+| Go | `go1.27.4` (`C:\Program Files\Go\bin\go.exe`) | Installed natively via `winget`; `go vet`, `go test -race ./...` verified |
 | Podman | `6.1.4` (`podman-machine-default`, 4 CPUs, 4 GiB RAM, 30 GiB disk) | Hyper-V admin warning observed when unprivileged; must honor <=30 GB budget |
 | Kubernetes CLI | `kind 0.32.0`, `kubectl v1.37.1`, `kustomize v5.8.1` | Ready once container runtime active |
 | Python / uv | `uv 0.9.5` (system `python` points to MS Store alias) | Use `uv` for Python tooling if needed |
@@ -41,3 +41,7 @@
 | `S4-P4-SP2` | Control-plane, Pod/Probes & `kube-scheduler` interactive simulators | Visualization + K8s | Medium | 120 min | 2026-12-01 | `COMPLETED` | `/visuals/[simId]` + `D3BarGauge`, interactive fault controls, 25/25 Vitest |
 | `S4-P4-SP3` | CoreDNS/NetPol, CSI Storage, RBAC/PSS & HPA/Rollout failure simulators | Visualization + K8s + Security | Medium | 120 min | 2026-12-01 | `COMPLETED` | Full interactive controls + D3 gauges across all 8 simulators, 25/25 Vitest |
 | `S4-P4-SP4` | Lesson/Search integration, code-splitting, 60 FPS, WCAG 2.2 AA & E2E | Perf/A11y + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | Search/lesson integration, 25/25 Vitest, 18/18 Playwright E2E + axe-core WCAG 2.2 AA |
+| `S5-P5-SP1` | Go toolchain + `apps/backend` modular monolith & migrations | Backend Engineer | Medium | 120 min | 2026-12-01 | `COMPLETED` | `go1.27.4`, `0001_initial_schema.sql`, `go vet` & `go test -race ./...` 8/8 pkgs pass, `kea-api.exe` built |
+| `S5-P5-SP2` | `apps/lab-agent` Podman/kind driver, 30GB cap, PSS & PTY WS | Lab Infra + Security | Large | 180 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |
+| `S5-P5-SP3` | Remote cluster driver + `/api/v1/labs/sessions` & integration tests | Backend + Lab Infra | Medium | 120 min | — | `NOT_STARTED` | Depends on `S5-P5-SP2` |
+| `S5-P5-SP4` | CodeMirror 6 + `xterm.js` Lab Workspace & Playwright E2E | Frontend + QA | Medium | 120 min | — | `NOT_STARTED` | Depends on `S5-P5-SP3` |

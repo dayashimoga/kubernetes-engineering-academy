@@ -11,7 +11,10 @@
     "build:web": "pnpm --filter @kea/web build",
     "check:web": "pnpm --filter @kea/web check",
     "test:web": "pnpm --filter @kea/web test",
-    "test:e2e": "pnpm --filter @kea/web test:e2e"
+    "test:e2e": "pnpm --filter @kea/web test:e2e",
+    "test:backend": "go -C apps/backend test ./...",
+    "vet:backend": "go -C apps/backend vet ./...",
+    "build:backend": "go -C apps/backend build -o ../../dist/kea-api.exe ./cmd/kea-api"
   },
   "engines": {
     "node": ">=22.0.0",

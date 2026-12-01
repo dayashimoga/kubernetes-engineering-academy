@@ -196,3 +196,39 @@
   - `pnpm test:e2e` → 18/18 Playwright tests passed (including `/visuals` & `/visuals/scheduler` dark+light WCAG 2.2 AA scans, `/visuals/pod-lifecycle` OOM fault injection & Accessible State Table)
 - **Actual Duration**: ~8 min (within 90 min budget).
 - **Phase 4 Gate**: Stage 4 → Phase 4 completed and validated. Waiting for explicit user confirmation before starting Stage 5 → Phase 5 (Go Backend API, Lab Infrastructure & Real Local/Remote Kubernetes Labs).
+
+---
+
+## [2026-12-01] Stage 5 → Phase 5 Initialization
+
+### `S5-P5-SP1` — Go Toolchain Setup & `apps/backend` Modular Monolith Scaffold
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Backend Engineer
+- **Complexity / Max Budget**: Medium / 120 min
+- **Requirements**: `REQ-LAB-001`, `REQ-LAB-002`, `NFR-SEC-001`, `NFR-QUAL-001`
+- **Dependencies**: Stage 4 Phase 4 (`COMPLETED`), user approval for Stage 5 → Phase 5
+- **Tasks**:
+  - [x] Verify or install Go 1.24+ on Windows 11 and inspect live Podman reachability.
+  - [x] Scaffold `apps/backend` Go module (`cmd/kea-api`, `internal/platform/{config,problem,store,observability}`, `internal/modules/{curriculum,progress,labs,scenarios,studio,ai}`).
+  - [x] Add versioned SQL migrations (`migrations/0001_initial_schema.sql`) matching `docs/DATA_MODEL.md`.
+  - [x] Implement `/healthz`, `/readyz`, `/metrics`, `/api/v1/capabilities`, `/api/v1/curriculum/tracks`, and RFC 9457 `application/problem+json` error middleware.
+  - [x] Run `go vet ./...` and `go test -race ./...` and verify binary build (`kea-api.exe`).
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `go version` -> `go1.27.4 windows/amd64`; `podman machine list --format json` -> `podman-machine-default` stopped (`DiskSize: 32212254720` = 30 GiB cap, Hyper-V admin warning observed).
+  - `go -C apps/backend vet ./...` -> exited 0.
+  - `go -C apps/backend test -v -cover ./...` -> all 8 tested packages passed (`curriculum` 95.2%, `config` 95.2%, `observability` 93.8%, `problem` 91.7%, `server` 91.5%, `progress` 87.8%, `labs` 86.7%, `store` 86.5%).
+  - `go -C apps/backend test -race ./...` -> exited 0 across all 8 tested packages.
+  - `go -C apps/backend build -o ../../dist/kea-api.exe ./cmd/kea-api` -> compiled cleanly.
+
+### `S5-P5-SP2` — `apps/lab-agent` Podman/`kind` Driver, 30 GB Cap, PSS & PTY WebSocket
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Lab Infrastructure Engineer + Security Engineer
+- **Complexity / Max Budget**: Large / 180 min
+- **Requirements**: `REQ-LAB-001`, `REQ-LAB-002`, `REQ-LAB-003`, `NFR-SEC-001`
+- **Dependencies**: `S5-P5-SP1` (`COMPLETED`)
+- **Tasks**:
+  - [ ] Implement Podman + `kind` preflight probe enforcing the hard 30 GB Podman storage budget and detailed Hyper-V/socket diagnostics (zero silent fallback).
+  - [ ] Build ephemeral `kind` cluster driver injecting Pod Security Standards (`restricted`), `ResourceQuota`, `LimitRange`, scoped kubeconfig isolation, and 30-min idle TTL reaper.
+  - [ ] Implement authenticated WebSocket PTY terminal endpoint (`/sessions/{id}/terminal`) with strict `Origin` validation and per-session token auth.
+  - [ ] Write unit tests covering 30 GB budget rejection, Podman-offline `503`, PSS manifest hardening, TTL reaper, and WebSocket Origin/auth enforcement (`go test -race ./...`).

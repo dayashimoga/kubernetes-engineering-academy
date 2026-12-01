@@ -54,3 +54,12 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | `S4-P4-SP2` | Interactive Cluster Architecture, Pod/Probes Lifecycle, and `kube-scheduler` Filter & Score simulators | Visualization + Kubernetes | Medium | 120 min |
 | `S4-P4-SP3` | Interactive CoreDNS/NetworkPolicy Tracer, CSI Storage, RBAC/PSS Evaluator, and HPA/Rollout Failure Recovery simulators | Visualization + Kubernetes + Security | Medium | 120 min |
 | `S4-P4-SP4` | Integrate simulators with Lesson Workspace & Global Search, verify bundle splitting, 60 FPS, WCAG 2.2 AA & Playwright E2E | Perf/A11y + QA | Medium | 90 min |
+
+## Stage 5 → Phase 5 Breakdown (`IN_PROGRESS`)
+
+| Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
+| --- | --- | --- | --- | --- |
+| `S5-P5-SP1` | Go toolchain setup, `apps/backend` modular monolith (`/healthz`, `/readyz`, `/api/v1/capabilities`, RFC 9457, SQL migrations, unit tests) | Backend Engineer | Medium | 120 min |
+| `S5-P5-SP2` | `apps/lab-agent` Go daemon: Podman/kind driver, Windows 11 <=30 GB storage gate, PSS/RBAC scoping, TTL reaper & PTY WebSocket | Lab Infra + Security | Large | 180 min |
+| `S5-P5-SP3` | Remote isolated cluster driver interface + Backend `/api/v1/labs/sessions` orchestration & real/unavailability integration tests | Backend + Lab Infra | Medium | 120 min |
+| `S5-P5-SP4` | Frontend Lab Workspace upgrade (lazy-loaded CodeMirror 6 YAML editor + `xterm.js` PTY + honest `503` runtime diagnostics) & E2E | Frontend + QA | Medium | 120 min |

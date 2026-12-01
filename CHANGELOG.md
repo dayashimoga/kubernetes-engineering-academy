@@ -100,3 +100,12 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 ### Added
 - Indexed all 8 interactive simulators in Global Search (`Ctrl/Cmd+K`) and added direct *Launch Simulator* links inside paired Lessons.
 - Expanded Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA verification to `/visuals`, `/visuals/scheduler`, and `/visuals/pod-lifecycle` OOM fault injection (18/18 passing).
+
+
+## [2026-12-01] — Stage 5 / Phase 5 / S5-P5-SP1
+### Added
+- Installed Go `go1.27.4 windows/amd64` natively on Windows 11 and audited live Podman (`podman-machine-default`, 30 GiB Hyper-V machine, currently stopped / requires Hyper-V admin rights).
+- Scaffolded `apps/backend` Go modular monolith (`cmd/kea-api`, `internal/platform/{config,problem,observability,store}`, `internal/modules/{curriculum,progress,labs}`, `internal/server`).
+- Added forward-only embedded SQL schema migration `apps/backend/migrations/0001_initial_schema.sql` matching `docs/DATA_MODEL.md`.
+- Implemented `/healthz`, `/readyz`, `/metrics`, `/api/v1/capabilities`, `/api/v1/curriculum/tracks`, `/api/v1/curriculum/lessons/{id}`, `/api/v1/search`, `/api/v1/progress`, `/api/v1/progress/events`, RFC 9457 `application/problem+json` errors, and root `package.json` backend test/vet/build scripts.
+- Verified `go -C apps/backend vet ./...`, `go -C apps/backend test -race ./...`, and `kea-api.exe` build.
