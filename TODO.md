@@ -89,3 +89,17 @@
 - **Changed Files**: `apps/web/src/lib/search/{index.ts,index.test.ts}`, `apps/web/src/lib/components/{SearchModal.svelte,InteractiveDiagram.svelte}`, `apps/web/src/routes/+layout.svelte`, `apps/web/src/routes/lessons/[lessonId]/+page.svelte`.
 - **Verification**: `pnpm check:web` (0 errors, 0 warnings), `pnpm test:web` (11/11 tests passed including <300ms search benchmark), `pnpm build:web` succeeded.
 - **Actual Duration**: ~6 min (within 90 min budget).
+
+### [2026-12-01] `S2-P2-SP4` Completion Record
+- **Status**: `COMPLETED`
+- **Assigned Agent**: Performance/Accessibility Engineer + QA/Testing Engineer
+- **Changed Files**: `apps/web/static/{manifest.webmanifest,icons/kea-mark.svg}`, `apps/web/src/service-worker/{index.ts,tsconfig.json}`, `apps/web/src/lib/stores/{offline.ts,learning.svelte.ts}`, `apps/web/src/app.html`, `apps/web/src/app.css`, `apps/web/src/lib/components/{AppShell.svelte,InteractiveDiagram.svelte,SearchModal.svelte}`, `apps/web/src/routes/{+layout.svelte,+page.svelte,tracks/+page.svelte,tracks/[trackId]/+page.svelte,lessons/[lessonId]/+page.svelte}`, `apps/web/playwright.config.ts`, `apps/web/tests/e2e/academy.spec.ts`, `ROADMAP.md`, `PROJECT_STATUS.md`, `TODO.md`, `CHANGELOG.md`.
+- **Verification**:
+  - `node scripts/validate-agents.mjs` → passed
+  - `node scripts/validate-docs.mjs` → passed
+  - `pnpm check:web` → 0 errors, 0 warnings
+  - `pnpm test:web` → 11/11 unit tests passed
+  - `pnpm build:web` → production build + `service-worker.js` succeeded
+  - `pnpm test:e2e` → 13/13 Playwright tests passed (5 adaptive viewports, dark+light WCAG 2.2 AA axe-core scans, Ctrl+K search < 300ms, `< 150ms` client nav, PWA assets, Web Vitals)
+- **Actual Duration**: ~15 min (within 90 min budget).
+- **Phase 2 Gate**: Stage 2 → Phase 2 completed and validated. Waiting for explicit user confirmation before starting Stage 3 → Phase 3 (Curriculum Engine & Content Validation).

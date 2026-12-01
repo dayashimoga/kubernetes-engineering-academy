@@ -52,3 +52,10 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Built client-side global indexed search (`Ctrl/Cmd+K`) across tracks, lessons, concepts, commands, YAML snippets, and diagrams (`< 300ms` verified).
 - Implemented `InteractiveDiagram` with deterministic step-through playback, keyboard controls, `aria-live` step narration, Accessible State Table view, and explicit *Interactive Simulation* badge.
 - Upgraded `/lessons/[lessonId]` to a 4-layout Flexible Lesson Workspace (`Narrative`, `Diagram`, `Split View`, `Lab & YAML`) with Guided/Explore/Challenge modes and prerequisite advisories.
+
+## [2026-12-01] — Stage 2 / Phase 2 / S2-P2-SP4
+### Added
+- Added offline PWA capabilities: `manifest.webmanifest`, vector app icon, SvelteKit 3 `$app/service-worker` precache/offline fallback, and IndexedDB progress snapshot persistence (`offline.ts`).
+- Added comprehensive Playwright E2E suite (`academy.spec.ts`) covering 5 adaptive viewports, `@axe-core/playwright` WCAG 2.2 AA audits in light/dark themes, keyboard search latency, workspace flows, and initial load/navigation latency.
+### Fixed
+- Fixed WCAG 2.2 AA contrast tokens (`--accent-fg`, `--status-success-fg`, light `#1d4ed8` primary accent), Search button accessible label alignment (WCAG 2.5.3), and removed contrast-diluting opacity on inactive diagram nodes.

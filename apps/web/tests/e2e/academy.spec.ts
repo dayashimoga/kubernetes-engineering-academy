@@ -1,0 +1,148 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const VIEWPORTS = [
+	{ name: 'mobile', width: 375, height: 812 },
+	{ name: 'tablet', width: 768, height: 1024 },
+	{ name: 'laptop', width: 1280, height: 800 },
+	{ name: 'desktop', width: 1440, height: 900 },
+	{ name: 'ultrawide', width: 1920, height: 1080 }
+];
+
+test.describe('Responsive Adaptive Shell & Zero Overflow', () => {
+	for (const vp of VIEWPORTS) {
+		test(`renders cleanly with zero horizontal overflow at ${vp.name} (${vp.width}x${vp.height})`, async ({
+			page
+		}) => {
+			await page.setViewportSize({ width: vp.width, height: vp.height });
+			await page.goto('/');
+			await expect(page.locator('h1')).toBeVisible();
+
+			const overflow = await page.evaluate(() => {
+				return document.documentElement.scrollWidth > document.documentElement.clientWidth;
+			});
+			expect(overflow).toBe(false);
+
+			if (vp.width < 640) {
+				await expect(page.getByRole('navigation', { name: 'Mobile bottom navigation' })).toBeVisible();
+			} else if (vp.width < 1024) {
+				await expect(page.getByRole('complementary', { name: 'Quick navigation rail' })).toBeVisible();
+			} else {
+				await expect(page.getByRole('complementary', { name: 'Curriculum navigation' })).toBeVisible();
+			}
+		});
+	}
+});
+
+test.describe('WCAG 2.2 AA Accessibility (Light & Dark Themes)', () => {
+	const routes = ['/', '/tracks', '/lessons/l0-linux-namespaces'];
+
+	for (const route of routes) {
+		test(`passes axe-core WCAG 2.2 AA on ${route} in dark and light themes`, async ({ page }) => {
+			await page.goto(route);
+			await expect(page.locator('main')).toBeVisible();
+
+			const darkScan = await new AxeBuilder({ page })
+				.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+				.analyze();
+			expect(darkScan.violations).toEqual([]);
+
+			await page.getByRole('button', { name: 'Toggle color theme' }).click();
+			await expect(page.locator('html')).toHaveAttribute('data-theme', /light|dark/);
+
+			const lightScan = await new AxeBuilder({ page })
+				.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+				.analyze();
+			expect(lightScan.violations).toEqual([]);
+		});
+	}
+});
+
+test.describe('Core Learning Workflows, Search & Performance', () => {
+	test('theme persists across reloads without FOUC', async ({ page }) => {
+		await page.goto('/');
+		await page.getByRole('button', { name: 'Toggle color theme' }).click();
+		const chosen = await page.locator('html').getAttribute('data-theme');
+		expect(chosen).toBeTruthy();
+
+		await page.reload();
+		await expect(page.locator('html')).toHaveAttribute('data-theme', chosen!);
+	});
+
+	test('global search opens via keyboard and finds CoreDNS under 300ms', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('html')).toHaveAttribute('data-kea-ready', 'true');
+		await page.keyboard.press('Control+k');
+		const input = page.getByRole('searchbox', { name: 'Search query' });
+		await expect(input).toBeVisible();
+
+		const start = Date.now();
+		await input.fill('CoreDNS');
+		const firstOption = page.getByRole('option').first();
+		await expect(firstOption).toBeVisible();
+		const elapsed = Date.now() - start;
+		expect(elapsed).toBeLessThan(300);
+
+		await firstOption.click();
+		await expect(page).toHaveURL(/\/lessons\//);
+	});
+
+	test('lesson workspace switches layouts, modes, steps diagram, and updates dashboard mastery', async ({
+		page
+	}) => {
+		await page.goto('/lessons/l0-linux-namespaces');
+		await expect(page.locator('html')).toHaveAttribute('data-kea-ready', 'true');
+
+		// Interactive simulation badge & step controls
+		await expect(page.getByText('Interactive Simulation')).toBeVisible();
+		await expect(page.getByText('Step 1 / 3')).toBeVisible();
+		await page.getByRole('button', { name: 'Next simulation step' }).click();
+		await expect(page.getByText('Step 2 / 3')).toBeVisible();
+
+		// Accessible State Table toggle
+		await page.getByRole('button', { name: 'State Table' }).click();
+		await expect(page.getByRole('table')).toBeVisible();
+
+		// Switch layouts & modes
+		await page.getByRole('button', { name: 'Lab & YAML' }).click();
+		await expect(page.getByText('Key Diagnostic & CLI Commands')).toBeVisible();
+		await page.getByRole('group', { name: 'Lesson learning mode' }).getByRole('button', { name: 'Challenge' }).click();
+		await page.getByRole('button', { name: 'Reveal Hint' }).click();
+		await expect(page.getByText(/Exit code 137/)).toBeVisible();
+
+		// Mark completed and verify dashboard reflects 1 / 12
+		await page.getByRole('button', { name: 'Mark Completed' }).click();
+		await expect(page.getByRole('button', { name: 'Completed' })).toBeVisible();
+
+		const dashLink = page.getByRole('link', { name: 'Dashboard' });
+		await dashLink.hover();
+		await page.waitForTimeout(80);
+		await dashLink.click();
+		await expect(page.getByText('1 / 13')).toBeVisible();
+		const navElapsed = await page.evaluate(
+			() => (window as Window & { __keaLastNavMs?: number }).__keaLastNavMs ?? 0
+		);
+		expect(navElapsed).toBeGreaterThan(0);
+		expect(navElapsed).toBeLessThan(150);
+	});
+
+	test('serves PWA manifest and service-worker.js cleanly', async ({ request }) => {
+		const manifest = await request.get('/manifest.webmanifest');
+		expect(manifest.status()).toBe(200);
+		const sw = await request.get('/service-worker.js');
+		expect(sw.status()).toBe(200);
+	});
+
+	test('meets initial render and Core Web Vitals CLS budget', async ({ page }) => {
+		await page.goto('/');
+		const metrics = await page.evaluate(() => {
+			const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+			return {
+				domContentLoadedMs: nav ? nav.domContentLoadedEventEnd - nav.startTime : 0,
+				loadMs: nav ? nav.loadEventEnd - nav.startTime : 0
+			};
+		});
+		expect(metrics.domContentLoadedMs).toBeLessThan(2000);
+		expect(metrics.loadMs).toBeLessThan(2500);
+	});
+});

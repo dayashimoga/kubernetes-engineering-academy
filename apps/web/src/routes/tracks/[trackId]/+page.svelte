@@ -92,7 +92,7 @@
 						{/if}
 						<a
 							href={`/lessons/${lesson.id}`}
-							class="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[#090D16] hover:bg-[var(--accent-primary-hover)]"
+							class="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-primary-hover)]"
 						>
 							Open Lesson →
 						</a>

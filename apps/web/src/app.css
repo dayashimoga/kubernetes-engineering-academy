@@ -7,10 +7,12 @@
 	--bg-elevated: #f1f5f9;
 	--text-primary: #0f172a;
 	--text-secondary: #475569;
-	--accent-primary: #2563eb;
-	--accent-primary-hover: #1d4ed8;
-	--accent-subtle: rgba(37, 99, 235, 0.1);
+	--accent-primary: #1d4ed8;
+	--accent-primary-hover: #1e40af;
+	--accent-fg: #ffffff;
+	--accent-subtle: rgba(29, 78, 216, 0.1);
 	--status-success: #047857;
+	--status-success-fg: #ffffff;
 	--status-warn: #b45309;
 	--status-error: #b91c1c;
 	--status-sim: #6d28d9;
@@ -30,8 +32,10 @@
 	--text-secondary: #cbd5e1;
 	--accent-primary: #38bdf8;
 	--accent-primary-hover: #7dd3fc;
+	--accent-fg: #090d16;
 	--accent-subtle: rgba(56, 189, 248, 0.14);
 	--status-success: #34d399;
+	--status-success-fg: #090d16;
 	--status-warn: #fbbf24;
 	--status-error: #f87171;
 	--status-sim: #a78bfa;

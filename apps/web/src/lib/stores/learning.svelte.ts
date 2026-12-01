@@ -1,4 +1,5 @@
 import { getAllLessons, LESSONS, TRACKS } from '#lib/data/curriculum.ts';
+import { loadOfflineProgress, saveOfflineProgress } from '#lib/stores/offline.ts';
 import type { LearningMode, WorkspaceLayout } from '#lib/types/learning.ts';
 
 const MODE_KEY = 'kea.learningMode';
@@ -63,6 +64,21 @@ class LearningState {
 		} catch {
 			// Ignore malformed storage
 		}
+		void loadOfflineProgress().then((snap) => {
+			if (snap && snap.completedIds.length > this.completedIds.length) {
+				this.completedIds = snap.completedIds.filter((id) => Boolean(LESSONS[id]));
+			}
+		});
+	}
+
+	private persistOffline(): void {
+		void saveOfflineProgress({
+			id: 'learner',
+			completedIds: [...this.completedIds],
+			mode: this.mode,
+			layout: this.layout,
+			updatedAt: new Date().toISOString()
+		});
 	}
 
 	setMode(next: LearningMode): void {
@@ -72,6 +88,7 @@ class LearningState {
 		} catch {
 			// Ignore
 		}
+		this.persistOffline();
 	}
 
 	setLayout(next: WorkspaceLayout): void {
@@ -81,6 +98,7 @@ class LearningState {
 		} catch {
 			// Ignore
 		}
+		this.persistOffline();
 	}
 
 	toggleCompleted(lessonId: string): boolean {
@@ -96,6 +114,7 @@ class LearningState {
 		} catch {
 			// Ignore
 		}
+		this.persistOffline();
 		return !exists;
 	}
 

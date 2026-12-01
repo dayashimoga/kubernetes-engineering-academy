@@ -128,7 +128,7 @@
 				<div
 					class="rounded-xl border p-4 transition-all duration-200 {active
 						? 'border-[var(--accent-primary)] bg-[var(--accent-subtle)] shadow-sm'
-						: 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] opacity-75'}"
+						: 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'}"
 				>
 					<div class="flex items-center justify-between gap-2">
 						<span class="text-sm font-semibold text-[var(--text-primary)]">{node.label}</span>
@@ -178,7 +178,7 @@
 				type="button"
 				onclick={() => (playing = !playing)}
 				aria-label={playing ? 'Pause simulation' : 'Play simulation'}
-				class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[#090D16]"
+				class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[var(--accent-fg)]"
 			>
 				{#if playing}
 					<Pause class="h-3.5 w-3.5" aria-hidden="true" />

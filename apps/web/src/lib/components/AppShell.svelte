@@ -74,7 +74,7 @@
 						aria-pressed={learningState.mode === m.id}
 						title={`${m.label} mode (${m.shortcut})`}
 						class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors {learningState.mode === m.id
-							? 'bg-[var(--accent-primary)] text-[#090D16]'
+							? 'bg-[var(--accent-primary)] text-[var(--accent-fg)]'
 							: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
 					>
 						{m.label}
@@ -86,11 +86,11 @@
 				<button
 					type="button"
 					onclick={() => (learningState.searchOpen = true)}
-					aria-label="Open global search"
+					title="Search (Ctrl+K)"
 					class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
 				>
 					<Search class="h-4 w-4 shrink-0" aria-hidden="true" />
-					<span class="hidden sm:inline">Search</span>
+					<span class="sr-only sm:not-sr-only">Search</span>
 					<kbd
 						class="hidden xl:inline-block rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px]"
 					>
@@ -308,7 +308,7 @@
 								onclick={() => learningState.setMode(m.id)}
 								aria-pressed={learningState.mode === m.id}
 								class="min-h-[44px] rounded-lg px-2 text-xs font-semibold {learningState.mode === m.id
-									? 'bg-[var(--accent-primary)] text-[#090D16]'
+									? 'bg-[var(--accent-primary)] text-[var(--accent-fg)]'
 									: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'}"
 							>
 								{m.label}

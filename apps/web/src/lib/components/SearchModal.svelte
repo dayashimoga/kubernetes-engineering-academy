@@ -102,7 +102,7 @@
 						}}
 						aria-pressed={activeKind === f.id}
 						class="rounded-md px-2.5 py-1 text-xs font-semibold {activeKind === f.id
-							? 'bg-[var(--accent-primary)] text-[#090D16]'
+							? 'bg-[var(--accent-primary)] text-[var(--accent-fg)]'
 							: 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
 					>
 						{f.label}

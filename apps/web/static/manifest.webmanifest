@@ -1,0 +1,17 @@
+{
+  "name": "Kubernetes Engineering Academy",
+  "short_name": "KEA",
+  "description": "Learn visually, understand interactively, practice on real clusters, and master Kubernetes architecture.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090D16",
+  "theme_color": "#38BDF8",
+  "icons": [
+    {
+      "src": "/icons/kea-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

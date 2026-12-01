@@ -44,7 +44,7 @@
 					<div class="mt-6 flex flex-wrap items-center gap-3">
 						<a
 							href={`/lessons/${nextLesson.id}`}
-							class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[#090D16] hover:bg-[var(--accent-primary-hover)]"
+							class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-primary-hover)]"
 						>
 							<span>{completedCount === 0 ? 'Start' : 'Continue'}: {nextLesson.title}</span>
 							<ArrowRight class="h-4 w-4" aria-hidden="true" />

@@ -41,7 +41,7 @@
 						onclick={() => (selectedLevel = lvl)}
 						aria-pressed={selectedLevel === lvl}
 						class="min-h-[36px] rounded-lg px-3 text-xs font-semibold {selectedLevel === lvl
-							? 'bg-[var(--accent-primary)] text-[#090D16]'
+							? 'bg-[var(--accent-primary)] text-[var(--accent-fg)]'
 							: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'}"
 					>
 						{lvl}
@@ -59,7 +59,7 @@
 						onclick={() => (selectedCert = c)}
 						aria-pressed={selectedCert === c}
 						class="min-h-[36px] rounded-lg px-3 text-xs font-semibold {selectedCert === c
-							? 'bg-[var(--accent-primary)] text-[#090D16]'
+							? 'bg-[var(--accent-primary)] text-[var(--accent-fg)]'
 							: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'}"
 					>
 						{c}

@@ -28,7 +28,7 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | `S1-P1-SP3` | Product requirements (`PRD.md`, `REQUIREMENTS.md`), UX/Design System (`UX_AND_DESIGN_SYSTEM.md`), Curriculum & Coverage (`CURRICULUM.md`, `CURRICULUM_COVERAGE.md`) | Requirements/Product + UX/Design + Curriculum | Medium | 90 min |
 | `S1-P1-SP4` | Architecture, Tech Stack, Data Model, API Spec, Security/Threat Model, Lab/Scenario/Test Specs, Guides & ADRs | Principal Architect + Security + Lab + Backend/Frontend | Medium | 120 min |
 
-## Stage 2 → Phase 2 Breakdown (`IN_PROGRESS`)
+## Stage 2 → Phase 2 Breakdown (`COMPLETED`)
 
 | Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
 | --- | --- | --- | --- | --- |

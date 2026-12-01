@@ -105,7 +105,7 @@
 					onclick={() => learningState.setLayout(l.id)}
 					aria-pressed={learningState.layout === l.id}
 					class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors {learningState.layout === l.id
-						? 'bg-[var(--accent-primary)] text-[#090D16]'
+						? 'bg-[var(--accent-primary)] text-[var(--accent-fg)]'
 						: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
 				>
 					{#if l.icon === 'book'}
@@ -153,7 +153,7 @@
 							onclick={() => learningState.setMode(m.id)}
 							aria-pressed={learningState.mode === m.id}
 							class="rounded-lg px-2.5 py-1.5 text-xs font-semibold {learningState.mode === m.id
-								? 'bg-[var(--accent-primary)] text-[#090D16]'
+								? 'bg-[var(--accent-primary)] text-[var(--accent-fg)]'
 								: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
 						>
 							{m.label}
@@ -166,7 +166,7 @@
 					onclick={() => learningState.toggleCompleted(data.lesson.id)}
 					aria-pressed={completed}
 					class="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold {completed
-						? 'bg-[var(--status-success)] text-[#090D16]'
+						? 'bg-[var(--status-success)] text-[var(--status-success-fg)]'
 						: 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'}"
 				>
 					<CheckCircle2 class="h-4 w-4" aria-hidden="true" />
@@ -349,7 +349,7 @@
 			{#if nextLesson}
 				<a
 					href={`/lessons/${nextLesson.id}`}
-					class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[#090D16] hover:bg-[var(--accent-primary-hover)]"
+					class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-primary-hover)]"
 				>
 					<span>Next: {nextLesson.title}</span>
 					<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
