@@ -1,0 +1,13 @@
+{
+  "name": "@kea/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "check": "cargo check --manifest-path src-tauri/Cargo.toml",
+    "build:bin": "cargo build --release --manifest-path src-tauri/Cargo.toml",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  }
+}

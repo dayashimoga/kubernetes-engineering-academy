@@ -1,9 +1,9 @@
 # Project Status
 
 **Last Updated**: 2026-12-01  
-**Active Stage**: Stage 9 — Professional Readiness (`COMPLETED` pending Stage 10 confirmation)  
-**Active Phase**: Phase 9 — Certification Readiness & Timed Exam Engine (`COMPLETED`)  
-**Active Subphase**: `S9-P9-SP2` (`COMPLETED`) — Awaiting explicit confirmation before Stage 10  
+**Active Stage**: Stage 10 — Cross-Platform (`IN_PROGRESS`)  
+**Active Phase**: Phase 10 — Desktop Tauri 2, Android Shell & Offline Sync (`IN_PROGRESS`)  
+**Active Subphase**: `S10-P10-SP2` (`IN_PROGRESS`) — `S10-P10-SP1` (`COMPLETED`)  
 **License**: Apache-2.0 (`LICENSE`)  
 **GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
@@ -55,3 +55,5 @@
 | `S8-P8-SP2` | `/mentor` adaptive paths, contextual `MentorDrawer` & Playwright E2E | AI Learning + Frontend + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `/mentor` + `MentorDrawer`, client redactor, 41/41 Vitest, 22/22 Playwright + axe-core WCAG 2.2 AA |
 | `S9-P9-SP1` | Backend `exams` timed engine & `/api/v1/portfolio/{userId}` | Backend + Curriculum + QA | Medium | 120 min | 2026-12-01 | `COMPLETED` | 5 CNCF blueprints (`KCNA`..`CKS`), timer expiry enforcement (`80.4%`), portfolio endpoint, `-race` pass |
 | `S9-P9-SP2` | `/certifications` timed workspace, `/portfolio` sync & E2E | Frontend + QA + Perf/A11y | Medium | 90 min | 2026-12-01 | `COMPLETED` | `exams/engine.ts` (`44/44` Vitest), `/certifications`, `/portfolio` sync, 23/23 Playwright + axe-core WCAG 2.2 AA |
+| `S10-P10-SP1` | Tauri 2 desktop (`apps/desktop`) & native Go target builder | Frontend + Backend + Releases | Medium | 120 min | 2026-12-01 | `COMPLETED` | `cargo test` 3/3 pass, release `kea-desktop.exe` + `kea-api.exe` + `kea-lab-agent.exe` built |
+| `S10-P10-SP2` | Android Kotlin app (`apps/mobile-android`), offline sync queue & E2E | Frontend + Security + QA | Medium | 90 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |

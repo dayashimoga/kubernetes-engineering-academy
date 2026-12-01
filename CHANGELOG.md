@@ -204,3 +204,10 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Built client CNCF certification engine (`apps/web/src/lib/exams/engine.ts` + `engine.test.ts`) covering `KCNA`, `KCSA`, `CKAD`, `CKA`, and `CKS` official weights/thresholds, readiness calculation, countdown grading, and backend sync (`kea-api`).
 - Built `/certifications` Readiness & Timed Practice Assessment workspace (`apps/web/src/routes/certifications/+page.svelte`), updated `/portfolio` to track passed exam attempts, indexed certifications in Global Search, and added `/certifications` nav link in `AppShell.svelte`.
 - Expanded Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA verification across `/certifications` timed exams and `/portfolio` (23/23 passing; 44/44 Vitest; `check:web` 0 errors, 0 warnings).
+
+
+## [2026-12-01] — Stage 10 / Phase 10 / S10-P10-SP1
+### Added
+- Scaffolded Tauri 2 desktop application (`apps/desktop/src-tauri`) configured with `dev.kea.academy` identifier, least-privilege capabilities, strict CSP, generated valid PNG/ICO icons, and pure-Rust IPC runtime probes (`platform_info`, `probe_local_endpoints`).
+- Added cross-platform target builder `scripts/build-targets.mjs` and root scripts (`test:desktop`, `build:desktop`, `build:target`).
+- Verified `cargo test` (3/3 passing), release `kea-desktop.exe` build, `dist/backend/kea-api.exe`, and `dist/lab-agent/kea-lab-agent.exe` on Windows 11 (`x86_64-pc-windows-gnullvm`).

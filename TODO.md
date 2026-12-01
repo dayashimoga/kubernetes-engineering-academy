@@ -454,3 +454,35 @@
   - `pnpm check:web` -> 0 errors, 0 warnings; `pnpm test:web` -> 12 files / 44 tests passed; `pnpm build:web` succeeded cleanly.
   - `pnpm --filter @kea/web test:e2e --workers=2` -> 23/23 Playwright tests passed including `/certifications` timed `KCNA` exam submission, Dark+Light `@axe-core/playwright` WCAG 2.2 AA scans, and `/portfolio` exam history reflection.
 - **Phase 9 Gate**: Stage 9 → Phase 9 completed and validated. Waiting for explicit user confirmation before starting Stage 10 (Cross-Platform Desktop Tauri 2 Shell, Lab Agent Packaging, Android PWA/Wrapper & Offline Sync).
+
+
+---
+
+## [2026-12-01] Stage 10 → Phase 10 Initialization (Approved by User)
+
+### `S10-P10-SP1` — Tauri 2 Desktop App (`apps/desktop`) & Cross-Platform Native Build Scripts
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Frontend Engineer + Backend Engineer + Documentation & Releases Engineer
+- **Complexity / Max Budget**: Medium / 120 min
+- **Requirements**: `REQ-PLAT-001`, `REQ-BUILD-001`, `NFR-QUAL-001`
+- **Dependencies**: Stage 9 Phase 9 (`COMPLETED`), user approval for Stage 10
+- **Tasks**:
+  - [x] Inspect Rust toolchain target & linker on Windows 11 and scaffold Tauri 2 `apps/desktop` (`Cargo.toml`, `tauri.conf.json`, `capabilities/default.json`, `src/lib.rs`, `src/main.rs`, valid desktop icons).
+  - [x] Implement safe Tauri IPC commands (`platform_info`, `probe_local_endpoints`) with unit tests (`cargo test`) verifying non-faked local endpoint probing.
+  - [x] Add cross-platform build registry & runner (`scripts/build-targets.mjs` supporting `web`, `backend`, `lab-agent`, `desktop`) and verify standalone builds cleanly.
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml` -> 3/3 passed (`platform_info_reports_30gb_budget`, `probe_detects_live_http_200_and_503`, `probe_reports_honest_unreachable_when_closed`).
+  - `cargo build --release --manifest-path apps/desktop/src-tauri/Cargo.toml` -> built `kea-desktop.exe`.
+  - `pnpm build:target backend` & `pnpm build:target lab-agent` -> built `dist/backend/kea-api.exe` & `dist/lab-agent/kea-lab-agent.exe`.
+
+### `S10-P10-SP2` — Android Native Kotlin Shell (`apps/mobile-android`) & Client Offline Sync Queue
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Frontend Engineer + Security Engineer + QA Testing Engineer
+- **Complexity / Max Budget**: Medium / 90 min
+- **Requirements**: `REQ-PLAT-002`, `REQ-OFFLINE-001`, `NFR-SEC-001`, `NFR-QUAL-001`
+- **Dependencies**: `S10-P10-SP1` (`COMPLETED`)
+- **Tasks**:
+  - [ ] Build Android Gradle Kotlin project under `apps/mobile-android/` bundling static KEA web output cleanly via `WebViewAssetLoader`, enforcing same-origin navigation security & external HTTPS doc intents, with Kotlin unit tests (`DeepLinkValidatorTest.kt`).
+  - [ ] Implement idempotent client Offline Sync Queue (`apps/web/src/lib/stores/offline-sync.ts` + Vitest tests) queueing `clientEventId` progress events offline and flushing cleanly to `POST /api/v1/progress/events` when online; surface live sync badge in `AppShell.svelte`.
+  - [ ] Verify `pnpm check:web`, `pnpm test:web`, `pnpm build:web`, `cargo test`, and all Playwright E2E + axe-core WCAG 2.2 AA tests.
