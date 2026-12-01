@@ -13,8 +13,10 @@ type Config struct {
 	CurriculumPath   string
 	DatabaseURL      string
 	RedisURL         string
-	LabAgentURL      string
-	RemoteLabEnabled bool
+	LabAgentURL          string
+	LabAgentSecret       string
+	RemoteProvisionerURL string
+	RemoteLabEnabled     bool
 	AllowedOrigins   []string
 	ShutdownTimeout  time.Duration
 	PodmanMaxGB      int64
@@ -28,8 +30,10 @@ func LoadFromEnv() (Config, error) {
 		CurriculumPath: envOrDefault("KEA_CURRICULUM_PATH", "../../content/curriculum/v1/bundle.json"),
 		DatabaseURL:    strings.TrimSpace(os.Getenv("KEA_DATABASE_URL")),
 		RedisURL:       strings.TrimSpace(os.Getenv("KEA_REDIS_URL")),
-		LabAgentURL:    envOrDefault("KEA_LAB_AGENT_URL", "http://127.0.0.1:8090"),
-		AllowedOrigins: splitCSV(envOrDefault("KEA_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173")),
+		LabAgentURL:          envOrDefault("KEA_LAB_AGENT_URL", "http://127.0.0.1:8090"),
+		LabAgentSecret:       strings.TrimSpace(os.Getenv("KEA_LAB_AGENT_SECRET")),
+		RemoteProvisionerURL: strings.TrimSpace(os.Getenv("KEA_REMOTE_PROVISIONER_URL")),
+		AllowedOrigins:       splitCSV(envOrDefault("KEA_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173")),
 		ShutdownTimeout: 10 * time.Second,
 		PodmanMaxGB:     30,
 	}

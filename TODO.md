@@ -244,6 +244,22 @@
 - **Requirements**: `REQ-LAB-001`, `REQ-LAB-002`, `REQ-LAB-003`, `NFR-SEC-001`
 - **Dependencies**: `S5-P5-SP2` (`COMPLETED`)
 - **Tasks**:
-  - [ ] Implement `/api/v1/labs/sessions` lifecycle endpoints (`POST`, `GET`, `DELETE`, `/apply`, `/verify`, and WebSocket `/terminal` proxy) in `apps/backend`.
-  - [ ] Implement `RuntimeDriver` abstraction supporting `local_kind` (delegating to `apps/lab-agent`) and `remote` (disposable microVM/remote cluster driver interface returning `503` when unconfigured — zero mock fallback).
-  - [ ] Add end-to-end Go HTTP/WS integration tests connecting `apps/backend` directly to a live `apps/lab-agent` test server, verifying real session flow and honest `503` diagnostics.
+  - [x] Implement `/api/v1/labs/sessions` lifecycle endpoints (`POST`, `GET`, `DELETE`, `/apply`, `/verify`, and WebSocket `/terminal` proxy) in `apps/backend`.
+  - [x] Implement `RuntimeDriver` abstraction supporting `local_kind` (delegating to `apps/lab-agent`) and `remote` (disposable microVM/remote cluster driver interface returning `503` when unconfigured — zero mock fallback).
+  - [x] Add end-to-end Go HTTP/WS integration tests connecting `apps/backend` directly to a live `apps/lab-agent` test server, verifying real session flow and honest `503` diagnostics.
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `go -C apps/backend vet ./...` & `go -C apps/backend test -race ./...` -> exited 0 across all 8 tested packages (`labs` 69.3%, `server` 92.5%, `curriculum` 95.2%, `config` 95.2%).
+  - `go -C apps/backend build -o ../../dist/kea-api.exe ./cmd/kea-api` -> compiled cleanly.
+
+### `S5-P5-SP4` — CodeMirror 6 + `xterm.js` Lab Workspace & Playwright E2E
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Frontend Engineer + QA Testing Engineer
+- **Complexity / Max Budget**: Medium / 120 min
+- **Requirements**: `REQ-LAB-001`, `REQ-LAB-002`, `REQ-LAB-003`, `NFR-PERF-001`, `NFR-A11Y-001`
+- **Dependencies**: `S5-P5-SP3` (`COMPLETED`)
+- **Tasks**:
+  - [ ] Install lazy-loaded `@codemirror/view`, `@codemirror/state`, `@codemirror/lang-yaml`, `@codemirror/language`, and `@xterm/xterm` + `@xterm/addon-fit` in `apps/web` (keeping initial bundle < 2s).
+  - [ ] Build typed Lab API client (`apps/web/src/lib/api/labs.ts`) + reusable `LabWorkspace.svelte` integrating YAML editor, `Apply to Cluster`, `Verify`, `xterm.js` WS terminal, and honest `503` disconnected-runtime diagnostics.
+  - [ ] Wire `LabWorkspace.svelte` into `/lessons/[lessonId]` `lab` layout and `/labs` route/navigation entry.
+  - [ ] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA tests verifying Lab Workspace UI, interactive YAML editing, and honest offline-runtime non-fallback state, then run full Phase 5 validation.

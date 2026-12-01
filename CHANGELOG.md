@@ -118,3 +118,11 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Implemented ephemeral `kind` session manager applying Pod Security Standards (`restricted`), `ResourceQuota`, `LimitRange`, scoped temporary kubeconfigs, unsafe manifest blocker (`privileged`/`hostPID`/`hostNetwork`/`hostPath`), and 30-minute idle TTL reaper.
 - Implemented pure-stdlib RFC 6455 WebSocket PTY terminal endpoint enforcing strict `Origin` allowlisting, constant-time session token checks, and isolated allowlisted `kubectl` execution without invoking host shells.
 - Added `test:lab-agent`, `vet:lab-agent`, `build:lab-agent` scripts in `package.json`; verified `go vet`, `go test -race ./...`, and `kea-lab-agent.exe`.
+
+
+## [2026-12-01] — Stage 5 / Phase 5 / S5-P5-SP3
+### Added
+- Implemented `RuntimeDriver` (`LocalAgentDriver` and `RemoteProvisionerDriver`) and `SessionsHandler` in `apps/backend/internal/modules/labs/`.
+- Mounted `/api/v1/labs/sessions` (`POST`, `GET`, `DELETE`), `/apply`, `/verify`, and WebSocket `/terminal` reverse proxy on `apps/backend/internal/server/server.go`.
+- Added HTTP + WebSocket integration tests in `apps/backend/internal/modules/labs/sessions_test.go` verifying both live session orchestration and strict non-fallback `503` Problem Details when runtimes are offline/unconfigured.
+- Verified `go -C apps/backend vet ./...`, `go -C apps/backend test -race ./...`, and `kea-api.exe` build.

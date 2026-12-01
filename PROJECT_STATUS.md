@@ -3,7 +3,7 @@
 **Last Updated**: 2026-12-01  
 **Active Stage**: Stage 5 — Hands-On Practice  
 **Active Phase**: Phase 5 — Go Backend API, Lab Infrastructure & Real Labs (`IN_PROGRESS`)  
-**Active Subphase**: `S5-P5-SP3` (`IN_PROGRESS`) — `S5-P5-SP2` (`COMPLETED`)  
+**Active Subphase**: `S5-P5-SP4` (`IN_PROGRESS`) — `S5-P5-SP3` (`COMPLETED`)  
 **License**: Apache-2.0 (`LICENSE`)  
 **GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
@@ -43,5 +43,5 @@
 | `S4-P4-SP4` | Lesson/Search integration, code-splitting, 60 FPS, WCAG 2.2 AA & E2E | Perf/A11y + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | Search/lesson integration, 25/25 Vitest, 18/18 Playwright E2E + axe-core WCAG 2.2 AA |
 | `S5-P5-SP1` | Go toolchain + `apps/backend` modular monolith & migrations | Backend Engineer | Medium | 120 min | 2026-12-01 | `COMPLETED` | `go1.27.4`, `0001_initial_schema.sql`, `go vet` & `go test -race ./...` 8/8 pkgs pass, `kea-api.exe` built |
 | `S5-P5-SP2` | `apps/lab-agent` Podman/kind driver, 30GB cap, PSS & PTY WS | Lab Infra + Security | Large | 180 min | 2026-12-01 | `COMPLETED` | 30 GiB cap + Hyper-V diagnostics, PSS `restricted`, 30m TTL reaper, RFC 6455 WS `Origin`+token auth, `go test -race` pass, `kea-lab-agent.exe` built |
-| `S5-P5-SP3` | Remote cluster driver + `/api/v1/labs/sessions` & integration tests | Backend + Lab Infra | Medium | 120 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |
-| `S5-P5-SP4` | CodeMirror 6 + `xterm.js` Lab Workspace & Playwright E2E | Frontend + QA | Medium | 120 min | — | `NOT_STARTED` | Depends on `S5-P5-SP3` |
+| `S5-P5-SP3` | Remote cluster driver + `/api/v1/labs/sessions` & integration tests | Backend + Lab Infra | Medium | 120 min | 2026-12-01 | `COMPLETED` | `RuntimeDriver`, `/api/v1/labs/sessions/*`, WS reverse proxy, `503` non-fallback integration tests + `-race` pass |
+| `S5-P5-SP4` | CodeMirror 6 + `xterm.js` Lab Workspace & Playwright E2E | Frontend + QA | Medium | 120 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |

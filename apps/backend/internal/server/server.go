@@ -18,12 +18,13 @@ import (
 
 // Dependencies wires all modular monolith components into the HTTP server.
 type Dependencies struct {
-	Config     config.Config
-	Logger     *slog.Logger
-	Metrics    *observability.Metrics
-	Repo       store.ProgressRepository
-	Curriculum *curriculum.Service
-	ProbeAgent func(ctx context.Context, baseURL string) labs.RuntimeCapability
+	Config      config.Config
+	Logger      *slog.Logger
+	Metrics     *observability.Metrics
+	Repo        store.ProgressRepository
+	Curriculum  *curriculum.Service
+	LabSessions *labs.SessionsHandler
+	ProbeAgent  func(ctx context.Context, baseURL string) labs.RuntimeCapability
 }
 
 // New constructs the hardened HTTP handler tree for kea-api.
@@ -33,6 +34,12 @@ func New(deps Dependencies) http.Handler {
 	}
 	if deps.ProbeAgent == nil {
 		deps.ProbeAgent = labs.ProbeLocalAgent
+	}
+	if deps.LabSessions == nil {
+		deps.LabSessions = labs.NewSessionsHandler(
+			labs.NewLocalAgentDriver(deps.Config.LabAgentURL, deps.Config.LabAgentSecret),
+			labs.NewRemoteProvisionerDriver(deps.Config.RemoteLabEnabled, deps.Config.RemoteProvisionerURL, deps.Config.LabAgentSecret),
+		)
 	}
 
 	currVer, k8sVer := deps.Curriculum.Version()
@@ -93,6 +100,13 @@ func New(deps Dependencies) http.Handler {
 
 	mux.HandleFunc("GET /api/v1/progress", progressHandler.HandleList)
 	mux.HandleFunc("POST /api/v1/progress/events", progressHandler.HandleEvent)
+
+	mux.HandleFunc("POST /api/v1/labs/sessions", deps.LabSessions.HandleCreate)
+	mux.HandleFunc("GET /api/v1/labs/sessions/{id}", deps.LabSessions.HandleGet)
+	mux.HandleFunc("POST /api/v1/labs/sessions/{id}/apply", deps.LabSessions.HandleApply)
+	mux.HandleFunc("POST /api/v1/labs/sessions/{id}/verify", deps.LabSessions.HandleVerify)
+	mux.HandleFunc("DELETE /api/v1/labs/sessions/{id}", deps.LabSessions.HandleDelete)
+	mux.HandleFunc("GET /api/v1/labs/sessions/{id}/terminal", deps.LabSessions.HandleTerminalWS)
 
 	// Catch-all JSON Problem Details for unmatched routes.
 	root := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
