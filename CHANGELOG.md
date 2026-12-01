@@ -19,3 +19,10 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Created 16 Antigravity-native specialist subagents in `.agents/agents/*.md` covering orchestration, requirements, UX, frontend, backend, Kubernetes, curriculum, visualizations, lab infra, scenarios, architecture learning, AI learning, security, QA, performance/a11y, and docs/releases.
 - Created 18 reusable Antigravity skills in `.agents/skills/*/SKILL.md` covering all required technical, pedagogical, security, testing, CI/CD, and governance domains.
 - Added and verified `scripts/validate-agents.mjs` validating frontmatter, verified tool names, skill references, and rule compliance.
+
+## [2026-12-01] — Stage 1 / Phase 1 / S1-P1-SP3
+### Added
+- Authored `docs/PRD.md` defining personas, learning modes (Guided/Explore/Challenge), and honest MVP vs. full mastery boundaries.
+- Authored `docs/REQUIREMENTS.md` with traceable `REQ-*` and `NFR-*` specifications and measurable performance/accessibility/quality budgets.
+- Authored `docs/UX_AND_DESIGN_SYSTEM.md` defining light/dark semantic tokens, adaptive mobile-to-ultrawide layouts, and WCAG 2.2 AA standards.
+- Authored `docs/CURRICULUM.md` (Tracks T0–T10 DAG) and `docs/CURRICULUM_COVERAGE.md` (KCNA, KCSA, CKAD, CKA, CKS mapping & verification protocol).
