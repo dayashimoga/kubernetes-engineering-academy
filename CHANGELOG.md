@@ -126,3 +126,12 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Mounted `/api/v1/labs/sessions` (`POST`, `GET`, `DELETE`), `/apply`, `/verify`, and WebSocket `/terminal` reverse proxy on `apps/backend/internal/server/server.go`.
 - Added HTTP + WebSocket integration tests in `apps/backend/internal/modules/labs/sessions_test.go` verifying both live session orchestration and strict non-fallback `503` Problem Details when runtimes are offline/unconfigured.
 - Verified `go -C apps/backend vet ./...`, `go -C apps/backend test -race ./...`, and `kea-api.exe` build.
+
+
+## [2026-12-01] — Stage 5 / Phase 5 / S5-P5-SP4
+### Added
+- Installed lazy-loaded CodeMirror 6 (`@codemirror/view`, `@codemirror/state`, `@codemirror/lang-yaml`, `@codemirror/language`, `@codemirror/commands`) and `@xterm/xterm` + `@xterm/addon-fit` in `apps/web`.
+- Built typed Lab API client (`apps/web/src/lib/api/labs.ts` + Vitest suite `labs.test.ts`) parsing RFC 9457 Problem Details and honest `API_UNREACHABLE` diagnostics with zero silent simulation fallback.
+- Built `YamlEditor.svelte`, `LabTerminal.svelte`, and `LabWorkspace.svelte` components cleanly code-split via dynamic `import()`.
+- Added dedicated `/labs` interactive Kubernetes Lab Sandbox page, updated `AppShell.svelte` navigation across tablet/desktop/mobile drawer, and upgraded `/lessons/[lessonId]` `lab` layout to lazy-load `LabWorkspace.svelte`.
+- Expanded Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA verification to `/labs` and `/lessons/l3-pod-lifecycle-probes?layout=lab` (19/19 passing).

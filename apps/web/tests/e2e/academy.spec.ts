@@ -177,4 +177,36 @@ test.describe('Core Learning Workflows, Search & Performance', () => {
 		expect(metrics.domContentLoadedMs).toBeLessThan(2000);
 		expect(metrics.loadMs).toBeLessThan(2500);
 	});
+
+	test('real lab workspace renders CodeMirror 6, honest offline runtime alert, and passes WCAG 2.2 AA', async ({
+		page
+	}) => {
+		await page.goto('/labs');
+		await page.waitForSelector('html[data-kea-ready="true"]');
+
+		await expect(page.getByRole('heading', { name: 'Hands-On Kubernetes Lab Sandbox' })).toBeVisible();
+		await expect(page.locator('[data-testid="codemirror-host"] .cm-editor')).toBeVisible();
+		await expect(page.getByText('No Active Ephemeral Cluster Attached')).toBeVisible();
+
+		// Triggering provision while local API is stopped must surface honest diagnostic (zero mock cluster)
+		await page.getByRole('button', { name: 'Provision Real Cluster' }).click();
+		await expect(page.getByRole('alert')).toContainText('KEA Backend API Unreachable');
+
+		const darkResults = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(darkResults.violations).toEqual([]);
+
+		// Switch to Light theme and re-scan WCAG 2.2 AA
+		await page.getByRole('button', { name: 'Toggle color theme' }).click();
+		const lightResults = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(lightResults.violations).toEqual([]);
+
+		// Verify ?layout=lab inside lesson mounts real LabWorkspace
+		await page.goto('/lessons/l3-pod-lifecycle-probes?layout=lab');
+		await page.waitForSelector('html[data-kea-ready="true"]');
+		await expect(page.getByRole('button', { name: 'Provision Real Cluster' })).toBeVisible();
+	});
 });

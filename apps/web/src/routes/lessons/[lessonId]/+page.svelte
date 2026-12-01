@@ -322,17 +322,15 @@
 						</div>
 
 						{#if learningState.layout === 'lab'}
-							<div class="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-xs text-[var(--text-secondary)]">
-								<p class="font-semibold text-[var(--text-primary)]">
-									{data.lesson.hasRealLab
-										? 'Real Kubernetes Lab Runtime (Stage 5 Integration)'
-										: 'Conceptual & Visual Lesson (No Ephemeral Cluster Required)'}
-								</p>
-								<p class="mt-1">
-									{data.lesson.hasRealLab
-										? 'Live Podman + kind cluster provisioning and xterm.js PTY attach arrive in Stage 5. KEA never simulates fake kubectl responses in place of real execution.'
-										: 'Use the interactive simulation diagram and YAML manifest above to master this concept offline.'}
-								</p>
+							<div class="mt-4">
+								{#await import('#lib/components/LabWorkspace.svelte') then { default: LabWorkspace }}
+									<LabWorkspace
+										labId={data.lesson.id}
+										initialYaml={data.lesson.yamlSnippet.code}
+										filename={data.lesson.yamlSnippet.filename}
+										hasRealLab={data.lesson.hasRealLab}
+									/>
+								{/await}
 							</div>
 						{/if}
 					</section>

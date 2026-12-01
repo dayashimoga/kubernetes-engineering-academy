@@ -14,6 +14,7 @@
 		Search,
 		Sun,
 		Target,
+		Terminal,
 		X
 	} from 'lucide-svelte';
 	import type { Snippet } from 'svelte';
@@ -173,6 +174,16 @@
 				<Cpu class="h-5 w-5" aria-hidden="true" />
 			</a>
 			<a
+				href="/labs"
+				aria-label="Real Kubernetes Labs"
+				aria-current={pathname.startsWith('/labs') ? 'page' : undefined}
+				class="flex h-11 w-11 items-center justify-center rounded-xl {pathname.startsWith('/labs')
+					? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+					: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'}"
+			>
+				<Terminal class="h-5 w-5" aria-hidden="true" />
+			</a>
+			<a
 				href={`/lessons/${learningState.nextLessonId}`}
 				aria-label="Current Lesson"
 				aria-current={pathname.startsWith('/lessons') ? 'page' : undefined}
@@ -231,6 +242,16 @@
 						>
 							<Cpu class="h-4 w-4" aria-hidden="true" />
 							<span>Visual Simulators</span>
+						</a>
+						<a
+							href="/labs"
+							aria-current={pathname.startsWith('/labs') ? 'page' : undefined}
+							class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium {pathname.startsWith('/labs')
+								? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+								: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
+						>
+							<Terminal class="h-4 w-4" aria-hidden="true" />
+							<span>Real K8s Labs</span>
 						</a>
 						<a
 							href={`/lessons/${learningState.nextLessonId}`}
@@ -376,6 +397,15 @@
 							class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-elevated)]"
 						>
 							Visual Simulators
+						</a>
+					</li>
+					<li>
+						<a
+							href="/labs"
+							onclick={() => (learningState.mobileDrawerOpen = false)}
+							class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-elevated)]"
+						>
+							Real K8s Labs
 						</a>
 					</li>
 					{#each TRACKS as track}

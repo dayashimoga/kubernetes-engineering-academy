@@ -55,7 +55,7 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | `S4-P4-SP3` | Interactive CoreDNS/NetworkPolicy Tracer, CSI Storage, RBAC/PSS Evaluator, and HPA/Rollout Failure Recovery simulators | Visualization + Kubernetes + Security | Medium | 120 min |
 | `S4-P4-SP4` | Integrate simulators with Lesson Workspace & Global Search, verify bundle splitting, 60 FPS, WCAG 2.2 AA & Playwright E2E | Perf/A11y + QA | Medium | 90 min |
 
-## Stage 5 → Phase 5 Breakdown (`IN_PROGRESS`)
+## Stage 5 → Phase 5 Breakdown (`COMPLETED`)
 
 | Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
 | --- | --- | --- | --- | --- |

@@ -259,7 +259,19 @@
 - **Requirements**: `REQ-LAB-001`, `REQ-LAB-002`, `REQ-LAB-003`, `NFR-PERF-001`, `NFR-A11Y-001`
 - **Dependencies**: `S5-P5-SP3` (`COMPLETED`)
 - **Tasks**:
-  - [ ] Install lazy-loaded `@codemirror/view`, `@codemirror/state`, `@codemirror/lang-yaml`, `@codemirror/language`, and `@xterm/xterm` + `@xterm/addon-fit` in `apps/web` (keeping initial bundle < 2s).
-  - [ ] Build typed Lab API client (`apps/web/src/lib/api/labs.ts`) + reusable `LabWorkspace.svelte` integrating YAML editor, `Apply to Cluster`, `Verify`, `xterm.js` WS terminal, and honest `503` disconnected-runtime diagnostics.
-  - [ ] Wire `LabWorkspace.svelte` into `/lessons/[lessonId]` `lab` layout and `/labs` route/navigation entry.
-  - [ ] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA tests verifying Lab Workspace UI, interactive YAML editing, and honest offline-runtime non-fallback state, then run full Phase 5 validation.
+  - [x] Install lazy-loaded `@codemirror/view`, `@codemirror/state`, `@codemirror/lang-yaml`, `@codemirror/language`, and `@xterm/xterm` + `@xterm/addon-fit` in `apps/web` (keeping initial bundle < 2s).
+  - [x] Build typed Lab API client (`apps/web/src/lib/api/labs.ts`) + reusable `LabWorkspace.svelte` integrating YAML editor, `Apply to Cluster`, `Verify`, `xterm.js` WS terminal, and honest `503` disconnected-runtime diagnostics.
+  - [x] Wire `LabWorkspace.svelte` into `/lessons/[lessonId]` `lab` layout and `/labs` route/navigation entry.
+  - [x] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA tests verifying Lab Workspace UI, interactive YAML editing, and honest offline-runtime non-fallback state, then run full Phase 5 validation.
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `pnpm validate:agents` -> OK (`AGENTS.md`, 16 specialist agents, 18 reusable skills).
+  - `pnpm validate:docs` -> OK (24 required docs, 5 ADRs, 64 files checked).
+  - `pnpm validate:curriculum` -> OK (`v1.0.0`, 11 tracks, 25 lessons).
+  - `pnpm vet:backend` & `pnpm test:backend` & `pnpm build:backend` -> exited 0 (`kea-api.exe` built).
+  - `pnpm vet:lab-agent` & `pnpm test:lab-agent` & `pnpm build:lab-agent` -> exited 0 (`kea-lab-agent.exe` built).
+  - `pnpm check:web` -> 0 errors, 0 warnings.
+  - `pnpm test:web` -> 7 files / 29 tests passed.
+  - `pnpm build:web` -> succeeded cleanly with CodeMirror 6 (`2Ri7-2Zo.js`, 82.82 kB gzip) and `@xterm/xterm` (`C0eXjYZ7.js`, 65.85 kB gzip) dynamically code-split.
+  - `pnpm --filter @kea/web test:e2e --workers=2` -> 19/19 Playwright tests passed including `/labs` CodeMirror 6 mount, honest `KEA Backend API Unreachable` alert (zero silent fallback), dark+light `@axe-core/playwright` WCAG 2.2 AA scans, and `/lessons/l3-pod-lifecycle-probes?layout=lab`.
+- **Phase 5 Gate**: Stage 5 → Phase 5 completed and validated. Waiting for explicit user confirmation before starting Stage 6 (Scenarios, Deterministic Fault Injection & Automated Grading).
