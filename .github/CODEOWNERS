@@ -1,0 +1,8 @@
+# Global Repository Ownership
+* @dayashimoga
+
+# Security & Lab Isolation
+/SECURITY.md @dayashimoga
+/docs/SECURITY_AND_THREAT_MODEL.md @dayashimoga
+/docs/LAB_ARCHITECTURE.md @dayashimoga
+/.github/workflows/ @dayashimoga

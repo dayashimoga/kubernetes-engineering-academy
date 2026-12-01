@@ -1,0 +1,29 @@
+# Kubernetes Engineering Academy — Master Roadmap
+
+Organized strictly into **Stages → Phases → Subphases**. Execution advances one subphase at a time within an approved phase, with explicit user confirmation required before starting each new phase.
+
+## Stage Overview
+
+| Stage | Name | Primary Outcome | Target Phases |
+| --- | --- | --- | --- |
+| **Stage 1** | Discovery & Foundation | Environment audit, Antigravity multi-agent setup, governance, PRD, curriculum blueprint, architecture, ADRs | Phase 1 |
+| **Stage 2** | Learning-First UX | Design system, responsive adaptive shell, dashboard, global search, lesson workspace, WCAG 2.2 AA & perf budgets | Phases 2–3 |
+| **Stage 3** | Curriculum Engine | Versioned content schemas, knowledge graph, validation CLI, beginner-to-enterprise curriculum modules | Phases 4–5 |
+| **Stage 4** | Visual Learning | Interactive visualization engine, cluster architecture, Pod/workload, scheduler, CNI/DNS, storage, RBAC, autoscaling, failure recovery | Phases 6–7 |
+| **Stage 5** | Hands-On Practice | Go backend API, lab lifecycle controller, local Podman/kind integration (<=30 GB cap), Monaco/xterm workspace, cleanup & validation | Phases 8–9 |
+| **Stage 6** | Scenarios | Scenario DSL, fault injection, troubleshooting/networking/storage/security/SRE/DR/multi-cluster challenges, automated grading | Phases 10–11 |
+| **Stage 7** | Architecture Studio | Interactive architecture graph/model, constraint validator, reference architectures, guided/independent projects, portfolio | Phase 12 |
+| **Stage 8** | AI Mentor | Provider-independent AI gateway, contextual explanations, adaptive recommendations, gap detection, cost/privacy controls | Phase 13 |
+| **Stage 9** | Professional Readiness | KCNA/CKA/CKAD/CKS/KCSA mapping, timed practical exam engine, mastery scoring, portfolio & readiness report | Phase 14 |
+| **Stage 10** | Cross-Platform | Tauri 2 desktop (Win/Linux/macOS), local lab agent, Android wrapper/PWA, offline sync, cross-platform testing | Phase 15 |
+| **Stage 11** | CI/CD & Releases | Target registry, reusable GitHub Actions workflows, `workflow_dispatch` app selector, native runners, separate artifacts, SBOM | Phase 16 |
+| **Stage 12** | Final Production Readiness | End-to-end regression, security audit, performance & a11y benchmarks, curriculum accuracy audit, onboarding & release sign-off | Phase 17 |
+
+## Stage 1 → Phase 1 Breakdown (Active)
+
+| Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
+| --- | --- | --- | --- | --- |
+| `S1-P1-SP1` | Environment & GitHub auth audit, local Git init, governance & persistent tracking bootstrap | Principal Orchestrator + Documentation & Releases | Small | 30 min |
+| `S1-P1-SP2` | Antigravity multi-agent system: 16 specialist agents, 18 reusable skills, engineering contract rules | Principal Orchestrator | Small-Medium | 60 min |
+| `S1-P1-SP3` | Product requirements (`PRD.md`, `REQUIREMENTS.md`), UX/Design System (`UX_AND_DESIGN_SYSTEM.md`), Curriculum & Coverage (`CURRICULUM.md`, `CURRICULUM_COVERAGE.md`) | Requirements/Product + UX/Design + Curriculum | Medium | 90 min |
+| `S1-P1-SP4` | Architecture, Tech Stack, Data Model, API Spec, Security/Threat Model, Lab/Scenario/Test Specs, Guides & ADRs | Principal Architect + Security + Lab + Backend/Frontend | Medium | 120 min |

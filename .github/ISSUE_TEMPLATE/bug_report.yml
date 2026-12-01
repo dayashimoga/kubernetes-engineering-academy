@@ -1,0 +1,32 @@
+name: Bug Report
+description: Report a defect in the platform, visualizations, labs, scenarios, or curriculum accuracy.
+title: "[BUG] "
+labels: ["bug", "triage"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Web Frontend (SvelteKit)
+        - Backend API (Go)
+        - Lab Control / Execution
+        - Curriculum / Visualizations
+        - Desktop (Tauri) / Android / PWA
+        - CI/CD & Releases
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description & Reproduction Steps
+      placeholder: What happened, what you expected, and exact steps to reproduce.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "e.g., Windows 11, Podman 6.1.4, kind 0.32.0, Browser/App version"
+    validations:
+      required: true

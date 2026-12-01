@@ -1,0 +1,19 @@
+name: Feature or Curriculum Request
+description: Propose a new learning capability, scenario, visualization, or curriculum improvement.
+title: "[FEAT] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem & Learning Outcome
+      description: Describe the engineering learning outcome and how this aligns with the academy roadmap.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Proposed Acceptance Criteria
+      placeholder: Measurable requirements, tests, and technical references.
+    validations:
+      required: true

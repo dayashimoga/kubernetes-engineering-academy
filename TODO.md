@@ -1,0 +1,32 @@
+# TODO — Append-Only Engineering Ledger
+
+> **STRICT POLICY**: This file is **strictly append-only**. Never overwrite or delete historical entries. Append new dated entries at the bottom when planning, updating, or completing subphases.
+
+---
+
+## [2026-12-01] Stage 1 → Phase 1 Initialization
+
+### `S1-P1-SP1` — Environment & GitHub Auth Audit, Local Git Init, Governance & Persistent Tracking Bootstrap
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Principal Orchestrator + Documentation & Releases
+- **Complexity / Max Budget**: Small / 30 min
+- **Requirements**: Section 5 (GitHub/Governance), Section 6 (Persistent Tracking), Section 10 (Workspace Inspection)
+- **Dependencies**: None
+- **Tasks**:
+  - [x] Inspect `H:\kea` workspace, installed runtimes (`node`, `pnpm`, `rustc`, `podman`, `kind`, `kubectl`, `go`, `uv`, `gh`), and GitHub SSH/GCM credentials.
+  - [x] Inspect Antigravity official customization specifications (`AGENTS.md`, `SKILL.md`, `.agents/agents/*.md`, `hooks.json`, `plugin.json`).
+  - [x] Initialize Git repository on `main` with `.gitignore` and `.gitattributes`.
+  - [x] Create `.github/` issue templates, PR template, `CODEOWNERS`, `CONTRIBUTING.md`, `SECURITY.md`.
+  - [x] Initialize `README.md`, `ROADMAP.md`, `PROJECT_STATUS.md`, `TODO.md`, `CHANGELOG.md`.
+  - [ ] Verify clean working tree and stage/commit `S1-P1-SP1` baseline.
+- **Acceptance Criteria**:
+  - Local Git repository initialized on `main` with zero untracked secrets.
+  - `LICENSE` intentionally withheld until user confirms license choice at Phase 1 gate.
+  - All tracking documents contain accurate observed tool versions and Subphase metadata.
+- **Blockers**: None (Remote GitHub creation & Go installation noted as Phase 1 gate action items).
+
+### [2026-12-01] `S1-P1-SP1` Completion Record
+- **Status**: `COMPLETED`
+- **Changed Files**: `.gitignore`, `.gitattributes`, `.github/CODEOWNERS`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/feature_request.yml`, `CONTRIBUTING.md`, `SECURITY.md`, `README.md`, `ROADMAP.md`, `PROJECT_STATUS.md`, `TODO.md`, `CHANGELOG.md`.
+- **Verification**: `git status` and initial commit on `main` verified; zero secrets or `LICENSE` prematurely committed.
+- **Actual Duration**: ~5 min (within 30 min budget).

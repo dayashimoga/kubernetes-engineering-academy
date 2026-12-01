@@ -1,0 +1,70 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# Environment & Secrets (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.kubeconfig
+kubeconfig*
+secrets/
+
+# Node / Frontend / SvelteKit
+node_modules/
+.svelte-kit/
+build/
+dist/
+.vite/
+.turbo/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Go / Backend / Lab Agent
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.txt
+vendor/
+
+# Rust / Tauri Desktop
+target/
+src-tauri/target/
+
+# Python / Automation / Validation
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Android / Mobile
+*.apk
+*.aab
+*.keystore
+*.jks
+local.properties
+
+# Logs, Temp, Local Lab State
+*.log
+tmp/
+.tmp/
+.podman-lab-cache/
+artifacts/
+sbom/
