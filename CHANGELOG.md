@@ -26,3 +26,10 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Authored `docs/REQUIREMENTS.md` with traceable `REQ-*` and `NFR-*` specifications and measurable performance/accessibility/quality budgets.
 - Authored `docs/UX_AND_DESIGN_SYSTEM.md` defining light/dark semantic tokens, adaptive mobile-to-ultrawide layouts, and WCAG 2.2 AA standards.
 - Authored `docs/CURRICULUM.md` (Tracks T0–T10 DAG) and `docs/CURRICULUM_COVERAGE.md` (KCNA, KCSA, CKAD, CKA, CKS mapping & verification protocol).
+
+## [2026-12-01] — Stage 1 / Phase 1 / S1-P1-SP4
+### Added
+- Authored core engineering specifications: `docs/ARCHITECTURE.md`, `docs/TECH_STACK.md`, `docs/DATA_MODEL.md`, `docs/API_SPECIFICATION.md`, `docs/SECURITY_AND_THREAT_MODEL.md`, `docs/LAB_ARCHITECTURE.md`, `docs/SCENARIO_SPECIFICATION.md`, `docs/TEST_STRATEGY.md`.
+- Authored operational & user guides: `docs/DEPLOYMENT_GUIDE.md`, `docs/USER_GUIDE.md`, `docs/DEVELOPER_GUIDE.md`.
+- Recorded Architecture Decision Records `ADR-001` through `ADR-005` under `docs/adr/`.
+- Added `scripts/validate-docs.mjs` verifying presence and non-broken relative links across all required documentation.

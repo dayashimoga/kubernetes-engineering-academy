@@ -46,3 +46,7 @@ kea/
 - [CHANGELOG.md](./CHANGELOG.md) — Append-only change history
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — Engineering contract and contribution guide
 - [SECURITY.md](./SECURITY.md) — Vulnerability disclosure and lab isolation principles
+- [AGENTS.md](./AGENTS.md) — Antigravity workspace engineering contract
+- **Product & Curriculum**: [PRD](./docs/PRD.md) · [Requirements](./docs/REQUIREMENTS.md) · [UX & Design System](./docs/UX_AND_DESIGN_SYSTEM.md) · [Curriculum](./docs/CURRICULUM.md) · [Coverage Matrix](./docs/CURRICULUM_COVERAGE.md)
+- **Architecture & Engineering**: [Architecture](./docs/ARCHITECTURE.md) · [Tech Stack](./docs/TECH_STACK.md) · [Data Model](./docs/DATA_MODEL.md) · [API Spec](./docs/API_SPECIFICATION.md) · [Security & Threat Model](./docs/SECURITY_AND_THREAT_MODEL.md) · [Lab Architecture](./docs/LAB_ARCHITECTURE.md) · [Scenario Spec](./docs/SCENARIO_SPECIFICATION.md) · [Test Strategy](./docs/TEST_STRATEGY.md)
+- **Guides & ADRs**: [User Guide](./docs/USER_GUIDE.md) · [Developer Guide](./docs/DEVELOPER_GUIDE.md) · [Deployment Guide](./docs/DEPLOYMENT_GUIDE.md) · [ADR-001](./docs/adr/ADR-001-modular-monolith-and-lab-agent-split.md) · [ADR-002](./docs/adr/ADR-002-sveltekit-svelte5-and-visualization-stack.md) · [ADR-003](./docs/adr/ADR-003-podman-kind-30gb-cap-and-non-fallback.md) · [ADR-004](./docs/adr/ADR-004-provider-independent-ai-gateway.md) · [ADR-005](./docs/adr/ADR-005-multi-app-build-and-artifact-matrix.md)
