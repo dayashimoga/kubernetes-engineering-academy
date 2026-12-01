@@ -8,6 +8,11 @@ const rootDir = resolve(__dirname, '..');
 
 const errors = [];
 
+const pkg = JSON.parse(readFileSync(resolve(rootDir, 'package.json'), 'utf8'));
+if (!pkg.packageManager || !pkg.packageManager.startsWith('pnpm@')) {
+	errors.push('package.json: missing "packageManager": "pnpm@..." required by pnpm/action-setup');
+}
+
 const registryPath = resolve(rootDir, 'config', 'build-targets.json');
 if (!existsSync(registryPath)) {
 	errors.push('Missing config/build-targets.json');
