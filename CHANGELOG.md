@@ -87,3 +87,7 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Installed `@xyflow/svelte` (`2.0.3`), `d3-scale`, and `d3-shape` in `@kea/web`.
 - Built 8 pure deterministic Kubernetes simulation engines (`src/lib/sim/engines.ts`) with unit tests (`engines.test.ts`) covering Control Plane, Pod/Probes/OOM, Scheduler, CoreDNS/NetPol, CSI Storage, RBAC/PSS, HPA, and Rollout Recovery.
 - Implemented reusable `SimulationCanvas.svelte` + `SimNodeCard.svelte` with *Interactive Simulation* badge, event log console, playback toolbar, and Accessible State Table view, plus the `/visuals` hub.
+
+## [2026-12-01] — Stage 4 / Phase 4 / S4-P4-SP2
+### Added
+- Built `/visuals/[simId]` interactive simulator workspace and `D3BarGauge` (`d3-scale`) capacity visualizations for Control Plane Reconciliation, Pod Lifecycle/OOMKilled, and `kube-scheduler` Filter/Score.

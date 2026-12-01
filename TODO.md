@@ -172,3 +172,9 @@
 - **Changed Files**: `apps/web/package.json`, `pnpm-lock.yaml`, `apps/web/src/lib/sim/{types.ts,engines.ts,engines.test.ts}`, `apps/web/src/lib/components/{SimNodeCard.svelte,SimulationCanvas.svelte}`, `apps/web/src/routes/visuals/+page.svelte`, `apps/web/src/lib/components/AppShell.svelte`, `ROADMAP.md`, `PROJECT_STATUS.md`, `TODO.md`, `CHANGELOG.md`.
 - **Verification**: `pnpm check:web` (0 errors, 0 warnings), `pnpm test:web` (25/25 Vitest tests passed), `pnpm build:web` passed with `@xyflow/svelte` cleanly code-split to `/visuals`.
 - **Actual Duration**: ~10 min (within 90 min budget).
+
+### [2026-12-01] `S4-P4-SP2` Completion Record
+- **Status**: `COMPLETED`
+- **Changed Files**: `apps/web/src/lib/components/D3BarGauge.svelte`, `apps/web/src/routes/visuals/[simId]/{+page.ts,+page.svelte}`, `apps/web/src/routes/visuals/+page.svelte`, `PROJECT_STATUS.md`, `TODO.md`, `CHANGELOG.md`.
+- **Verification**: `pnpm check:web` (0 errors/warnings), `pnpm test:web` (25/25 passed), `pnpm build:web` passed.
+- **Actual Duration**: ~6 min (within 120 min budget).

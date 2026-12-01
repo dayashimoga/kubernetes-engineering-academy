@@ -3,7 +3,7 @@
 **Last Updated**: 2026-12-01  
 **Active Stage**: Stage 4 — Visual Learning  
 **Active Phase**: Phase 4 — Interactive Visual Learning Suite (`IN_PROGRESS`)  
-**Active Subphase**: `S4-P4-SP2` (`IN_PROGRESS`) — `S4-P4-SP1` (`COMPLETED`)  
+**Active Subphase**: `S4-P4-SP3` (`IN_PROGRESS`) — `S4-P4-SP2` (`COMPLETED`)  
 **License**: Apache-2.0 (`LICENSE`)  
 **GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
@@ -38,6 +38,6 @@
 | `S3-P3-SP3` | Expand `T0`–`T5` curriculum & interactive Knowledge Checks | Curriculum + K8s + Frontend | Medium | 120 min | 2026-12-01 | `COMPLETED` | 20 validated lessons (`T0`–`T5` expanded), `KnowledgeCheck.svelte`, 18/18 Vitest |
 | `S3-P3-SP4` | Expand `T6`–`T10` curriculum, accuracy audit & Playwright E2E | Curriculum + K8s + Security + QA | Medium | 120 min | 2026-12-01 | `COMPLETED` | 25 lessons (`T0`–`T10`), all Knowledge Checks, `validate-curriculum` OK, 18/18 Vitest, 15/15 Playwright |
 | `S4-P4-SP1` | Visualization framework (`@xyflow/svelte` + `d3`), deterministic sim engines & `/visuals` hub | Visualization + Frontend | Medium | 90 min | 2026-12-01 | `COMPLETED` | 8 deterministic sim engines, `SimulationCanvas` (`@xyflow/svelte`), `/visuals`, 25/25 Vitest |
-| `S4-P4-SP2` | Control-plane, Pod/Probes & `kube-scheduler` interactive simulators | Visualization + K8s | Medium | 120 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |
-| `S4-P4-SP3` | CoreDNS/NetPol, CSI Storage, RBAC/PSS & HPA/Rollout failure simulators | Visualization + K8s + Security | Medium | 120 min | — | `NOT_STARTED` | Depends on `S4-P4-SP1` |
+| `S4-P4-SP2` | Control-plane, Pod/Probes & `kube-scheduler` interactive simulators | Visualization + K8s | Medium | 120 min | 2026-12-01 | `COMPLETED` | `/visuals/[simId]` + `D3BarGauge`, interactive fault controls, 25/25 Vitest |
+| `S4-P4-SP3` | CoreDNS/NetPol, CSI Storage, RBAC/PSS & HPA/Rollout failure simulators | Visualization + K8s + Security | Medium | 120 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |
 | `S4-P4-SP4` | Lesson/Search integration, code-splitting, 60 FPS, WCAG 2.2 AA & E2E | Perf/A11y + QA | Medium | 90 min | — | `NOT_STARTED` | Depends on `S4-P4-SP2`, `S4-P4-SP3` |

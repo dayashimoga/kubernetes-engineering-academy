@@ -81,10 +81,10 @@
 
 					<div class="mt-4 border-t border-[var(--border-subtle)] pt-3">
 						<a
-							href={`/lessons/${sim.lessonId}?layout=diagram`}
+							href={`/visuals/${sim.id}`}
 							class="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
 						>
-							Open in Lesson ({sim.trackCode}) →
+							Launch Interactive Simulator →
 						</a>
 					</div>
 				</article>
