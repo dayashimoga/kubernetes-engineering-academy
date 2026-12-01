@@ -153,9 +153,87 @@ export interface ScenarioCatalog {
 
 export interface SearchDocument {
 	id: string;
-	kind: 'track' | 'lesson' | 'command' | 'concept' | 'yaml' | 'diagram' | 'scenario';
+	kind: 'track' | 'lesson' | 'command' | 'concept' | 'yaml' | 'diagram' | 'scenario' | 'studio';
 	title: string;
 	subtitle: string;
 	href: string;
 	keywords: string[];
+}
+
+export type ArchNodeKind =
+	| 'control_plane'
+	| 'worker_pool'
+	| 'ingress'
+	| 'workload'
+	| 'network_policy'
+	| 'storage'
+	| 'observability'
+	| 'kms_secrets';
+
+export interface ArchNode {
+	id: string;
+	kind: ArchNodeKind;
+	label: string;
+	replicas: number;
+	zones: number;
+	cpuCores: number;
+	memoryGi: number;
+	pssProfile?: 'restricted' | 'baseline' | 'privileged';
+	hasPdb?: boolean;
+	x: number;
+	y: number;
+}
+
+export interface ArchEdge {
+	id: string;
+	source: string;
+	target: string;
+	label?: string;
+}
+
+export interface ArchitectureDesign {
+	id: string;
+	title: string;
+	profile: 'dev' | 'ha_production' | 'regulated_pci' | 'edge';
+	description: string;
+	nodes: ArchNode[];
+	edges: ArchEdge[];
+	isPortfolioPublic?: boolean;
+	updatedAt?: string;
+}
+
+export interface ArchValidationFinding {
+	ruleId: string;
+	severity: 'critical' | 'warning' | 'pass';
+	category: 'availability' | 'security' | 'observability' | 'topology';
+	title: string;
+	detail: string;
+	remediation?: string;
+}
+
+export interface ArchValidationReport {
+	score: number;
+	productionReady: boolean;
+	totalCpuCores: number;
+	totalMemoryGi: number;
+	estimatedMonthlyUsd: number;
+	findings: ArchValidationFinding[];
+}
+
+export interface ReferenceBlueprint {
+	id: string;
+	title: string;
+	industry: string;
+	summary: string;
+	certDomains: CertCode[];
+	design: ArchitectureDesign;
+}
+
+export interface GuidedArchitectureProject {
+	id: string;
+	title: string;
+	difficulty: ScenarioDifficulty;
+	requirements: string[];
+	starterDesign: ArchitectureDesign;
+	minScore: number;
 }

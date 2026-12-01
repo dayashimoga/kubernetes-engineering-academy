@@ -1,9 +1,9 @@
 # Project Status
 
 **Last Updated**: 2026-12-01  
-**Active Stage**: Stage 6 — Scenarios (`COMPLETED` pending Stage 7 confirmation)  
-**Active Phase**: Phase 6 — Scenario DSL, Fault Injection & Automated Grading (`COMPLETED`)  
-**Active Subphase**: `S6-P6-SP3` (`COMPLETED`) — Awaiting explicit confirmation before Stage 7  
+**Active Stage**: Stage 7 — Architecture Studio (`IN_PROGRESS`)  
+**Active Phase**: Phase 7 — Interactive Architecture Studio, Constraint Validator & Portfolio (`IN_PROGRESS`)  
+**Active Subphase**: `S7-P7-SP2` (`IN_PROGRESS`) — `S7-P7-SP1` (`COMPLETED`)  
 **License**: Apache-2.0 (`LICENSE`)  
 **GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
@@ -48,3 +48,6 @@
 | `S6-P6-SP1` | Scenario DSL schema, 10 scenarios (`content/scenarios/`), catalog & validator | Scenarios + K8s + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `scenario.schema.json`, `@kea/scenarios` (10 scenarios), `validate-scenarios.mjs` OK, 32/32 Vitest |
 | `S6-P6-SP2` | Backend scenarios engine, fault injector, server-side grader & tests | Backend + Lab Infra | Medium | 120 min | 2026-12-01 | `COMPLETED` | `apps/lab-agent` 6 assertion types + `apps/backend` start/grade/attempts (`77.4%`), `-race` pass |
 | `S6-P6-SP3` | `/scenarios` catalog, Incident Console UI, search & Playwright E2E | Frontend + Scenarios + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `/scenarios` + `/scenarios/[id]`, search indexed, 34/34 Vitest, 20/20 Playwright + axe-core WCAG 2.2 AA |
+| `S7-P7-SP1` | Studio contracts, Go `studio` validator, blueprints & `/api/v1/studio/*` | Architecture + Backend | Medium | 90 min | 2026-12-01 | `COMPLETED` | `studio` module (`90.5%`), 4 enterprise blueprints, SPOF/NetPol/KMS/PSS/PDB checks, `-race` pass |
+| `S7-P7-SP2` | Deterministic TS validator, YAML generator & `/studio` canvas | Architecture + Frontend | Large | 120 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |
+| `S7-P7-SP3` | `/portfolio` showcase, Global Search indexing & Playwright E2E | Frontend + QA | Medium | 90 min | — | `NOT_STARTED` | Depends on `S7-P7-SP2` |

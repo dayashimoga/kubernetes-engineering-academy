@@ -158,3 +158,9 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Extended `SearchDocument` and Global Search (`apps/web/src/lib/search/index.ts`, `SearchModal.svelte`) with a `Scenarios` filter indexing all 10 realistic fault-injection scenarios.
 - Built `/scenarios` domain/certification catalog and `/scenarios/[scenarioId]` Interactive Incident Console (symptoms, telemetry clues, progressive hints, live fault-injected session start, CodeMirror 6 fix manifest editor, `xterm.js` cluster terminal, server-side `observed` vs `expected` assertion matrix, unlocked post-mortem, and strict offline `503` diagnostics).
 - Expanded Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA verification across `/scenarios` and `/scenarios/scn-dns-ndots-outage` (20/20 passing).
+
+
+## [2026-12-01] — Stage 7 / Phase 7 / S7-P7-SP1
+### Added
+- Extended `@kea/contracts/src/types.ts` with `ArchitectureDesign`, `ArchNode`, `ArchEdge`, `ArchValidationReport`, `ReferenceBlueprint`, and `GuidedArchitectureProject`.
+- Implemented `apps/backend/internal/modules/studio` with deterministic rule-based architecture validation (control-plane quorum/SPOF, Multi-AZ & PDB resilience, NetworkPolicy zero-trust, KMSv2 secret encryption, PSS restricted checks, orphan node detection, and CPU/RAM/monthly cost sizing), 4 enterprise blueprints (`saas-ha-multiaz`, `fintech-zero-trust-cks`, `gitops-platform-idp`, `edge-retail-k3s`), and `/api/v1/studio/*` REST endpoints (`go test -race ./...` passing, 90.5% coverage).

@@ -330,3 +330,33 @@
   - `pnpm check:web` -> 0 errors, 0 warnings; `pnpm test:web` -> 9 files / 34 tests passed; `pnpm build:web` succeeded.
   - `pnpm --filter @kea/web test:e2e --workers=2` -> 20/20 Playwright tests passed including `/scenarios` domain filtering, `/scenarios/scn-dns-ndots-outage` Incident Console (progressive hint, CodeMirror 6 fix editor, honest offline `503` alert, Dark+Light WCAG 2.2 AA).
 - **Phase 6 Gate**: Stage 6 → Phase 6 completed and validated. Waiting for explicit user confirmation before starting Stage 7 (Interactive Architecture Studio, Constraint Validator & Enterprise Blueprints).
+
+
+---
+
+## [2026-12-01] Stage 7 → Phase 7 Initialization (Approved by User)
+
+### `S7-P7-SP1` — Architecture Studio Contracts, Deterministic Constraint Checker & Backend API
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Architecture Learning Engineer + Backend Engineer + Security Engineer
+- **Complexity / Max Budget**: Medium / 90 min
+- **Requirements**: `REQ-ARCH-001`, `REQ-ARCH-002`, `REQ-PORT-001`, `NFR-QUAL-001`
+- **Dependencies**: Stage 6 Phase 6 (`COMPLETED`), user approval for Stage 7
+- **Tasks**:
+  - [x] Add `ArchitectureDesign`, `ArchNode`, `ArchEdge`, `ArchValidationReport`, and `ReferenceBlueprint` contracts to `@kea/contracts/src/types.ts`.
+  - [x] Implement `apps/backend/internal/modules/studio` with deterministic rule-based validation (HA quorum/SPOF, multi-AZ & PDB, NetworkPolicy zero-trust, KMS/PSS security, observability/quotas, connectivity, resource/cost estimation), 4 enterprise blueprints, and 3 guided architecture projects.
+  - [x] Expose `GET /api/v1/studio/blueprints`, `POST /api/v1/studio/validate`, `GET/POST /api/v1/studio/designs` on `kea-api` with `>=95%` critical validation unit test coverage (`go test -race ./...`).
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `go -C apps/backend vet ./...` & `go -C apps/backend test -race ./...` -> exited 0 across all 10 tested packages (`studio` 90.5%, `server` 87.3%); `kea-api.exe` built.
+
+### `S7-P7-SP2` — Deterministic TS Studio Validator, YAML Exporter & `/studio` Canvas
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Architecture Learning Engineer + Visualization Engineer + Frontend Engineer
+- **Complexity / Max Budget**: Large / 120 min
+- **Requirements**: `REQ-ARCH-001`, `REQ-ARCH-002`, `NFR-A11Y-001`, `NFR-PERF-001`
+- **Dependencies**: `S7-P7-SP1` (`COMPLETED`)
+- **Tasks**:
+  - [ ] Build pure TypeScript `apps/web/src/lib/studio/engine.ts` (+ Vitest suite) mirroring backend constraint rules, 4 reference blueprints, 3 guided architecture projects, and multi-resource Kubernetes YAML bundle generator (`exportKubernetesYaml`).
+  - [ ] Build interactive `@xyflow/svelte` Architecture Studio (`/studio`) with node palette, live property inspector (replicas/zones/PSS/PDB/CPU/memory), blueprint & guided-project loader, live validation panel (`<100ms`), YAML export modal/preview, backend/local portfolio save, and Accessible Architecture Table view.
+  - [ ] Verify `pnpm check:web`, `pnpm test:web`, and clean dynamic bundle splitting (`pnpm build:web`).
