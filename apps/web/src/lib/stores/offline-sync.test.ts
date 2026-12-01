@@ -34,4 +34,24 @@ describe('idempotent offline progress sync queue', () => {
 		expect(res).toEqual({ synced: 2, remaining: 0 });
 		expect(loadPendingSyncQueue()).toHaveLength(0);
 	});
+
+	it('recovers from corrupt storage, short-circuits empty queues, drops 4xx validation errors, and retains 5xx errors', async () => {
+		window.localStorage.setItem('kea.pendingSyncQueue', '{corrupt');
+		expect(loadPendingSyncQueue()).toEqual([]);
+
+		const emptyRes = await flushPendingSyncQueue(vi.fn(), 'http://127.0.0.1:8080');
+		expect(emptyRes).toEqual({ synced: 0, remaining: 0 });
+
+		enqueueProgressEvent('bad-lesson', 'guided', 'completed', 100);
+		enqueueProgressEvent('l0-linux-namespaces', 'guided', 'completed', 100);
+
+		const mixedFetch = vi
+			.fn()
+			.mockResolvedValueOnce(new Response('{}', { status: 400 }))
+			.mockResolvedValueOnce(new Response('{}', { status: 503 }));
+
+		const mixedRes = await flushPendingSyncQueue(mixedFetch, 'http://127.0.0.1:8080');
+		expect(mixedRes).toEqual({ synced: 0, remaining: 1 });
+		expect(loadPendingSyncQueue()[0].lessonId).toBe('l0-linux-namespaces');
+	});
 });

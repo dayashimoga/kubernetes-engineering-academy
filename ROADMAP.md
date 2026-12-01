@@ -107,3 +107,10 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | --- | --- | --- | --- | --- |
 | `S11-P11-SP1` | Single source-of-truth build target registry, SHA-256 checksum & SPDX SBOM generator, multi-stage Containerfiles, `compose.yaml` & registry validator | Documentation/Releases + Backend + Lab Infra | Medium | 90 min |
 | `S11-P11-SP2` | Modular SHA-pinned GitHub Actions CI & Release workflows (`workflow_dispatch` app selector, native Win/Linux/macOS/Android jobs, separate artifacts) & release guide | Documentation/Releases + Security + QA | Medium | 120 min |
+
+## Stage 12 → Phase 12 Breakdown (`COMPLETED`)
+
+| Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
+| --- | --- | --- | --- | --- |
+| `S12-P12-SP1` | Full-stack Go (`-race -cover`) & Vitest coverage audit, security/isolation & secret-hygiene sweep, and Kubernetes manifest accuracy check | Security + Kubernetes + QA Testing | Medium | 90 min |
+| `S12-P12-SP2` | Full E2E Playwright WCAG 2.2 AA & Core Web Vitals regression, production readiness report, doc sync & final release sign-off | Perf/A11y + QA + Principal Orchestrator | Medium | 90 min |

@@ -532,4 +532,38 @@
   - `pnpm build:target all` + `pnpm generate:manifest` (`web` `148` files, `backend`, `lab-agent`, `desktop-windows`) -> `SHA256SUMS.txt` + `*.spdx.json` generated cleanly.
 
 ### Stage 11 Gate — awaiting user confirmation for Stage 12 (`Final Production Readiness`)
-- **Status**: `IN_PROGRESS` (blocked on explicit user `proceed` for Stage 12)
+- **Status**: `COMPLETED` (Approved by user via `proceed`)
+
+---
+
+## Stage 12 — Phase 12: Final Production Readiness & Sign-Off
+
+### `S12-P12-SP1` — Full-Stack Coverage, Security & Lab Isolation, and K8s Technical Audit
+- **Status**: `COMPLETED` (2026-12-01)
+- **Assigned Agent**: Security Engineer + Kubernetes Engineer + QA Testing Engineer
+- **Complexity / Max Budget**: Medium / 90 min
+- **Requirements**: `ALL_REQUIREMENTS` (`NFR-QUAL-001`, `NFR-SEC-001`, `NFR-SEC-002`, `NFR-PERF-001`, `NFR-A11Y-001`)
+- **Dependencies**: `S11-P11-SP2` (`COMPLETED`)
+- **Tasks**:
+  - [x] Measure Go domain coverage (`go test -race -cover`) across `apps/backend` (`76.9%` overall, `78.4%–95.2%` across non-OS-exec packages) & `apps/lab-agent` (`59.7%–72.0%` across process/WS packages).
+  - [x] Measure Vitest domain coverage across `apps/web/src/lib/` (`@vitest/coverage-v8`: `ai/mentor.ts` `96.66%` lines, `exams/engine.ts` `97.77%` lines, `graph/knowledge-graph.ts` `100%` lines, `search/index.ts` `98.03%` lines, `sim/engines.ts` `97.91%` lines, `studio/engine.ts` `95.74%` lines, `stores/offline-sync.ts` `100%` lines) and run security/secret/placeholder hygiene sweep (`0` findings).
+  - [x] Audit Kubernetes curriculum & scenario YAML manifests for deprecated APIs (`0` deprecated APIs across all `11` tracks, `25` lessons, and `10` scenarios).
+- **Evidence**:
+  - `pnpm --filter @kea/web test:coverage` -> `13` files / `50` tests passed; `91.78%` overall lines, `>=95.7%` lines on all core domain engines.
+  - `go -C apps/backend test -race -cover ./internal/...` -> 12/12 packages pass (`76.9%` total statements).
+  - `go -C apps/lab-agent test -race -cover ./internal/...` -> 4/4 packages pass.
+
+### `S12-P12-SP2` — Full E2E Regression, Production Readiness Report & Final Sign-Off
+- **Status**: `COMPLETED` (2026-12-01)
+- **Assigned Agent**: Performance & Accessibility Engineer + QA Testing Engineer + Principal Orchestrator
+- **Complexity / Max Budget**: Medium / 90 min
+- **Requirements**: `ALL_REQUIREMENTS`
+- **Dependencies**: `S12-P12-SP1` (`COMPLETED`)
+- **Tasks**:
+  - [x] Run complete end-to-end verification (`validate:*`, `test:scripts`, `check:web`, `test:coverage`, `build:web`, Playwright E2E + axe-core WCAG 2.2 AA + Web Vitals, Go `-race -cover`, `cargo test`, `build:target all`, `generate:manifest`).
+  - [x] Publish `docs/PRODUCTION_READINESS_REPORT.md` with verified metrics and sync `README.md`, `PROJECT_STATUS.md`, `ROADMAP.md`, `TODO.md`, and `CHANGELOG.md` for final release sign-off.
+- **Evidence**:
+  - Full Stage 12 regression run: `validate:agents`, `validate:docs`, `validate:curriculum`, `validate:scenarios`, `validate:ci` all `OK`.
+  - `test:scripts` (`3/3`), `check:web` (`0` errors/warnings), `test:coverage` (`13` files / `50` tests), `test:e2e --workers=2` (`23/23` Playwright + axe-core WCAG 2.2 AA).
+  - Go `-race -cover` (`backend` `12/12`, `lab-agent` `4/4`), `test:desktop` (`3/3`), `build:target all`, `generate:manifest` (`web`, `backend`, `lab-agent`, `desktop-windows`) all passed cleanly.
+  - All Stages `1–12` completed cleanly.

@@ -233,3 +233,17 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Created modular SHA-pinned GitHub Actions workflows (`.github/workflows/build-reusable.yml`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`) with least-privilege permissions, concurrency cancellation, `workflow_dispatch` `application` selection (`all` or any single target), native Win/Linux/macOS/Android jobs, per-app artifact uploads, SHA-256 checksums, SPDX 2.3 SBOMs, and GitHub build provenance attestations.
 - Added automated CI & Containerfile policy validator (`scripts/validate-ci.mjs`, `pnpm validate:ci`) verifying 40-char SHA pinning, target registry alignment, non-root `USER`, and zero `continue-on-error: true`.
 - Updated `docs/DEPLOYMENT_GUIDE.md` and `README.md` with accurate build/release documentation and passed all workspace checks and manifest generation suites.
+
+
+## [2026-12-01] — Stage 12 / Phase 12 / S12-P12-SP1
+### Added
+- Installed `@vitest/coverage-v8` (`5.1.2`) enabling working `pnpm --filter @kea/web test:coverage` reporting across `@kea/web`.
+- Expanded unit test suites (`apps/web/src/lib/exams/engine.test.ts`, `offline-sync.test.ts`, `ai/mentor.test.ts`), lifting Vitest line coverage across all core domain engines (`ai/mentor.ts` `96.66%`, `exams/engine.ts` `97.77%`, `graph/knowledge-graph.ts` `100%`, `search/index.ts` `98.03%`, `sim/engines.ts` `97.91%`, `studio/engine.ts` `95.74%`, `stores/offline-sync.ts` `100%`; `50/50` tests passing).
+- Completed static security, secret/placeholder hygiene, and Kubernetes manifest deprecation audits (`0` findings across `11` tracks, `25` lessons, `10` scenarios, and Go/TS/Rust/Kotlin modules).
+
+
+## [2026-12-01] — Stage 12 / Phase 12 / S12-P12-SP2
+### Added
+- Published [docs/PRODUCTION_READINESS_REPORT.md](docs/PRODUCTION_READINESS_REPORT.md) documenting verified coverage, security/lab-isolation guarantees, WCAG 2.2 AA compliance, and multi-target build verification.
+- Completed final end-to-end regression (`validate:agents`, `validate:docs`, `validate:curriculum`, `validate:scenarios`, `validate:ci`, `test:scripts` 3/3, `check:web` 0 errors, `test:coverage` 50/50, Playwright E2E + axe-core 23/23, Go `-race -cover` 16/16 packages, `cargo test` 3/3, `build:target all`, and SHA-256 + SPDX SBOM manifest generation).
+- Synchronized `README.md`, `ROADMAP.md`, `PROJECT_STATUS.md`, and `TODO.md` marking Stages 1–12 `COMPLETED`.

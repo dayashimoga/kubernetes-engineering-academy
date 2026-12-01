@@ -6,7 +6,7 @@ Kubernetes Engineering Academy is a learning-first, visually immersive, high-per
 
 ## Current Project State
 
-- **Stage**: Stage 11 — CI/CD & Releases (`COMPLETED` upon Stage 11 push; see [PROJECT_STATUS.md](./PROJECT_STATUS.md))
+- **Stage**: Stage 12 — Final Production Readiness (`COMPLETED`; see [PROJECT_STATUS.md](./PROJECT_STATUS.md) and [Production Readiness Report](./docs/PRODUCTION_READINESS_REPORT.md))
 - **License**: [Apache-2.0](./LICENSE)
 
 ## Quick Build & Verification

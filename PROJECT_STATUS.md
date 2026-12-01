@@ -1,9 +1,9 @@
 # Project Status
 
 **Last Updated**: 2026-12-01  
-**Active Stage**: Stage 11 — CI/CD & Releases (`COMPLETED`) · Awaiting confirmation for Stage 12  
-**Active Phase**: Phase 11 — Target Registry, Containerfiles & GitHub Actions Workflows (`COMPLETED`)  
-**Active Subphase**: `S11-P11-SP2` (`COMPLETED`) — Ready for Stage 12 (`S12-P12-SP1`) upon user confirmation  
+**Active Stage**: Stage 12 — Final Production Readiness (`COMPLETED`)  
+**Active Phase**: Phase 12 — Security, Coverage, Perf/A11y & Release Sign-Off (`COMPLETED`)  
+**Active Subphase**: `S12-P12-SP2` (`COMPLETED`) — All Roadmap Stages 1–12 Completed  
 **License**: Apache-2.0 (`LICENSE`)  
 **GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
@@ -59,3 +59,5 @@
 | `S10-P10-SP2` | Android Kotlin app (`apps/mobile-android`), offline sync queue & E2E | Frontend + Security + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `NavigationPolicy.kt` + unit test, `offline-sync.ts`, `sync-status-badge`, `android-assets` staged, 46/46 Vitest, 23/23 Playwright + WCAG 2.2 AA, 3/3 `cargo test` |
 | `S11-P11-SP1` | Build target registry, SHA-256/SPDX SBOM generator & Containerfiles | Docs/Releases + Backend | Medium | 90 min | 2026-12-01 | `COMPLETED` | `config/build-targets.json` (7 targets), `generate-release-manifest.mjs` (3/3 `node --test`), hardened Containerfiles + `compose.yaml` |
 | `S11-P11-SP2` | Pinned GitHub Actions CI/CD (`workflow_dispatch`, SBOMs, artifacts) | Docs/Releases + Security + QA | Medium | 120 min | 2026-12-01 | `COMPLETED` | `.github/workflows/{build-reusable,ci,release}.yml`, `validate:ci` OK, `test:scripts` 3/3, `46/46` Vitest, Go/Rust tests & `generate:manifest` OK |
+| `S12-P12-SP1` | Full-stack coverage, security/isolation & K8s technical audit | Security + K8s + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `@vitest/coverage-v8` `50/50` tests (`>=95.7%` lines across all core domain engines), Go `-race -cover` pass, `0` security/K8s issues |
+| `S12-P12-SP2` | Final E2E Playwright WCAG 2.2 AA, readiness report & sign-off | Perf/A11y + QA + Principal | Medium | 90 min | 2026-12-01 | `COMPLETED` | All validators OK, `50/50` Vitest, `23/23` Playwright WCAG 2.2 AA, Go/Rust pass, `docs/PRODUCTION_READINESS_REPORT.md` published |

@@ -50,4 +50,80 @@ describe('AI mentor client, secret redaction & adaptive recommendations', () => 
 			)
 		).rejects.toThrow(/deterministic_rules/);
 	});
+
+	it('routes DNS, scheduling, RBAC, scenario hints, and live backend responses cleanly', async () => {
+		const offlineFetch = vi.fn().mockRejectedValue(new TypeError('offline'));
+
+		const dnsAns = await askMentor(
+			{
+				question: 'CoreDNS NetworkPolicy failing',
+				provider: 'deterministic_rules',
+				externalAiAllowed: false,
+				scenarioId: 'scn-dns-ndots-outage'
+			},
+			offlineFetch,
+			'http://127.0.0.1:8080'
+		);
+		expect(dnsAns.reply).toContain('EndpointSlices');
+		expect(dnsAns.reply).toContain('scn-dns-ndots-outage');
+
+		const schedAns = await askMentor(
+			{
+				question: 'Pod Pending with taint',
+				provider: 'deterministic_rules',
+				externalAiAllowed: false
+			},
+			offlineFetch,
+			'http://127.0.0.1:8080'
+		);
+		expect(schedAns.reply).toContain('kube-scheduler');
+
+		const rbacAns = await askMentor(
+			{
+				question: 'Forbidden under PSS restricted',
+				provider: 'deterministic_rules',
+				externalAiAllowed: false
+			},
+			offlineFetch,
+			'http://127.0.0.1:8080'
+		);
+		expect(rbacAns.reply).toContain('kubectl auth can-i');
+
+		const backendFetch = vi.fn().mockResolvedValueOnce(
+			new Response(
+				JSON.stringify({
+					response: { provider: 'ollama', model: 'qwen2.5-coder:7b', reply: 'Live grounded reply' },
+					redactedCount: 0,
+					sanitizedPrompt: 'How do PDBs work?'
+				}),
+				{ status: 200 }
+			)
+		);
+		const liveAns = await askMentor(
+			{
+				question: 'How do PDBs work?',
+				provider: 'ollama',
+				externalAiAllowed: false
+			},
+			backendFetch,
+			'http://127.0.0.1:8080'
+		);
+		expect(liveAns.source).toBe('backend');
+		expect(liveAns.reply).toBe('Live grounded reply');
+
+		const httpErrFetch = vi
+			.fn()
+			.mockResolvedValueOnce(new Response(JSON.stringify({ detail: 'Privacy gate blocked' }), { status: 403 }));
+		await expect(
+			askMentor(
+				{
+					question: 'External test',
+					provider: 'gemini',
+					externalAiAllowed: false
+				},
+				httpErrFetch,
+				'http://127.0.0.1:8080'
+			)
+		).rejects.toThrow(/Privacy gate blocked/);
+	});
 });
