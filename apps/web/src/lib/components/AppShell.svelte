@@ -1,0 +1,336 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import {
+		BookOpen,
+		Compass,
+		Home,
+		Layers,
+		Menu,
+		Moon,
+		PanelLeftClose,
+		PanelLeftOpen,
+		Search,
+		Sun,
+		Target,
+		X
+	} from 'lucide-svelte';
+	import type { Snippet } from 'svelte';
+	import { TRACKS } from '#lib/data/curriculum.ts';
+	import { learningState } from '#lib/stores/learning.svelte.ts';
+	import { themeState } from '#lib/stores/theme.svelte.ts';
+	import type { LearningMode } from '#lib/types/learning.ts';
+
+	let { children }: { children: Snippet } = $props();
+
+	const modes: { id: LearningMode; label: string; shortcut: string }[] = [
+		{ id: 'guided', label: 'Guided', shortcut: 'Alt+1' },
+		{ id: 'explore', label: 'Explore', shortcut: 'Alt+2' },
+		{ id: 'challenge', label: 'Challenge', shortcut: 'Alt+3' }
+	];
+
+	let pathname = $derived(page.url.pathname);
+</script>
+
+<div class="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-20 sm:pb-0">
+	<!-- Top Contextual Header -->
+	<header
+		class="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur"
+	>
+		<div class="mx-auto flex h-16 max-w-[1920px] items-center justify-between gap-3 px-4 sm:px-6">
+			<div class="flex items-center gap-3 min-w-0">
+				<button
+					type="button"
+					onclick={() => (learningState.desktopSidebarOpen = !learningState.desktopSidebarOpen)}
+					aria-label={learningState.desktopSidebarOpen ? 'Collapse navigation sidebar' : 'Expand navigation sidebar'}
+					aria-expanded={learningState.desktopSidebarOpen}
+					class="hidden lg:inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+				>
+					{#if learningState.desktopSidebarOpen}
+						<PanelLeftClose class="h-4 w-4" aria-hidden="true" />
+					{:else}
+						<PanelLeftOpen class="h-4 w-4" aria-hidden="true" />
+					{/if}
+				</button>
+
+				<a
+					href="/"
+					class="flex items-center gap-2.5 rounded-lg px-1 py-1 text-left font-semibold tracking-tight hover:text-[var(--accent-primary)] min-w-0"
+				>
+					<Layers class="h-6 w-6 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+					<span class="truncate text-sm sm:text-base">Kubernetes Engineering Academy</span>
+				</a>
+			</div>
+
+			<!-- Learning Mode Switcher (Tablet+ inline, Mobile inside drawer) -->
+			<div
+				class="hidden md:flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1"
+				role="group"
+				aria-label="Learning mode"
+			>
+				{#each modes as m}
+					<button
+						type="button"
+						onclick={() => learningState.setMode(m.id)}
+						aria-pressed={learningState.mode === m.id}
+						title={`${m.label} mode (${m.shortcut})`}
+						class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors {learningState.mode === m.id
+							? 'bg-[var(--accent-primary)] text-[#090D16]'
+							: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+					>
+						{m.label}
+					</button>
+				{/each}
+			</div>
+
+			<div class="flex items-center gap-2">
+				<button
+					type="button"
+					onclick={() => (learningState.searchOpen = true)}
+					aria-label="Open global search"
+					class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
+				>
+					<Search class="h-4 w-4 shrink-0" aria-hidden="true" />
+					<span class="hidden sm:inline">Search</span>
+					<kbd
+						class="hidden xl:inline-block rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px]"
+					>
+						Ctrl+K
+					</kbd>
+				</button>
+
+				<button
+					type="button"
+					onclick={() => themeState.toggle()}
+					aria-label="Toggle color theme"
+					class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-sm font-medium hover:border-[var(--accent-primary)]"
+				>
+					{#if themeState.current === 'dark'}
+						<Sun class="h-4 w-4" aria-hidden="true" />
+					{:else}
+						<Moon class="h-4 w-4" aria-hidden="true" />
+					{/if}
+				</button>
+
+				<button
+					type="button"
+					onclick={() => (learningState.mobileDrawerOpen = true)}
+					aria-label="Open curriculum navigation"
+					aria-expanded={learningState.mobileDrawerOpen}
+					class="inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+				>
+					<Menu class="h-5 w-5" aria-hidden="true" />
+				</button>
+			</div>
+		</div>
+	</header>
+
+	<div class="mx-auto flex max-w-[1920px]">
+		<!-- Tablet Icon Rail (640px - 1023px) -->
+		<aside
+			aria-label="Quick navigation rail"
+			class="hidden sm:flex lg:hidden w-16 shrink-0 flex-col items-center gap-3 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] py-4"
+		>
+			<a
+				href="/"
+				aria-label="Dashboard"
+				aria-current={pathname === '/' ? 'page' : undefined}
+				class="flex h-11 w-11 items-center justify-center rounded-xl {pathname === '/'
+					? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+					: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'}"
+			>
+				<Home class="h-5 w-5" aria-hidden="true" />
+			</a>
+			<a
+				href="/tracks"
+				aria-label="Curriculum Tracks"
+				aria-current={pathname.startsWith('/tracks') ? 'page' : undefined}
+				class="flex h-11 w-11 items-center justify-center rounded-xl {pathname.startsWith('/tracks')
+					? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+					: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'}"
+			>
+				<Compass class="h-5 w-5" aria-hidden="true" />
+			</a>
+			<a
+				href={`/lessons/${learningState.nextLessonId}`}
+				aria-label="Current Lesson"
+				aria-current={pathname.startsWith('/lessons') ? 'page' : undefined}
+				class="flex h-11 w-11 items-center justify-center rounded-xl {pathname.startsWith('/lessons')
+					? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+					: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'}"
+			>
+				<BookOpen class="h-5 w-5" aria-hidden="true" />
+			</a>
+		</aside>
+
+		<!-- Laptop/Desktop/Ultrawide Contextual Sidebar (>= 1024px) -->
+		{#if learningState.desktopSidebarOpen}
+			<aside
+				aria-label="Curriculum navigation"
+				class="hidden lg:block w-72 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-5"
+			>
+				<nav class="space-y-6">
+					<div class="space-y-1">
+						<a
+							href="/"
+							aria-current={pathname === '/' ? 'page' : undefined}
+							class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium {pathname === '/'
+								? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+								: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
+						>
+							<Home class="h-4 w-4" aria-hidden="true" />
+							<span>Dashboard</span>
+						</a>
+						<a
+							href="/tracks"
+							aria-current={pathname === '/tracks' ? 'page' : undefined}
+							class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium {pathname === '/tracks'
+								? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+								: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
+						>
+							<Compass class="h-4 w-4" aria-hidden="true" />
+							<span>All Tracks (T0–T10)</span>
+						</a>
+						<a
+							href={`/lessons/${learningState.nextLessonId}`}
+							aria-current={pathname.startsWith('/lessons') ? 'page' : undefined}
+							class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium {pathname.startsWith('/lessons')
+								? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+								: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
+						>
+							<Target class="h-4 w-4" aria-hidden="true" />
+							<span>Continue Lesson</span>
+						</a>
+					</div>
+
+					<div>
+						<p class="px-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+							Learning Tracks
+						</p>
+						<ul class="mt-2 space-y-1">
+							{#each TRACKS as track}
+								{@const prog = learningState.trackProgress(track.id)}
+								{@const active = pathname === `/tracks/${track.id}`}
+								<li>
+									<a
+										href={`/tracks/${track.id}`}
+										aria-current={active ? 'page' : undefined}
+										class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-medium {active
+											? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+											: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
+									>
+										<span class="truncate">{track.code}: {track.title}</span>
+										<span class="shrink-0 tabular-nums opacity-80">{prog.completed}/{prog.total}</span>
+									</a>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				</nav>
+			</aside>
+		{/if}
+
+		<!-- Main Content Region -->
+		<main id="main-content" class="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+			{@render children()}
+		</main>
+	</div>
+
+	<!-- Mobile Bottom Navigation Bar (< 640px) -->
+	<nav
+		aria-label="Mobile bottom navigation"
+		class="fixed bottom-0 inset-x-0 z-30 flex sm:hidden items-center justify-around border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1"
+	>
+		<a
+			href="/"
+			class="flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium {pathname === '/'
+				? 'text-[var(--accent-primary)]'
+				: 'text-[var(--text-secondary)]'}"
+		>
+			<Home class="h-4 w-4" aria-hidden="true" />
+			<span>Home</span>
+		</a>
+		<a
+			href="/tracks"
+			class="flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium {pathname.startsWith('/tracks')
+				? 'text-[var(--accent-primary)]'
+				: 'text-[var(--text-secondary)]'}"
+		>
+			<Compass class="h-4 w-4" aria-hidden="true" />
+			<span>Tracks</span>
+		</a>
+		<a
+			href={`/lessons/${learningState.nextLessonId}`}
+			class="flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium {pathname.startsWith('/lessons')
+				? 'text-[var(--accent-primary)]'
+				: 'text-[var(--text-secondary)]'}"
+		>
+			<BookOpen class="h-4 w-4" aria-hidden="true" />
+			<span>Learn</span>
+		</a>
+		<button
+			type="button"
+			onclick={() => (learningState.searchOpen = true)}
+			class="flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[var(--text-secondary)]"
+		>
+			<Search class="h-4 w-4" aria-hidden="true" />
+			<span>Search</span>
+		</button>
+	</nav>
+
+	<!-- Slide-over Drawer (Mobile & Tablet) -->
+	{#if learningState.mobileDrawerOpen}
+		<div class="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Curriculum navigation drawer">
+			<button
+				type="button"
+				aria-label="Close navigation drawer"
+				onclick={() => (learningState.mobileDrawerOpen = false)}
+				class="fixed inset-0 bg-black/50"
+			></button>
+			<div class="relative z-10 flex w-80 max-w-[85vw] flex-col bg-[var(--bg-surface)] p-5 shadow-xl overflow-y-auto">
+				<div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+					<span class="font-semibold">Curriculum & Mode</span>
+					<button
+						type="button"
+						onclick={() => (learningState.mobileDrawerOpen = false)}
+						aria-label="Close drawer"
+						class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg hover:bg-[var(--bg-elevated)]"
+					>
+						<X class="h-5 w-5" aria-hidden="true" />
+					</button>
+				</div>
+
+				<div class="mt-4">
+					<p class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Learning Mode</p>
+					<div class="mt-2 grid grid-cols-3 gap-1.5">
+						{#each modes as m}
+							<button
+								type="button"
+								onclick={() => learningState.setMode(m.id)}
+								aria-pressed={learningState.mode === m.id}
+								class="min-h-[44px] rounded-lg px-2 text-xs font-semibold {learningState.mode === m.id
+									? 'bg-[var(--accent-primary)] text-[#090D16]'
+									: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'}"
+							>
+								{m.label}
+							</button>
+						{/each}
+					</div>
+				</div>
+
+				<ul class="mt-5 space-y-1">
+					{#each TRACKS as track}
+						<li>
+							<a
+								href={`/tracks/${track.id}`}
+								onclick={() => (learningState.mobileDrawerOpen = false)}
+								class="block rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+							>
+								{track.code}: {track.title}
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</div>
+		</div>
+	{/if}
+</div>

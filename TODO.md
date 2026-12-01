@@ -75,3 +75,10 @@
 - **Changed Files**: `LICENSE` (Apache-2.0), `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `README.md`, `ROADMAP.md`, `PROJECT_STATUS.md`, `apps/web/{package.json,vite.config.ts,tsconfig.json,playwright.config.ts}`, `apps/web/src/{app.html,app.css,routes/+layout.ts,routes/+layout.svelte,routes/+page.svelte,lib/stores/theme.svelte.ts,lib/stores/theme.test.ts}`.
 - **Verification**: `pnpm check:web` (0 errors, 0 warnings), `pnpm test:web` (4/4 tests passed), `pnpm build:web` (success), GitHub repo created and pushed to `dayashimoga/kubernetes-engineering-academy`.
 - **Actual Duration**: ~12 min (within 60 min budget).
+
+### [2026-12-01] `S2-P2-SP2` Completion Record
+- **Status**: `COMPLETED`
+- **Assigned Agent**: UX/Design System + Frontend Engineer
+- **Changed Files**: `apps/web/src/lib/types/learning.ts`, `apps/web/src/lib/data/curriculum.ts`, `apps/web/src/lib/stores/learning.svelte.ts`, `apps/web/src/lib/stores/learning.test.ts`, `apps/web/src/lib/components/AppShell.svelte`, `apps/web/src/routes/+layout.svelte`, `apps/web/src/routes/+page.svelte`, `apps/web/src/routes/tracks/+page.svelte`, `apps/web/src/routes/tracks/[trackId]/{+page.ts,+page.svelte}`, `apps/web/src/routes/lessons/[lessonId]/{+page.ts,+page.svelte}`.
+- **Verification**: `pnpm check:web` (0 errors/warnings), `pnpm test:web` (8/8 tests passed including acyclic DAG & mastery), `pnpm build:web` succeeded.
+- **Actual Duration**: ~8 min (within 90 min budget).

@@ -40,3 +40,9 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Created GitHub repository `dayashimoga/kubernetes-engineering-academy` and connected `origin` remote.
 - Scaffolded `apps/web` with SvelteKit 3, Svelte 5.59, Tailwind CSS v4, TypeScript strict mode, Vitest, and Playwright + `@axe-core/playwright`.
 - Implemented zero-FOUC light/dark semantic CSS design tokens (`src/app.css`, `src/app.html`) and reactive Svelte 5 `themeState` store with unit tests.
+
+## [2026-12-01] — Stage 2 / Phase 2 / S2-P2-SP2
+### Added
+- Built adaptive 5-breakpoint `AppShell` supporting mobile bottom bar + drawer, tablet rail, laptop/desktop contextual sidebar, and ultrawide layout bounds.
+- Added structured curriculum dataset across Tracks T0–T10 with verified prerequisite DAG and Svelte 5 `learningState` store.
+- Implemented learning-first Dashboard (`/`), Curriculum Explorer (`/tracks`), Track Detail (`/tracks/[trackId]`), and initial Lesson reader (`/lessons/[lessonId]`).
