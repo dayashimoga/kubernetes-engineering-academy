@@ -164,3 +164,10 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 ### Added
 - Extended `@kea/contracts/src/types.ts` with `ArchitectureDesign`, `ArchNode`, `ArchEdge`, `ArchValidationReport`, `ReferenceBlueprint`, and `GuidedArchitectureProject`.
 - Implemented `apps/backend/internal/modules/studio` with deterministic rule-based architecture validation (control-plane quorum/SPOF, Multi-AZ & PDB resilience, NetworkPolicy zero-trust, KMSv2 secret encryption, PSS restricted checks, orphan node detection, and CPU/RAM/monthly cost sizing), 4 enterprise blueprints (`saas-ha-multiaz`, `fintech-zero-trust-cks`, `gitops-platform-idp`, `edge-retail-k3s`), and `/api/v1/studio/*` REST endpoints (`go test -race ./...` passing, 90.5% coverage).
+
+
+## [2026-12-01] — Stage 7 / Phase 7 / S7-P7-SP2
+### Added
+- Implemented deterministic client-side constraint validator, resource/monthly cost estimator, 4 reference enterprise blueprints, 2 guided architecture projects, and multi-document Kubernetes YAML generator (`exportKubernetesYaml`) in `apps/web/src/lib/studio/engine.ts` (+ Vitest suite `engine.test.ts`).
+- Built Portfolio sync client (`apps/web/src/lib/api/studio.ts`) and custom `@xyflow/svelte` node card (`ArchNodeCard.svelte`).
+- Built `/studio` Interactive Architecture Studio with node palette, keyboard-accessible inspector (replicas, AZs, PSS profile, PDB, flow links), live validation scorecard, YAML export view, and Accessible Topology Table toggle (`check:web` 0 warnings, 37/37 Vitest, `build:web` OK).

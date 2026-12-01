@@ -357,6 +357,22 @@
 - **Requirements**: `REQ-ARCH-001`, `REQ-ARCH-002`, `NFR-A11Y-001`, `NFR-PERF-001`
 - **Dependencies**: `S7-P7-SP1` (`COMPLETED`)
 - **Tasks**:
-  - [ ] Build pure TypeScript `apps/web/src/lib/studio/engine.ts` (+ Vitest suite) mirroring backend constraint rules, 4 reference blueprints, 3 guided architecture projects, and multi-resource Kubernetes YAML bundle generator (`exportKubernetesYaml`).
-  - [ ] Build interactive `@xyflow/svelte` Architecture Studio (`/studio`) with node palette, live property inspector (replicas/zones/PSS/PDB/CPU/memory), blueprint & guided-project loader, live validation panel (`<100ms`), YAML export modal/preview, backend/local portfolio save, and Accessible Architecture Table view.
-  - [ ] Verify `pnpm check:web`, `pnpm test:web`, and clean dynamic bundle splitting (`pnpm build:web`).
+  - [x] Build pure TypeScript `apps/web/src/lib/studio/engine.ts` (+ Vitest suite) mirroring backend constraint rules, 4 reference blueprints, 3 guided architecture projects, and multi-resource Kubernetes YAML bundle generator (`exportKubernetesYaml`).
+  - [x] Build interactive `@xyflow/svelte` Architecture Studio (`/studio`) with node palette, live property inspector (replicas/zones/PSS/PDB/CPU/memory), blueprint & guided-project loader, live validation panel (`<100ms`), YAML export modal/preview, backend/local portfolio save, and Accessible Architecture Table view.
+  - [x] Verify `pnpm check:web`, `pnpm test:web`, and clean dynamic bundle splitting (`pnpm build:web`).
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `pnpm check:web` -> `0 errors and 0 warnings`.
+  - `pnpm test:web` -> 10 test files / 37 tests passed (`studio/engine.test.ts` verified all 4 enterprise blueprints, SPOF/NetPol/PSS/KMS findings, and restricted YAML export).
+  - `pnpm build:web` -> succeeded cleanly with `@xyflow/svelte` code-split cleanly.
+
+### `S7-P7-SP3` — Learner `/portfolio`, Global Search Integration & Playwright E2E
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Frontend Engineer + QA Testing Engineer + Perf/A11y Engineer
+- **Complexity / Max Budget**: Medium / 90 min
+- **Requirements**: `REQ-ARCH-001`, `REQ-ARCH-002`, `REQ-PORT-001`, `NFR-A11Y-001`, `NFR-PERF-001`
+- **Dependencies**: `S7-P7-SP2` (`COMPLETED`)
+- **Tasks**:
+  - [ ] Build `/portfolio` displaying completed lessons & track mastery, saved Architecture Studio designs with constraint scores & JSON/Markdown portfolio export, and optional backend sync.
+  - [ ] Index all 4 enterprise blueprints and 2 guided architecture projects in Global Search (`apps/web/src/lib/search/index.ts`) and add `/studio` + `/portfolio` navigation entries in `AppShell.svelte`.
+  - [ ] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA tests covering `/studio` (SPOF injection & validation, YAML export, Save to Portfolio, Dark+Light accessibility scans) and `/portfolio`, then run full Stage 7 gate.
