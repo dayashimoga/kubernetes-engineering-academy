@@ -52,3 +52,26 @@
 - **Verification**: `node scripts/validate-agents.mjs` and `node scripts/validate-docs.mjs` both exited 0.
 - **Actual Duration**: ~6 min (within 120 min budget).
 - **Phase 1 Gate**: All Stage 1 Phase 1 subphases (`S1-P1-SP1` through `S1-P1-SP4`) completed. Waiting for explicit user approval on License choice, GitHub remote creation/push, and Stage 2 → Phase 2 kickoff.
+
+---
+
+## [2026-12-01] Stage 2 → Phase 2 Initialization
+
+### `S2-P2-SP1` — Apache-2.0 License, GitHub Remote Setup & `apps/web` SvelteKit 5 Scaffold
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Documentation & Releases + UX/Design System + Frontend Engineer
+- **Complexity / Max Budget**: Small-Medium / 60 min
+- **Requirements**: Section 5 (GitHub/License), `REQ-UX-001`, `REQ-UX-002`, `NFR-PERF-001..005`
+- **Dependencies**: Stage 1 Phase 1 (`COMPLETED`), user approval for Apache-2.0 & `dayashimoga`
+- **Tasks**:
+  - [x] Add Apache-2.0 `LICENSE` and update `README.md`, `ROADMAP.md`, `PROJECT_STATUS.md`.
+  - [ ] Configure/create GitHub remote under `dayashimoga` if token scope permits (or report exact blocker if interactive auth needed) and push `main`.
+  - [ ] Scaffold `apps/web` (SvelteKit + Svelte 5 + TypeScript strict + Tailwind CSS v4 + Vitest + Playwright + `@axe-core/playwright`).
+  - [ ] Implement semantic light/dark design tokens (`--bg-canvas`, `--bg-surface`, etc.) and zero-FOUC theme initialization.
+  - [ ] Run unit tests, `svelte-check`, and production build (`pnpm build:web`).
+
+### [2026-12-01] `S2-P2-SP1` Completion Record
+- **Status**: `COMPLETED`
+- **Changed Files**: `LICENSE` (Apache-2.0), `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `README.md`, `ROADMAP.md`, `PROJECT_STATUS.md`, `apps/web/{package.json,vite.config.ts,tsconfig.json,playwright.config.ts}`, `apps/web/src/{app.html,app.css,routes/+layout.ts,routes/+layout.svelte,routes/+page.svelte,lib/stores/theme.svelte.ts,lib/stores/theme.test.ts}`.
+- **Verification**: `pnpm check:web` (0 errors, 0 warnings), `pnpm test:web` (4/4 tests passed), `pnpm build:web` (success), GitHub repo created and pushed to `dayashimoga/kubernetes-engineering-academy`.
+- **Actual Duration**: ~12 min (within 60 min budget).

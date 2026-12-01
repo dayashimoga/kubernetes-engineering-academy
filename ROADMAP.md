@@ -19,7 +19,7 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | **Stage 11** | CI/CD & Releases | Target registry, reusable GitHub Actions workflows, `workflow_dispatch` app selector, native runners, separate artifacts, SBOM | Phase 16 |
 | **Stage 12** | Final Production Readiness | End-to-end regression, security audit, performance & a11y benchmarks, curriculum accuracy audit, onboarding & release sign-off | Phase 17 |
 
-## Stage 1 → Phase 1 Breakdown (Active)
+## Stage 1 → Phase 1 Breakdown (`COMPLETED`)
 
 | Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
 | --- | --- | --- | --- | --- |
@@ -27,3 +27,12 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | `S1-P1-SP2` | Antigravity multi-agent system: 16 specialist agents, 18 reusable skills, engineering contract rules | Principal Orchestrator | Small-Medium | 60 min |
 | `S1-P1-SP3` | Product requirements (`PRD.md`, `REQUIREMENTS.md`), UX/Design System (`UX_AND_DESIGN_SYSTEM.md`), Curriculum & Coverage (`CURRICULUM.md`, `CURRICULUM_COVERAGE.md`) | Requirements/Product + UX/Design + Curriculum | Medium | 90 min |
 | `S1-P1-SP4` | Architecture, Tech Stack, Data Model, API Spec, Security/Threat Model, Lab/Scenario/Test Specs, Guides & ADRs | Principal Architect + Security + Lab + Backend/Frontend | Medium | 120 min |
+
+## Stage 2 → Phase 2 Breakdown (`IN_PROGRESS`)
+
+| Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
+| --- | --- | --- | --- | --- |
+| `S2-P2-SP1` | Apache-2.0 `LICENSE`, GitHub remote setup, `apps/web` SvelteKit + Svelte 5 + Tailwind v4 + Vitest/Playwright scaffold & design tokens | Docs/Releases + UX/Design + Frontend | Small-Medium | 60 min |
+| `S2-P2-SP2` | Adaptive 5-breakpoint learning shell, contextual navigation, light/dark toggle, and learner dashboard | UX/Design + Frontend | Medium | 90 min |
+| `S2-P2-SP3` | Global indexed search (`Ctrl/Cmd+K`, `< 300ms`) & flexible lesson workspace (Narrative, Diagram, Split, Lab-ready + Guided/Explore/Challenge modes) | Frontend + Curriculum | Medium | 90 min |
+| `S2-P2-SP4` | Offline PWA Service Worker + IndexedDB sync, Playwright multi-viewport E2E, `@axe-core/playwright` WCAG 2.2 AA audit, & Web Vitals budgets | Perf/A11y + QA/Testing | Medium | 90 min |

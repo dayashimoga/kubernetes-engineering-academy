@@ -6,10 +6,10 @@ Kubernetes Engineering Academy is a learning-first, visually immersive, high-per
 
 ## Current Project State
 
-- **Stage**: Stage 1 — Discovery & Foundation
-- **Phase**: Phase 1 — Workspace Discovery, Antigravity Multi-Agent System, Governance & Technical Blueprint
+- **Stage**: Stage 2 — Learning-First UX
+- **Phase**: Phase 2 — Responsive Adaptive Shell, Design System, Dashboard, Global Search & Lesson Workspace
 - **Status**: `IN_PROGRESS` (See [PROJECT_STATUS.md](./PROJECT_STATUS.md) and [TODO.md](./TODO.md))
-- **License**: *Pending user confirmation at Stage 1 Phase 1 exit gate (no `LICENSE` file created yet).*
+- **License**: [Apache-2.0](./LICENSE)
 
 ## Core Capabilities (Roadmap Overview)
 

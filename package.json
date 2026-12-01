@@ -1,0 +1,19 @@
+{
+  "name": "kubernetes-engineering-academy",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "validate:agents": "node scripts/validate-agents.mjs",
+    "validate:docs": "node scripts/validate-docs.mjs",
+    "dev:web": "pnpm --filter @kea/web dev",
+    "build:web": "pnpm --filter @kea/web build",
+    "check:web": "pnpm --filter @kea/web check",
+    "test:web": "pnpm --filter @kea/web test",
+    "test:e2e": "pnpm --filter @kea/web test:e2e"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  }
+}

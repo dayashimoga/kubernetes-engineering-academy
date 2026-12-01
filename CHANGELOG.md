@@ -33,3 +33,10 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Authored operational & user guides: `docs/DEPLOYMENT_GUIDE.md`, `docs/USER_GUIDE.md`, `docs/DEVELOPER_GUIDE.md`.
 - Recorded Architecture Decision Records `ADR-001` through `ADR-005` under `docs/adr/`.
 - Added `scripts/validate-docs.mjs` verifying presence and non-broken relative links across all required documentation.
+
+## [2026-12-01] — Stage 2 / Phase 2 / S2-P2-SP1
+### Added
+- Added Apache-2.0 `LICENSE` per user confirmation and updated `README.md`, `ROADMAP.md`, and `PROJECT_STATUS.md`.
+- Created GitHub repository `dayashimoga/kubernetes-engineering-academy` and connected `origin` remote.
+- Scaffolded `apps/web` with SvelteKit 3, Svelte 5.59, Tailwind CSS v4, TypeScript strict mode, Vitest, and Playwright + `@axe-core/playwright`.
+- Implemented zero-FOUC light/dark semantic CSS design tokens (`src/app.css`, `src/app.html`) and reactive Svelte 5 `themeState` store with unit tests.

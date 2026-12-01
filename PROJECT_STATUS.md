@@ -1,10 +1,11 @@
 # Project Status
 
 **Last Updated**: 2026-12-01  
-**Active Stage**: Stage 1 — Discovery & Foundation  
-**Active Phase**: Phase 1 — `COMPLETED` (Awaiting user approval to begin Stage 2 → Phase 2)  
-**Active Subphase**: `S1-P1-SP4` (`COMPLETED`)  
-**GitHub Remote Status**: Local Git repository initialized on `main`; remote creation/push pending explicit user confirmation (target account `dayashimoga` vs `dayahere918` and license choice).
+**Active Stage**: Stage 2 — Learning-First UX  
+**Active Phase**: Phase 2 — Responsive Adaptive Shell, Design System, Dashboard, Global Search & Lesson Workspace (`IN_PROGRESS`)  
+**Active Subphase**: `S2-P2-SP2` (`IN_PROGRESS`) — `S2-P2-SP1` (`COMPLETED`)  
+**License**: Apache-2.0 (`LICENSE`)  
+**GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
 ## Verified Local Environment Snapshot (2026-12-01)
 
@@ -28,3 +29,7 @@
 | `S1-P1-SP2` | Antigravity multi-agent team (16 agents, 18 skills, rules) | Principal Orchestrator | Medium | 60 min | 2026-12-01 | `COMPLETED` | `AGENTS.md`, 16 `.agents/agents/*.md`, 18 `.agents/skills/*/SKILL.md`, `scripts/validate-agents.mjs` passed |
 | `S1-P1-SP3` | PRD, Requirements, UX/Design System, Curriculum & Coverage | Product + UX + Curriculum | Medium | 90 min | 2026-12-01 | `COMPLETED` | `docs/{PRD,REQUIREMENTS,UX_AND_DESIGN_SYSTEM,CURRICULUM,CURRICULUM_COVERAGE}.md` |
 | `S1-P1-SP4` | Architecture, Tech Stack, Data/API/Security/Lab/Scenario/Test specs, Guides & ADRs | Architect + Security + Lab | Medium | 120 min | 2026-12-01 | `COMPLETED` | All 11 specs/guides + 5 ADRs created; `validate-agents.mjs` & `validate-docs.mjs` passed |
+| `S2-P2-SP1` | Apache-2.0 license, GitHub repo, `apps/web` SvelteKit 5 + Tailwind v4 scaffold | Docs + UX + Frontend | Small-Medium | 60 min | 2026-12-01 | `COMPLETED` | `check:web` (0 err), `test:web` (4/4), `build:web` OK; pushed to `dayashimoga` |
+| `S2-P2-SP2` | Adaptive 5-breakpoint learning shell, contextual nav & dashboard | UX + Frontend | Medium | 90 min | 2026-12-01 | `IN_PROGRESS` | Next subphase |
+| `S2-P2-SP3` | Global indexed search (`<300ms`) & flexible lesson workspace | Frontend + Curriculum | Medium | 90 min | — | `NOT_STARTED` | Depends on `S2-P2-SP2` |
+| `S2-P2-SP4` | Offline PWA, Playwright multi-viewport, WCAG 2.2 AA & Web Vitals | Perf/A11y + QA | Medium | 90 min | — | `NOT_STARTED` | Depends on `S2-P2-SP3` |
