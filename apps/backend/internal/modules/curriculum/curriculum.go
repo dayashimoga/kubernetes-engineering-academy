@@ -95,6 +95,28 @@ func (s *Service) Version() (string, string) {
 	return s.bundle.CurriculumVersion, s.bundle.DefaultKubernetesVersion
 }
 
+// Tracks returns a shallow copy of all curriculum tracks in ordered DAG sequence.
+func (s *Service) Tracks() []Track {
+	out := make([]Track, len(s.bundle.Tracks))
+	copy(out, s.bundle.Tracks)
+	return out
+}
+
+// Lesson looks up a parsed lesson by ID.
+func (s *Service) Lesson(id string) (Lesson, bool) {
+	l, ok := s.bundle.ParsedLessons[id]
+	return l, ok
+}
+
+// Lessons returns a shallow copy of all parsed lessons keyed by ID.
+func (s *Service) Lessons() map[string]Lesson {
+	out := make(map[string]Lesson, len(s.bundle.ParsedLessons))
+	for k, v := range s.bundle.ParsedLessons {
+		out[k] = v
+	}
+	return out
+}
+
 // HandleTracks handles GET /api/v1/curriculum/tracks.
 func (s *Service) HandleTracks(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{

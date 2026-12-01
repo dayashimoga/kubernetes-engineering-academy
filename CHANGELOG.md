@@ -178,3 +178,10 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Built `/portfolio` verifiable engineering portfolio view (`apps/web/src/routes/portfolio/+page.svelte`) aggregating Track `T0`–`T10` completion mastery, server-graded scenario attempts, saved Architecture Studio blueprints, and Markdown summary report generation.
 - Extended Global Search (`apps/web/src/lib/search/index.ts`, `SearchModal.svelte`) with a `Studio` filter indexing all 4 reference blueprints and 2 guided architecture projects, and added `/studio` and `/portfolio` navigation links to `AppShell.svelte`.
 - Expanded Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA test coverage across `/studio` and `/portfolio` (21/21 passing).
+
+
+## [2026-12-01] — Stage 8 / Phase 8 / S8-P8-SP1
+### Added
+- Created `apps/backend/internal/modules/ai` (`redactor.go`, `mentor.go`, `redactor_test.go`, `mentor_test.go`).
+- Implemented pre-LLM secret redaction scrubbing PEM private keys, kubeconfig credentials, JWT/Bearer tokens, cloud/API keys, and DSN passwords before any outbound prompt or audit log.
+- Implemented provider-independent AI gateway supporting `deterministic_rules` (zero API key/GPU), local `ollama`, `openai_compat`, `gemini`, and `anthropic` with `externalAiAllowed` privacy enforcement, session token budget guardrails, metadata-only `/api/v1/ai/audit`, and DAG-driven `/api/v1/ai/recommendations` (`go test -race ./...` passing across all 11 backend packages).

@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/ai"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/curriculum"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/labs"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/scenarios"
@@ -49,6 +50,15 @@ func main() {
 		os.Exit(1)
 	}
 
+	aiSvc := ai.NewService(currSvc, ai.ProviderConfig{
+		OllamaURL:       os.Getenv("KEA_OLLAMA_URL"),
+		OllamaModel:     os.Getenv("KEA_OLLAMA_MODEL"),
+		OpenAIBaseURL:   os.Getenv("KEA_OPENAI_BASE_URL"),
+		OpenAIAPIKey:    os.Getenv("KEA_OPENAI_API_KEY"),
+		GeminiAPIKey:    os.Getenv("KEA_GEMINI_API_KEY"),
+		AnthropicAPIKey: os.Getenv("KEA_ANTHROPIC_API_KEY"),
+	})
+
 	repo := store.NewMemoryRepository()
 	handler := server.New(server.Dependencies{
 		Config:      cfg,
@@ -58,6 +68,7 @@ func main() {
 		Curriculum:  currSvc,
 		LabSessions: labSessions,
 		Scenarios:   scnSvc,
+		AI:          aiSvc,
 	})
 
 	srv := &http.Server{

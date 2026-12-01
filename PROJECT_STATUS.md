@@ -1,9 +1,9 @@
 # Project Status
 
 **Last Updated**: 2026-12-01  
-**Active Stage**: Stage 7 — Architecture Studio (`COMPLETED` pending Stage 8 confirmation)  
-**Active Phase**: Phase 7 — Interactive Architecture Studio, Constraint Validator & Portfolio (`COMPLETED`)  
-**Active Subphase**: `S7-P7-SP3` (`COMPLETED`) — Awaiting explicit confirmation before Stage 8  
+**Active Stage**: Stage 8 — AI Mentor (`IN_PROGRESS`)  
+**Active Phase**: Phase 8 — Provider-Independent AI Mentor & Adaptive Paths (`IN_PROGRESS`)  
+**Active Subphase**: `S8-P8-SP2` (`IN_PROGRESS`) — `S8-P8-SP1` (`COMPLETED`)  
 **License**: Apache-2.0 (`LICENSE`)  
 **GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
@@ -51,3 +51,5 @@
 | `S7-P7-SP1` | Studio contracts, Go `studio` validator, blueprints & `/api/v1/studio/*` | Architecture + Backend | Medium | 90 min | 2026-12-01 | `COMPLETED` | `studio` module (`90.5%`), 4 enterprise blueprints, SPOF/NetPol/KMS/PSS/PDB checks, `-race` pass |
 | `S7-P7-SP2` | Deterministic TS validator, YAML generator & `/studio` canvas | Architecture + Frontend | Large | 120 min | 2026-12-01 | `COMPLETED` | `studio/engine.ts` (`37/37` Vitest), `ArchNodeCard`, `/studio` `@xyflow/svelte` + YAML bundle export, `0` warnings |
 | `S7-P7-SP3` | `/portfolio` showcase, Global Search indexing & Playwright E2E | Frontend + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `/portfolio` Markdown export, `Studio` search filter, 37/37 Vitest, 21/21 Playwright + axe-core WCAG 2.2 AA |
+| `S8-P8-SP1` | AI mentor gateway, secret redactor, provider adapters & gap detection | AI Learning + Backend + Sec | Medium | 120 min | 2026-12-01 | `COMPLETED` | Redactor + 5 providers (`deterministic_rules`, `ollama`, `openai_compat`, `gemini`, `anthropic`), budget cap, `-race` pass |
+| `S8-P8-SP2` | `/mentor` adaptive paths, contextual `MentorDrawer` & Playwright E2E | AI Learning + Frontend + QA | Medium | 90 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |

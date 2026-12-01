@@ -382,3 +382,33 @@
   - `pnpm check:web` -> 0 errors, 0 warnings; `pnpm test:web` -> 10 files / 37 tests passed; `pnpm build:web` succeeded.
   - `pnpm --filter @kea/web test:e2e --workers=2` -> 21/21 Playwright tests passed including `/studio` guided challenge SPOF/NetPol validation, YAML export, Save to Portfolio, Dark+Light WCAG 2.2 AA scans, and `/portfolio` Markdown report export.
 - **Phase 7 Gate**: Stage 7 → Phase 7 completed and validated. Waiting for explicit user confirmation before starting Stage 8 (Provider-Independent AI Mentor Gateway, Secret Redaction & Adaptive Learning Paths).
+
+
+---
+
+## [2026-12-01] Stage 8 → Phase 8 Initialization (Approved by User)
+
+### `S8-P8-SP1` — Go AI Mentor Gateway, Secret Redactor & Adaptive Gap Recommendations
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: AI Learning Engineer + Backend Engineer + Security Engineer
+- **Complexity / Max Budget**: Medium / 120 min
+- **Requirements**: `REQ-AI-001`, `REQ-AI-002`, `REQ-ADAPT-001`, `NFR-SEC-001`
+- **Dependencies**: Stage 7 Phase 7 (`COMPLETED`), user approval for Stage 8
+- **Tasks**:
+  - [x] Implement regex + structural secret redactor (`apps/backend/internal/modules/ai/redactor.go`) scrubbing JWTs, kubeconfig certs/keys, PEM private keys, API keys, and DSN credentials pre-LLM.
+  - [x] Implement provider-independent gateway supporting `deterministic_rules` (no API key or GPU required), `ollama`, `openai_compat`, `gemini`, and `anthropic`, with privacy toggle (`externalAiAllowed`) and per-session token budget caps.
+  - [x] Implement adaptive learning-path recommendations & knowledge-gap detection grounded in `@kea/curriculum` DAG and learner progress (`POST /api/v1/ai/mentor`, `GET /api/v1/ai/providers`, `POST /api/v1/ai/recommendations`, `GET /api/v1/ai/audit`), wired into `kea-api` with `go test -race ./...`.
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `go -C apps/backend vet ./...` & `go -C apps/backend test -race ./...` -> exited 0 across all 11 tested packages (`ai` 79.5%, `server` 88.2%, `studio` 90.5%); `kea-api.exe` built cleanly.
+
+### `S8-P8-SP2` — Adaptive Learning Path UI (`/mentor`), Contextual `MentorDrawer` & Playwright E2E
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: AI Learning Engineer + Frontend Engineer + QA Testing Engineer
+- **Complexity / Max Budget**: Medium / 90 min
+- **Requirements**: `REQ-AI-001`, `REQ-AI-002`, `REQ-ADAPT-001`, `NFR-A11Y-001`, `NFR-SEC-001`
+- **Dependencies**: `S8-P8-SP1` (`COMPLETED`)
+- **Tasks**:
+  - [ ] Build `apps/web/src/lib/ai/mentor.ts` (+ Vitest suite) implementing client-side secret redactor, DAG-driven adaptive path & cert gap engine, and backend API gateway sync (`POST /api/v1/ai/mentor`) with zero-GPU deterministic offline support.
+  - [ ] Build `MentorDrawer.svelte` contextual assistant inside `AppShell.svelte` header + `/mentor` Adaptive Learning Path & Gap Analysis page (provider selector, external-AI opt-in toggle, secret redaction counter, adaptive next-lessons & cert gaps across KCNA/KCSA/CKAD/CKA/CKS).
+  - [ ] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA tests covering `/mentor` & `MentorDrawer` secret redaction & Dark/Light compliance, then run full Stage 8 gate.
