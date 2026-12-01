@@ -4,6 +4,7 @@
 		BookOpen,
 		Compass,
 		Cpu,
+		Flame,
 		Home,
 		Layers,
 		Menu,
@@ -184,6 +185,16 @@
 				<Terminal class="h-5 w-5" aria-hidden="true" />
 			</a>
 			<a
+				href="/scenarios"
+				aria-label="Incident Scenarios"
+				aria-current={pathname.startsWith('/scenarios') ? 'page' : undefined}
+				class="flex h-11 w-11 items-center justify-center rounded-xl {pathname.startsWith('/scenarios')
+					? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+					: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'}"
+			>
+				<Flame class="h-5 w-5" aria-hidden="true" />
+			</a>
+			<a
 				href={`/lessons/${learningState.nextLessonId}`}
 				aria-label="Current Lesson"
 				aria-current={pathname.startsWith('/lessons') ? 'page' : undefined}
@@ -252,6 +263,16 @@
 						>
 							<Terminal class="h-4 w-4" aria-hidden="true" />
 							<span>Real K8s Labs</span>
+						</a>
+						<a
+							href="/scenarios"
+							aria-current={pathname.startsWith('/scenarios') ? 'page' : undefined}
+							class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium {pathname.startsWith('/scenarios')
+								? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+								: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
+						>
+							<Flame class="h-4 w-4" aria-hidden="true" />
+							<span>Incident Scenarios</span>
 						</a>
 						<a
 							href={`/lessons/${learningState.nextLessonId}`}
@@ -406,6 +427,15 @@
 							class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-elevated)]"
 						>
 							Real K8s Labs
+						</a>
+					</li>
+					<li>
+						<a
+							href="/scenarios"
+							onclick={() => (learningState.mobileDrawerOpen = false)}
+							class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-elevated)]"
+						>
+							Incident Scenarios
 						</a>
 					</li>
 					{#each TRACKS as track}

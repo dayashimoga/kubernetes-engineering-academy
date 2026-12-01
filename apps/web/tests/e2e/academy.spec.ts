@@ -209,4 +209,43 @@ test.describe('Core Learning Workflows, Search & Performance', () => {
 		await page.waitForSelector('html[data-kea-ready="true"]');
 		await expect(page.getByRole('button', { name: 'Provision Real Cluster' })).toBeVisible();
 	});
+
+	test('scenarios catalog and Incident Console render, filter, enforce honest offline errors, and pass WCAG 2.2 AA', async ({
+		page
+	}) => {
+		await page.goto('/scenarios');
+		await page.waitForSelector('html[data-kea-ready="true"]');
+
+		await expect(page.getByRole('heading', { name: 'Real-World Incident Scenarios' })).toBeVisible();
+		await page.getByRole('button', { name: 'Networking & DNS' }).click();
+		await expect(page.getByText('CoreDNS UDP/53 Blocked & Empty EndpointSlice Outage')).toBeVisible();
+
+		const catalogScan = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(catalogScan.violations).toEqual([]);
+
+		// Open Incident Console
+		await page.getByRole('link', { name: /CoreDNS UDP\/53 Blocked/i }).click();
+		await expect(page.locator('[data-testid="codemirror-host"] .cm-editor')).toBeVisible();
+
+		// Reveal progressive hint
+		await page.getByRole('button', { name: 'Reveal Next Hint' }).click();
+		await expect(page.getByText(/Hint 1:/)).toBeVisible();
+
+		// Honest non-fallback when scenario engine backend is offline
+		await page.getByRole('button', { name: 'Start Fault-Injected Scenario' }).click();
+		await expect(page.getByRole('alert')).toContainText('KEA Scenario Engine Unreachable');
+
+		const darkConsole = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(darkConsole.violations).toEqual([]);
+
+		await page.getByRole('button', { name: 'Toggle color theme' }).click();
+		const lightConsole = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(lightConsole.violations).toEqual([]);
+	});
 });

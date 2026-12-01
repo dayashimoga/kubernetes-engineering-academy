@@ -318,7 +318,15 @@
 - **Requirements**: `REQ-SCN-001`, `REQ-SCN-002`, `REQ-SCN-003`, `NFR-A11Y-001`, `NFR-PERF-001`
 - **Dependencies**: `S6-P6-SP2` (`COMPLETED`)
 - **Tasks**:
-  - [ ] Build typed Scenario API client (`apps/web/src/lib/api/scenarios.ts` + Vitest suite) and export compiled catalog cleanly in `apps/web/src/lib/data/scenarios.ts`.
-  - [ ] Index all 10 scenarios inside Global Search (`apps/web/src/lib/search/index.ts`) and add `/scenarios` navigation entry in `AppShell.svelte`.
-  - [ ] Build `/scenarios` catalog page (category, difficulty, cert filters) and `/scenarios/[scenarioId]` interactive Incident Console (symptoms, initial `kubectl` telemetry, progressive hints, real `start`/`apply`/`grade` against `kea-api`, observed-vs-expected grader matrix, unlocked post-mortem, and honest offline `503` diagnostic).
-  - [ ] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA coverage across `/scenarios` and `/scenarios/scn-dns-ndots-outage` (dark+light), then verify full Stage 6 gate.
+  - [x] Build typed Scenario API client (`apps/web/src/lib/api/scenarios.ts` + Vitest suite) and export compiled catalog cleanly in `apps/web/src/lib/data/scenarios.ts`.
+  - [x] Index all 10 scenarios inside Global Search (`apps/web/src/lib/search/index.ts`) and add `/scenarios` navigation entry in `AppShell.svelte`.
+  - [x] Build `/scenarios` catalog page (category, difficulty, cert filters) and `/scenarios/[scenarioId]` interactive Incident Console (symptoms, initial `kubectl` telemetry, progressive hints, real `start`/`apply`/`grade` against `kea-api`, observed-vs-expected grader matrix, unlocked post-mortem, and honest offline `503` diagnostic).
+  - [x] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA coverage across `/scenarios` and `/scenarios/scn-dns-ndots-outage` (dark+light), then verify full Stage 6 gate.
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `pnpm validate:agents`, `pnpm validate:docs`, `pnpm validate:curriculum`, `pnpm validate:scenarios` -> all passed cleanly.
+  - `pnpm vet:backend` & `pnpm test:backend` & `pnpm build:backend` -> exited 0.
+  - `pnpm vet:lab-agent` & `pnpm test:lab-agent` & `pnpm build:lab-agent` -> exited 0.
+  - `pnpm check:web` -> 0 errors, 0 warnings; `pnpm test:web` -> 9 files / 34 tests passed; `pnpm build:web` succeeded.
+  - `pnpm --filter @kea/web test:e2e --workers=2` -> 20/20 Playwright tests passed including `/scenarios` domain filtering, `/scenarios/scn-dns-ndots-outage` Incident Console (progressive hint, CodeMirror 6 fix editor, honest offline `503` alert, Dark+Light WCAG 2.2 AA).
+- **Phase 6 Gate**: Stage 6 → Phase 6 completed and validated. Waiting for explicit user confirmation before starting Stage 7 (Interactive Architecture Studio, Constraint Validator & Enterprise Blueprints).

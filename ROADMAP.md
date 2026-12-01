@@ -64,7 +64,7 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | `S5-P5-SP3` | Remote isolated cluster driver interface + Backend `/api/v1/labs/sessions` orchestration & real/unavailability integration tests | Backend + Lab Infra | Medium | 120 min |
 | `S5-P5-SP4` | Frontend Lab Workspace upgrade (lazy-loaded CodeMirror 6 YAML editor + `xterm.js` PTY + honest `503` runtime diagnostics) & E2E | Frontend + QA | Medium | 120 min |
 
-## Stage 6 → Phase 6 Breakdown (`IN_PROGRESS`)
+## Stage 6 → Phase 6 Breakdown (`COMPLETED`)
 
 | Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
 | --- | --- | --- | --- | --- |

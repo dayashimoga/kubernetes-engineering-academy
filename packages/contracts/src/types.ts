@@ -153,7 +153,7 @@ export interface ScenarioCatalog {
 
 export interface SearchDocument {
 	id: string;
-	kind: 'track' | 'lesson' | 'command' | 'concept' | 'yaml' | 'diagram';
+	kind: 'track' | 'lesson' | 'command' | 'concept' | 'yaml' | 'diagram' | 'scenario';
 	title: string;
 	subtitle: string;
 	href: string;

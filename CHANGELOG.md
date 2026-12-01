@@ -150,3 +150,11 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Added `ProvisionWithManifests` and `EvaluateAssertions` methods on `apps/backend/internal/modules/labs`.
 - Built `apps/backend/internal/modules/scenarios` serving `GET /api/v1/scenarios`, `GET /api/v1/scenarios/{id}`, `POST /api/v1/scenarios/{id}/start`, `POST /api/v1/scenarios/{id}/grade`, and `GET /api/v1/scenarios/attempts` with deterministic setup/fault injection, `observed` vs `expected` assertion reports, gated post-mortem unlock, and strict `503` non-fallback error handling.
 - Verified `go vet ./...`, `go test -race ./...`, and executable builds across both `apps/lab-agent` and `apps/backend`.
+
+
+## [2026-12-01] — Stage 6 / Phase 6 / S6-P6-SP3
+### Added
+- Built typed Scenarios API client (`apps/web/src/lib/api/scenarios.ts` + `scenarios.test.ts`) and catalog accessors (`apps/web/src/lib/data/scenarios.ts`).
+- Extended `SearchDocument` and Global Search (`apps/web/src/lib/search/index.ts`, `SearchModal.svelte`) with a `Scenarios` filter indexing all 10 realistic fault-injection scenarios.
+- Built `/scenarios` domain/certification catalog and `/scenarios/[scenarioId]` Interactive Incident Console (symptoms, telemetry clues, progressive hints, live fault-injected session start, CodeMirror 6 fix manifest editor, `xterm.js` cluster terminal, server-side `observed` vs `expected` assertion matrix, unlocked post-mortem, and strict offline `503` diagnostics).
+- Expanded Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA verification across `/scenarios` and `/scenarios/scn-dns-ndots-outage` (20/20 passing).

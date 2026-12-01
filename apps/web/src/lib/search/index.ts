@@ -1,4 +1,5 @@
 import { getAllLessons, TRACKS } from '#lib/data/curriculum.ts';
+import { SCENARIOS } from '#lib/data/scenarios.ts';
 import { SIMULATORS } from '#lib/sim/engines.ts';
 import type { SearchDocument } from '#lib/types/learning.ts';
 
@@ -15,6 +16,17 @@ export function buildSearchCorpus(): SearchDocument[] {
 			subtitle: `${sim.category} · ${sim.subtitle}`,
 			href: `/visuals/${sim.id}`,
 			keywords: [sim.trackCode, sim.category, sim.id, 'simulator', 'interactive']
+		});
+	}
+
+	for (const scn of SCENARIOS) {
+		docs.push({
+			id: `scenario:${scn.id}`,
+			kind: 'scenario',
+			title: scn.title,
+			subtitle: `Scenario (${scn.category} · ${scn.difficulty}) · ${scn.symptoms[0] ?? ''}`,
+			href: `/scenarios/${scn.id}`,
+			keywords: [scn.category, scn.difficulty, ...scn.certDomains, ...scn.symptoms]
 		});
 	}
 
