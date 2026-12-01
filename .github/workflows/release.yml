@@ -1,6 +1,9 @@
 name: Release — Standalone Multi-App Artifacts & Provenance
 
 on:
+  push:
+    tags:
+      - "v*"
   release:
     types: [published]
   workflow_dispatch:
@@ -40,7 +43,7 @@ jobs:
   publish-assets:
     name: Attach Standalone Artifacts to GitHub Release
     needs: build-release
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -74,4 +77,8 @@ jobs:
               done
             fi
           done
-          gh release upload "$RELEASE_TAG" release-upload/* --clobber
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" release-upload/* --clobber
+          else
+            gh release create "$RELEASE_TAG" release-upload/* --title "KEA $RELEASE_TAG" --generate-notes
+          fi

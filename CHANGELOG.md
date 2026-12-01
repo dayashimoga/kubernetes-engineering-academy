@@ -247,3 +247,8 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Published [docs/PRODUCTION_READINESS_REPORT.md](docs/PRODUCTION_READINESS_REPORT.md) documenting verified coverage, security/lab-isolation guarantees, WCAG 2.2 AA compliance, and multi-target build verification.
 - Completed final end-to-end regression (`validate:agents`, `validate:docs`, `validate:curriculum`, `validate:scenarios`, `validate:ci`, `test:scripts` 3/3, `check:web` 0 errors, `test:coverage` 50/50, Playwright E2E + axe-core 23/23, Go `-race -cover` 16/16 packages, `cargo test` 3/3, `build:target all`, and SHA-256 + SPDX SBOM manifest generation).
 - Synchronized `README.md`, `ROADMAP.md`, `PROJECT_STATUS.md`, and `TODO.md` marking Stages 1–12 `COMPLETED`.
+
+
+## [v0.1.0] — 2026-12-01 — Release Tag
+### Release
+- Enabled `v*` tag push trigger and automatic GitHub Release creation in `.github/workflows/release.yml` and published tag `v0.1.0`.
