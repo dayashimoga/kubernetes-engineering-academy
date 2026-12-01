@@ -8,7 +8,10 @@ describe('@kea/contracts curriculum validator', () => {
 		expect(res.errors).toEqual([]);
 		expect(res.valid).toBe(true);
 		expect(res.stats.tracks).toBe(11);
-		expect(res.stats.lessons).toBeGreaterThanOrEqual(13);
+		expect(res.stats.lessons).toBe(25);
+		for (const lesson of Object.values(bundle.lessons)) {
+			expect(lesson.checks?.length).toBeGreaterThanOrEqual(1);
+		}
 	});
 
 	it('detects lesson prerequisite cycles and missing prerequisites', () => {

@@ -2,8 +2,8 @@
 
 **Last Updated**: 2026-12-01  
 **Active Stage**: Stage 3 — Curriculum Engine  
-**Active Phase**: Phase 3 — Versioned Curriculum Schemas, Knowledge Graph & Comprehensive Content (`IN_PROGRESS`)  
-**Active Subphase**: `S3-P3-SP4` (`IN_PROGRESS`) — `S3-P3-SP3` (`COMPLETED`)  
+**Active Phase**: Phase 3 — `COMPLETED` (Awaiting user approval to begin Stage 4 → Phase 4)  
+**Active Subphase**: `S3-P3-SP4` (`COMPLETED`)  
 **License**: Apache-2.0 (`LICENSE`)  
 **GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
@@ -36,4 +36,4 @@
 | `S3-P3-SP1` | Versioned curriculum schemas (`packages/contracts`), `content/` loader & validator CLI | Curriculum + K8s + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `@kea/contracts`, `@kea/curriculum`, `validate-curriculum.mjs`, 15/15 Vitest, 0 check errors |
 | `S3-P3-SP2` | Interactive Knowledge Graph (`/graph`) with DAG inspection & cert filter | Visualization + Frontend | Medium | 90 min | 2026-12-01 | `COMPLETED` | `/graph` DAG canvas, topological solver, cert filter, accessible table, 18/18 Vitest |
 | `S3-P3-SP3` | Expand `T0`–`T5` curriculum & interactive Knowledge Checks | Curriculum + K8s + Frontend | Medium | 120 min | 2026-12-01 | `COMPLETED` | 20 validated lessons (`T0`–`T5` expanded), `KnowledgeCheck.svelte`, 18/18 Vitest |
-| `S3-P3-SP4` | Expand `T6`–`T10` curriculum, accuracy audit & Playwright E2E | Curriculum + K8s + Security + QA | Medium | 120 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |
+| `S3-P3-SP4` | Expand `T6`–`T10` curriculum, accuracy audit & Playwright E2E | Curriculum + K8s + Security + QA | Medium | 120 min | 2026-12-01 | `COMPLETED` | 25 lessons (`T0`–`T10`), all Knowledge Checks, `validate-curriculum` OK, 18/18 Vitest, 15/15 Playwright |

@@ -5,17 +5,9 @@
     "title": "Observability & SRE",
     "level": "Advanced",
     "summary": "Prometheus, OpenTelemetry, SLIs/SLOs, HPA/VPA/KEDA, PDBs, topology spread, incident triage & DR.",
-    "certDomains": [
-      "CKA",
-      "CKAD"
-    ],
-    "prerequisites": [
-      "t3-pods-workloads",
-      "t4-networking-dns"
-    ],
-    "lessonIds": [
-      "l8-hpa-pdb-resilience"
-    ]
+    "certDomains": ["CKA", "CKAD"],
+    "prerequisites": ["t3-pods-workloads", "t4-networking-dns"],
+    "lessonIds": ["l8-hpa-pdb-resilience", "l8-prometheus-otel-sli"]
   },
   "lessons": [
     {
@@ -25,23 +17,10 @@
       "subtitle": "SLI-driven autoscaling, stabilization windows, and disruption budgets.",
       "estimatedMinutes": 25,
       "kubernetesVersion": "v1.32",
-      "prerequisites": [
-        "l4-service-coredns-flow"
-      ],
-      "certDomains": [
-        "CKA",
-        "CKAD"
-      ],
-      "commands": [
-        "kubectl get hpa,pdb",
-        "kubectl top pods -A"
-      ],
-      "concepts": [
-        "autoscaling/v2",
-        "PodDisruptionBudget",
-        "TopologySpreadConstraints",
-        "SLI/SLO"
-      ],
+      "prerequisites": ["l4-service-coredns-flow"],
+      "certDomains": ["CKA", "CKAD"],
+      "commands": ["kubectl get hpa,pdb", "kubectl top pods -A"],
+      "concepts": ["autoscaling/v2", "PodDisruptionBudget", "TopologySpreadConstraints", "SLI/SLO"],
       "narrativeBlocks": [
         {
           "heading": "Scale Smoothly Without Thrashing",
@@ -56,77 +35,124 @@
         "title": "Metrics Pipeline → HPA Controller → Deployment Scale",
         "description": "Trace metric sampling through HPA stabilization and PDB protection.",
         "nodes": [
-          {
-            "id": "metrics",
-            "label": "Metrics Server / Prometheus",
-            "role": "CPU/Custom Metrics"
-          },
-          {
-            "id": "hpa",
-            "label": "HPA Controller",
-            "role": "15s Sync Loop"
-          },
-          {
-            "id": "pdb",
-            "label": "PDB Guard",
-            "role": "Protects minAvailable"
-          }
+          { "id": "metrics", "label": "Metrics Server / Prometheus", "role": "CPU/Custom Metrics" },
+          { "id": "hpa", "label": "HPA Controller", "role": "15s Sync Loop" },
+          { "id": "pdb", "label": "PDB Guard", "role": "Protects minAvailable" }
         ],
         "steps": [
-          {
-            "id": "s1",
-            "title": "1. Scrape Utilization",
-            "caption": "HPA fetches pod CPU utilization against spec.requests.",
-            "activeNodes": [
-              "metrics",
-              "hpa"
-            ]
-          },
-          {
-            "id": "s2",
-            "title": "2. Scale & Protect Availability",
-            "caption": "Deployment scales within min/max while PDB guards voluntary evictions.",
-            "activeNodes": [
-              "hpa",
-              "pdb"
-            ]
-          }
+          { "id": "s1", "title": "1. Scrape Utilization", "caption": "HPA fetches pod CPU utilization against spec.requests.", "activeNodes": ["metrics", "hpa"] },
+          { "id": "s2", "title": "2. Scale & Protect Availability", "caption": "Deployment scales within min/max while PDB guards voluntary evictions.", "activeNodes": ["hpa", "pdb"] }
         ]
       },
       "modes": {
         "guided": {
           "summary": "Understand why HPA Utilization requires CPU requests.",
-          "steps": [
-            "Inspect HPA formula and stabilizationWindowSeconds."
-          ],
-          "hints": [
-            "Missing resources.requests.cpu causes HPA status Unknown!"
-          ]
+          "steps": ["Inspect HPA formula and stabilizationWindowSeconds."],
+          "hints": ["Missing resources.requests.cpu causes HPA status Unknown!"]
         },
         "explore": {
           "summary": "Pair HPA with topologySpreadConstraints across zones.",
-          "steps": [
-            "Verify AZ resilience during node failures."
-          ],
-          "hints": [
-            "Combine maxSkew: 1 with ScheduleAnyway or DoNotSchedule deliberately."
-          ]
+          "steps": ["Verify AZ resilience during node failures."],
+          "hints": ["Combine maxSkew: 1 with ScheduleAnyway or DoNotSchedule deliberately."]
         },
         "challenge": {
           "summary": "HPA reports <unknown>/70% and refuses to scale.",
-          "steps": [
-            "Identify missing prerequisite on Pod template or metrics-server."
-          ],
-          "hints": [
-            "Check container resources.requests.cpu first."
-          ]
+          "steps": ["Identify missing prerequisite on Pod template or metrics-server."],
+          "hints": ["Check container resources.requests.cpu first."]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l8-hpa-1",
+          "prompt": "Why does an HPA targeting CPU averageUtilization: 70% report <unknown>/70% even when metrics-server is healthy?",
+          "options": [
+            "The Pod template is missing resources.requests.cpu",
+            "maxReplicas is too high",
+            "The Deployment has a PodDisruptionBudget",
+            "CoreDNS is scaled to 2"
+          ],
+          "correctIndex": 0,
+          "explanation": "CPU Utilization percentage is computed relative to resources.requests.cpu; without CPU requests, HPA cannot compute utilization."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Horizontal Pod Autoscaling",
           "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+        }
+      ]
+    },
+    {
+      "id": "l8-prometheus-otel-sli",
+      "trackId": "t8-observability-sre",
+      "title": "Prometheus Metrics, OpenTelemetry & Error Budgets",
+      "subtitle": "Instrument RED/USE signals, trace distributed hops, and alert on SLO burn rates.",
+      "estimatedMinutes": 24,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": ["l8-hpa-pdb-resilience"],
+      "certDomains": ["CKA", "CKAD"],
+      "commands": ["kubectl logs deploy/api --tail=100", "kubectl top nodes"],
+      "concepts": ["Prometheus", "OpenTelemetry", "Error Budget", "PodDisruptionBudget"],
+      "narrativeBlocks": [
+        {
+          "heading": "Alert on Symptoms (SLO Burn), Not Every Transient CPU Spike",
+          "body": "Combine Prometheus metrics, OpenTelemetry distributed traces, and structured JSON logs correlated by trace_id so SREs diagnose cascading latency without alert fatigue."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "pdb-availability.yaml",
+        "code": "apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: web-pdb\nspec:\n  minAvailable: \"50%\"\n  selector:\n    matchLabels:\n      app: web"
+      },
+      "diagram": {
+        "title": "Three Pillars of Cloud-Native Observability",
+        "description": "Correlate metrics, traces, and logs to isolate slow dependencies.",
+        "nodes": [
+          { "id": "metrics", "label": "Prometheus Metrics", "role": "SLO Error Budget Burn Alert" },
+          { "id": "traces", "label": "OTel Traces", "role": "Pinpoints Slow Span (DB / DNS)" },
+          { "id": "logs", "label": "Structured JSON Logs", "role": "Exact Error Stack via trace_id" }
+        ],
+        "steps": [
+          { "id": "s1", "title": "1. SLO Burn Alert Fires", "caption": "p99 latency breaches SLO threshold across checkout service.", "activeNodes": ["metrics"] },
+          { "id": "s2", "title": "2. Drill Into Trace & Logs", "caption": "Trace shows DNS/DB span spike; trace_id locates exact JSON log line.", "activeNodes": ["metrics", "traces", "logs"] }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Connect SRE SLIs/SLOs with Prometheus and OpenTelemetry.",
+          "steps": ["Distinguish voluntary vs involuntary disruptions in PDBs.", "Review trace_id log correlation."],
+          "hints": ["PDBs only protect against voluntary evictions (like kubectl drain), not hardware crashes."]
+        },
+        "explore": {
+          "summary": "Explore RED (Rate, Errors, Duration) vs USE (Utilization, Saturation, Errors).",
+          "steps": ["Map RED to user-facing Services and USE to Kubernetes nodes/cgroups."],
+          "hints": ["Keep Prometheus label cardinality bounded—never put user_id in metric labels!"]
+        },
+        "challenge": {
+          "summary": "Prometheus memory explodes after deploying a new HTTP metric.",
+          "steps": ["Identify high-cardinality label anti-patterns (e.g., raw URL paths with IDs or request_id)."],
+          "hints": ["Normalize route templates (/users/{id}) before exporting Prometheus labels."]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l8-obs-1",
+          "prompt": "Which type of Pod disruption does a PodDisruptionBudget (PDB) guard against?",
+          "options": [
+            "Kernel panic or sudden node power loss",
+            "Voluntary disruptions such as kubectl drain and cluster autoscaler scale-down",
+            "OOMKilled containers",
+            "Expired TLS certificates"
+          ],
+          "correctIndex": 1,
+          "explanation": "PDBs constrain the Eviction API during voluntary disruptions (drain, upgrades); involuntary hardware failures cannot be blocked by a PDB."
+        }
+      ],
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "Disruptions & PodDisruptionBudgets",
+          "url": "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/"
         }
       ]
     }

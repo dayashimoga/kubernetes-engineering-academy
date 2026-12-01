@@ -120,7 +120,7 @@
       "code": "T6",
       "title": "Cluster Administration & GitOps",
       "level": "Intermediate",
-      "summary": "kubeadm lifecycle, cordon/drain, etcd backup/restore, TLS CSRs, Helm v3, Kustomize, GitOps.",
+      "summary": "kubeadm lifecycle, cordon/drain, etcd backup/restore, TLS CSRs, Helm v3, Kustomize, GitOps, and CI/CD.",
       "certDomains": [
         "CKA",
         "KCNA"
@@ -130,7 +130,8 @@
         "t5-storage-stateful"
       ],
       "lessonIds": [
-        "l6-etcd-drain-upgrades"
+        "l6-etcd-drain-upgrades",
+        "l6-helm-gitops-cicd"
       ]
     },
     {
@@ -149,7 +150,8 @@
         "t6-cluster-admin"
       ],
       "lessonIds": [
-        "l7-rbac-pss-restricted"
+        "l7-rbac-pss-restricted",
+        "l7-supply-chain-admission"
       ]
     },
     {
@@ -167,7 +169,8 @@
         "t4-networking-dns"
       ],
       "lessonIds": [
-        "l8-hpa-pdb-resilience"
+        "l8-hpa-pdb-resilience",
+        "l8-prometheus-otel-sli"
       ]
     },
     {
@@ -175,7 +178,7 @@
       "code": "T9",
       "title": "Extensibility, Operators & Platform Eng",
       "level": "Expert",
-      "summary": "CRDs, OpenAPI schema validation, controller-runtime workqueues, admission webhooks, IDPs.",
+      "summary": "CRDs, OpenAPI schema validation, controller-runtime workqueues, admission webhooks, and IDPs.",
       "certDomains": [
         "CKA"
       ],
@@ -184,7 +187,8 @@
         "t7-security-hardening"
       ],
       "lessonIds": [
-        "l9-crd-operator-loop"
+        "l9-crd-operator-loop",
+        "l9-webhooks-idp-platform"
       ]
     },
     {
@@ -192,7 +196,7 @@
       "code": "T10",
       "title": "Multi-Cluster, Hybrid, Edge & Internals",
       "level": "Expert",
-      "summary": "Managed K8s, multi-cluster DR/DNS, edge k3s, API watch/informer caches, scheduler tuning.",
+      "summary": "Managed K8s, multi-cluster DR/DNS, edge k3s, API watch/informer caches, and performance tuning.",
       "certDomains": [
         "CKA",
         "CKS"
@@ -202,7 +206,8 @@
         "t9-operators-platform"
       ],
       "lessonIds": [
-        "l10-multicluster-informers"
+        "l10-multicluster-informers",
+        "l10-edge-hybrid-cloud"
       ]
     }
   ],
@@ -2239,7 +2244,7 @@
       "id": "l6-etcd-drain-upgrades",
       "trackId": "t6-cluster-admin",
       "title": "Node Maintenance, etcd Backup & Cluster Upgrades",
-      "subtitle": "Safe cordon/drain, etcdctl snapshots, version skew, Helm & Kustomize.",
+      "subtitle": "Safe cordon/drain, etcdctl snapshots, version skew, and control-plane upgrade ordering.",
       "estimatedMinutes": 30,
       "kubernetesVersion": "v1.32",
       "prerequisites": [
@@ -2258,7 +2263,7 @@
         "cordon/drain",
         "etcd snapshot",
         "Version Skew",
-        "Helm & Kustomize"
+        "kubeadm upgrade"
       ],
       "narrativeBlocks": [
         {
@@ -2348,11 +2353,153 @@
           ]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l6-upg-1",
+          "prompt": "Which component must ALWAYS be upgraded first during a Kubernetes minor version upgrade?",
+          "options": [
+            "kubelet on worker nodes",
+            "kube-apiserver",
+            "CoreDNS",
+            "kube-proxy"
+          ],
+          "correctIndex": 1,
+          "explanation": "Kubernetes version skew policy mandates kube-apiserver is at least as new as controllers, scheduler, and kubelets."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Upgrading kubeadm clusters",
           "url": "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/"
+        }
+      ]
+    },
+    "l6-helm-gitops-cicd": {
+      "id": "l6-helm-gitops-cicd",
+      "trackId": "t6-cluster-admin",
+      "title": "Helm v3, Kustomize & GitOps Reconciliation",
+      "subtitle": "Declarative release packaging, drift detection, and CI/CD promotion with Argo CD / Flux.",
+      "estimatedMinutes": 25,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l6-etcd-drain-upgrades"
+      ],
+      "certDomains": [
+        "CKAD",
+        "KCNA"
+      ],
+      "commands": [
+        "helm template web ./chart -f prod.yaml",
+        "helm upgrade --install web ./chart --atomic"
+      ],
+      "concepts": [
+        "Helm v3",
+        "Kustomize",
+        "GitOps",
+        "Drift Reconciliation"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Pull-Based GitOps Eliminates CI Cluster-Admin Tokens",
+          "body": "Instead of giving CI runners direct cluster-admin credentials to run kubectl apply, CI builds and signs immutable artifacts and opens a Git PR; an in-cluster GitOps controller (Argo CD or Flux) pulls signed manifests and reconciles drift continuously."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "gitops-application.yaml",
+        "code": "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: academy-prod\n  namespace: argocd\nspec:\n  project: default\n  source:\n    repoURL: https://github.com/dayashimoga/kubernetes-engineering-academy.git\n    targetRevision: main\n    path: deploy/overlays/prod\n  destination:\n    server: https://kubernetes.default.svc\n    namespace: academy\n  syncPolicy:\n    automated:\n      prune: true\n      selfHeal: true"
+      },
+      "diagram": {
+        "title": "CI Build/Sign → Git Repo → In-Cluster GitOps Controller",
+        "description": "Separate untrusted build pipelines from cluster mutation credentials.",
+        "nodes": [
+          {
+            "id": "ci",
+            "label": "CI Pipeline",
+            "role": "Build, Test, Sign Image & Update Git Tag"
+          },
+          {
+            "id": "git",
+            "label": "Git Repository",
+            "role": "Auditable Desired State"
+          },
+          {
+            "id": "gitops",
+            "label": "GitOps Controller",
+            "role": "Detects Drift & Syncs Cluster"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. CI Pushes Digest Update",
+            "caption": "CI never holds kubeconfig; it updates image digest in Git.",
+            "activeNodes": [
+              "ci",
+              "git"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Pull & Reconcile Drift",
+            "caption": "GitOps controller compares Git state with live cluster and self-heals drift.",
+            "activeNodes": [
+              "git",
+              "gitops"
+            ],
+            "yamlHighlight": "selfHeal: true"
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Compare Helm templating, Kustomize overlays, and GitOps pull loops.",
+          "steps": [
+            "Inspect prune: true and selfHeal: true semantics.",
+            "Contrast push CI vs pull GitOps security."
+          ],
+          "hints": [
+            "Use immutable image digests rather than :latest tags in GitOps manifests."
+          ]
+        },
+        "explore": {
+          "summary": "Inspect Helm --atomic rollback behavior on failed readiness.",
+          "steps": [
+            "Trace how Helm stores release state in Secrets inside the target namespace."
+          ],
+          "hints": [
+            "Always use helm diff / helm template in CI before applying."
+          ]
+        },
+        "challenge": {
+          "summary": "Manual kubectl edit fixes an urgent issue, then reverts 3 minutes later.",
+          "steps": [
+            "Identify why the manual cluster edit disappeared."
+          ],
+          "hints": [
+            "GitOps selfHeal: true continuously overwrites out-of-band manual changes to match Git."
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l6-gitops-1",
+          "prompt": "What is the primary security advantage of pull-based GitOps over push-based CI kubectl apply?",
+          "options": [
+            "GitOps skips RBAC checks",
+            "External CI runners do not require direct cluster-admin kubeconfig credentials",
+            "GitOps disables NetworkPolicies",
+            "Helm charts do not need versions"
+          ],
+          "correctIndex": 1,
+          "explanation": "Pull-based GitOps keeps cluster credentials inside the cluster; CI only needs permission to commit/open PRs in Git."
+        }
+      ],
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Declarative Management with Kustomize",
+          "url": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/"
         }
       ]
     },
@@ -2469,11 +2616,153 @@
           ]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l7-pss-1",
+          "prompt": "Which securityContext setting is required for a container to pass the Kubernetes 'restricted' Pod Security Standard?",
+          "options": [
+            "privileged: true",
+            "allowPrivilegeEscalation: false and capabilities.drop: [\"ALL\"]",
+            "hostNetwork: true",
+            "runAsUser: 0"
+          ],
+          "correctIndex": 1,
+          "explanation": "The restricted PSS profile mandates runAsNonRoot, allowPrivilegeEscalation: false, seccompProfile RuntimeDefault/Localhost, and dropping ALL capabilities."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Pod Security Standards",
           "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+        }
+      ]
+    },
+    "l7-supply-chain-admission": {
+      "id": "l7-supply-chain-admission",
+      "trackId": "t7-security-hardening",
+      "title": "Supply-Chain Security, Admission Policies & KMS Encryption",
+      "subtitle": "Image digests, SBOM/Cosign verification, ValidatingAdmissionPolicy CEL, and etcd KMSv2.",
+      "estimatedMinutes": 26,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l7-rbac-pss-restricted"
+      ],
+      "certDomains": [
+        "KCSA",
+        "CKS"
+      ],
+      "commands": [
+        "kubectl get validatingadmissionpolicy,validatingadmissionpolicybinding",
+        "kubectl get secrets -A"
+      ],
+      "concepts": [
+        "ValidatingAdmissionPolicy",
+        "CEL",
+        "KMS v2",
+        "Image Digest Pinning"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Secrets in etcd Are Base64-Encoded Unless KMS Encryption Is Enabled",
+          "body": "Enable EncryptionConfiguration with KMS v2 so Secrets written to etcd are envelope-encrypted at rest, and enforce ValidatingAdmissionPolicy CEL rules to reject mutable :latest image tags."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "validating-admission-policy.yaml",
+        "code": "apiVersion: admissionregistration.k8s.io/v1\nkind: ValidatingAdmissionPolicy\nmetadata:\n  name: disallow-latest-tag\nspec:\n  failurePolicy: Fail\n  matchConstraints:\n    resourceRules:\n      - apiGroups: [\"\"]\n        apiVersions: [\"v1\"]\n        operations: [\"CREATE\", \"UPDATE\"]\n        resources: [\"pods\"]\n  validations:\n    - expression: \"object.spec.containers.all(c, !c.image.endsWith(':latest'))\"\n      message: \"Container images must use pinned version tags or sha256 digests.\""
+      },
+      "diagram": {
+        "title": "Supply Chain & In-Cluster CEL Admission Gate",
+        "description": "Verify image provenance before build artifacts pass API admission.",
+        "nodes": [
+          {
+            "id": "build",
+            "label": "Signed OCI + SBOM",
+            "role": "sha256 Digest + Provenance"
+          },
+          {
+            "id": "cel",
+            "label": "ValidatingAdmissionPolicy",
+            "role": "In-Process CEL Evaluation"
+          },
+          {
+            "id": "kms",
+            "label": "KMS v2 Encryption",
+            "role": "Encrypts Secrets in etcd"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Reject Unpinned Tags",
+            "caption": "In-process CEL policy blocks :latest without external webhook latency.",
+            "activeNodes": [
+              "build",
+              "cel"
+            ],
+            "yamlHighlight": "validations"
+          },
+          {
+            "id": "s2",
+            "title": "2. Encrypt State at Rest",
+            "caption": "API Server encrypts Secret payloads via KMS v2 before persisting to etcd.",
+            "activeNodes": [
+              "cel",
+              "kms"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Enforce policy natively with ValidatingAdmissionPolicy CEL.",
+          "steps": [
+            "Inspect failurePolicy: Fail vs Ignore.",
+            "Check KMS v2 role in etcd security."
+          ],
+          "hints": [
+            "Native ValidatingAdmissionPolicy removes webhook availability SPOFs for common policies."
+          ]
+        },
+        "explore": {
+          "summary": "Compare image tags vs immutable sha256 digests.",
+          "steps": [
+            "Examine why mutable tags break reproducible security audits."
+          ],
+          "hints": [
+            "Pin images with image@sha256:... for cryptographic immutability."
+          ]
+        },
+        "challenge": {
+          "summary": "An attacker compromises a registry tag :v1 without changing the deployment YAML.",
+          "steps": [
+            "Identify how digest pinning and admission verification prevent silent tampering."
+          ],
+          "hints": [
+            "Use immutable sha256 digests combined with signature verification."
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l7-sup-1",
+          "prompt": "How are Kubernetes Secrets protected inside etcd by default if no EncryptionConfiguration is configured?",
+          "options": [
+            "Encrypted with AES-256-GCM automatically",
+            "Stored unencrypted (base64-encoded only) inside etcd",
+            "Hashed with bcrypt",
+            "Stored only in browser IndexedDB"
+          ],
+          "correctIndex": 1,
+          "explanation": "Base64 is encoding, not encryption; EncryptionConfiguration (ideally KMS v2) must be configured on kube-apiserver to encrypt Secrets at rest in etcd."
+        }
+      ],
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Validating Admission Policy",
+          "url": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
         }
       ]
     },
@@ -2581,11 +2870,152 @@
           ]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l8-hpa-1",
+          "prompt": "Why does an HPA targeting CPU averageUtilization: 70% report <unknown>/70% even when metrics-server is healthy?",
+          "options": [
+            "The Pod template is missing resources.requests.cpu",
+            "maxReplicas is too high",
+            "The Deployment has a PodDisruptionBudget",
+            "CoreDNS is scaled to 2"
+          ],
+          "correctIndex": 0,
+          "explanation": "CPU Utilization percentage is computed relative to resources.requests.cpu; without CPU requests, HPA cannot compute utilization."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Horizontal Pod Autoscaling",
           "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+        }
+      ]
+    },
+    "l8-prometheus-otel-sli": {
+      "id": "l8-prometheus-otel-sli",
+      "trackId": "t8-observability-sre",
+      "title": "Prometheus Metrics, OpenTelemetry & Error Budgets",
+      "subtitle": "Instrument RED/USE signals, trace distributed hops, and alert on SLO burn rates.",
+      "estimatedMinutes": 24,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l8-hpa-pdb-resilience"
+      ],
+      "certDomains": [
+        "CKA",
+        "CKAD"
+      ],
+      "commands": [
+        "kubectl logs deploy/api --tail=100",
+        "kubectl top nodes"
+      ],
+      "concepts": [
+        "Prometheus",
+        "OpenTelemetry",
+        "Error Budget",
+        "PodDisruptionBudget"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Alert on Symptoms (SLO Burn), Not Every Transient CPU Spike",
+          "body": "Combine Prometheus metrics, OpenTelemetry distributed traces, and structured JSON logs correlated by trace_id so SREs diagnose cascading latency without alert fatigue."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "pdb-availability.yaml",
+        "code": "apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: web-pdb\nspec:\n  minAvailable: \"50%\"\n  selector:\n    matchLabels:\n      app: web"
+      },
+      "diagram": {
+        "title": "Three Pillars of Cloud-Native Observability",
+        "description": "Correlate metrics, traces, and logs to isolate slow dependencies.",
+        "nodes": [
+          {
+            "id": "metrics",
+            "label": "Prometheus Metrics",
+            "role": "SLO Error Budget Burn Alert"
+          },
+          {
+            "id": "traces",
+            "label": "OTel Traces",
+            "role": "Pinpoints Slow Span (DB / DNS)"
+          },
+          {
+            "id": "logs",
+            "label": "Structured JSON Logs",
+            "role": "Exact Error Stack via trace_id"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. SLO Burn Alert Fires",
+            "caption": "p99 latency breaches SLO threshold across checkout service.",
+            "activeNodes": [
+              "metrics"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Drill Into Trace & Logs",
+            "caption": "Trace shows DNS/DB span spike; trace_id locates exact JSON log line.",
+            "activeNodes": [
+              "metrics",
+              "traces",
+              "logs"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Connect SRE SLIs/SLOs with Prometheus and OpenTelemetry.",
+          "steps": [
+            "Distinguish voluntary vs involuntary disruptions in PDBs.",
+            "Review trace_id log correlation."
+          ],
+          "hints": [
+            "PDBs only protect against voluntary evictions (like kubectl drain), not hardware crashes."
+          ]
+        },
+        "explore": {
+          "summary": "Explore RED (Rate, Errors, Duration) vs USE (Utilization, Saturation, Errors).",
+          "steps": [
+            "Map RED to user-facing Services and USE to Kubernetes nodes/cgroups."
+          ],
+          "hints": [
+            "Keep Prometheus label cardinality bounded—never put user_id in metric labels!"
+          ]
+        },
+        "challenge": {
+          "summary": "Prometheus memory explodes after deploying a new HTTP metric.",
+          "steps": [
+            "Identify high-cardinality label anti-patterns (e.g., raw URL paths with IDs or request_id)."
+          ],
+          "hints": [
+            "Normalize route templates (/users/{id}) before exporting Prometheus labels."
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l8-obs-1",
+          "prompt": "Which type of Pod disruption does a PodDisruptionBudget (PDB) guard against?",
+          "options": [
+            "Kernel panic or sudden node power loss",
+            "Voluntary disruptions such as kubectl drain and cluster autoscaler scale-down",
+            "OOMKilled containers",
+            "Expired TLS certificates"
+          ],
+          "correctIndex": 1,
+          "explanation": "PDBs constrain the Eviction API during voluntary disruptions (drain, upgrades); involuntary hardware failures cannot be blocked by a PDB."
+        }
+      ],
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "Disruptions & PodDisruptionBudgets",
+          "url": "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/"
         }
       ]
     },
@@ -2620,7 +3050,7 @@
       ],
       "yamlSnippet": {
         "filename": "crd-snippet.yaml",
-        "code": "apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: databases.platform.kea.dev\nspec:\n  group: platform.kea.dev\n  names:\n    kind: Database\n    plural: databases\n  scope: Namespaced\n  versions:\n    - name: v1alpha1\n      served: true\n      storage: true\n      subresources:\n        status: {}"
+        "code": "apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: databases.platform.kea.dev\nspec:\n  group: platform.kea.dev\n  names:\n    kind: Database\n    plural: databases\n  scope: Namespaced\n  versions:\n    - name: v1alpha1\n      served: true\n      storage: true\n      subresources:\n        status: {}\n      schema:\n        openAPIV3Schema:\n          type: object"
       },
       "diagram": {
         "title": "Informer Cache → Workqueue → Reconcile(ctx, req)",
@@ -2692,11 +3122,149 @@
           ]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l9-crd-1",
+          "prompt": "Why does a Kubernetes object stay stuck in 'Terminating' when its managing Operator has been deleted?",
+          "options": [
+            "etcd ran out of disk space",
+            "An active entry in metadata.finalizers is waiting for the deleted Operator to run cleanup and remove it",
+            "CoreDNS cached the object",
+            "status subresource is disabled"
+          ],
+          "correctIndex": 1,
+          "explanation": "Kubernetes refuses final deletion of any resource whose metadata.finalizers list is non-empty until the controller completes cleanup and removes its finalizer."
+        }
+      ],
       "hasRealLab": false,
       "officialRefs": [
         {
           "label": "Custom Resources",
           "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/"
+        }
+      ]
+    },
+    "l9-webhooks-idp-platform": {
+      "id": "l9-webhooks-idp-platform",
+      "trackId": "t9-operators-platform",
+      "title": "Admission Webhooks & Internal Developer Platforms",
+      "subtitle": "Mutating vs Validating webhook ordering, failurePolicy risks, and Golden Paths.",
+      "estimatedMinutes": 25,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l9-crd-operator-loop"
+      ],
+      "certDomains": [
+        "CKA"
+      ],
+      "commands": [
+        "kubectl get mutatingwebhookconfigurations,validatingwebhookconfigurations"
+      ],
+      "concepts": [
+        "MutatingAdmissionWebhook",
+        "ValidatingAdmissionWebhook",
+        "namespaceSelector",
+        "IDP"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Protect kube-system When Deploying Admission Webhooks",
+          "body": "A broken webhook with failurePolicy: Fail and no namespaceSelector exclusion can lock out kube-system control-plane Pods and prevent the webhook's own Deployment from recovering."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "validating-webhook.yaml",
+        "code": "apiVersion: admissionregistration.k8s.io/v1\nkind: ValidatingWebhookConfiguration\nmetadata:\n  name: platform-guardrails\nwebhooks:\n  - name: guard.platform.kea.dev\n    admissionReviewVersions: [\"v1\"]\n    sideEffects: None\n    failurePolicy: Fail\n    namespaceSelector:\n      matchExpressions:\n        - key: kubernetes.io/metadata.name\n          operator: NotIn\n          values: [\"kube-system\"]\n    clientConfig:\n      service:\n        name: guardrail-webhook\n        namespace: platform-system\n        path: /validate"
+      },
+      "diagram": {
+        "title": "API Server Admission Pipeline Order",
+        "description": "Mutating webhooks run first (may reinvoke), followed by schema validation and Validating webhooks.",
+        "nodes": [
+          {
+            "id": "mut",
+            "label": "1. Mutating Admission",
+            "role": "Injects defaults / sidecars"
+          },
+          {
+            "id": "schema",
+            "label": "2. OpenAPI Schema",
+            "role": "Validates mutated object"
+          },
+          {
+            "id": "val",
+            "label": "3. Validating Admission",
+            "role": "Final Allow/Deny gate"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Mutate Incoming Request",
+            "caption": "Mutating webhooks patch defaults before schema validation.",
+            "activeNodes": [
+              "mut"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Validate Final Object",
+            "caption": "Schema and validating webhooks inspect the post-mutation payload.",
+            "activeNodes": [
+              "schema",
+              "val"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Design safe admission webhooks and platform abstractions.",
+          "steps": [
+            "Verify Mutating -> Schema -> Validating order.",
+            "Exclude kube-system via namespaceSelector."
+          ],
+          "hints": [
+            "Prefer CEL ValidatingAdmissionPolicy when no external network lookup is needed."
+          ]
+        },
+        "explore": {
+          "summary": "Design an Internal Developer Platform Golden Path.",
+          "steps": [
+            "Map app-developer high-level CRDs to hardened Deployments, Services, PDBs, and NetworkPolicies."
+          ],
+          "hints": [
+            "Good IDPs make the secure path the easiest path."
+          ]
+        },
+        "challenge": {
+          "summary": "After a webhook Pod crashes, even kube-system pods cannot restart across the cluster.",
+          "steps": [
+            "Identify the missing safeguard on the ValidatingWebhookConfiguration."
+          ],
+          "hints": [
+            "Always exclude kube-system and the webhook's own namespace with namespaceSelector."
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l9-wh-1",
+          "prompt": "In the Kubernetes API request admission pipeline, which phase executes first?",
+          "options": [
+            "ValidatingAdmissionWebhooks",
+            "MutatingAdmissionWebhooks",
+            "Writing to etcd",
+            "kube-scheduler binding"
+          ],
+          "correctIndex": 1,
+          "explanation": "Mutating admission runs before OpenAPI schema validation and Validating admission so all mutations are validated before persistence."
+        }
+      ],
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "Dynamic Admission Control",
+          "url": "https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/"
         }
       ]
     },
@@ -2723,7 +3291,7 @@
         "Multi-Cluster DR",
         "API Priority & Fairness",
         "Watch Cache",
-        "Edge k3s"
+        "Blast Radius"
       ],
       "narrativeBlocks": [
         {
@@ -2806,11 +3374,152 @@
           ]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l10-mc-1",
+          "prompt": "Why should a single etcd Raft cluster NOT be stretched across regions with >50ms WAN RTT?",
+          "options": [
+            "etcd only runs on ARM64 CPUs",
+            "Cross-WAN latency causes Raft leader election instability, degraded write throughput, and regional blast-radius coupling",
+            "Kubernetes forbids more than 1 region per Git repo",
+            "Ingress controllers cannot use TLS across regions"
+          ],
+          "correctIndex": 1,
+          "explanation": "Raft consensus requires low-latency RTT for heartbeats and commit quorums; cross-WAN stretching makes clusters brittle and couples failure domains."
+        }
+      ],
       "hasRealLab": false,
       "officialRefs": [
         {
           "label": "API Priority and Fairness",
           "url": "https://kubernetes.io/docs/concepts/cluster-administration/flow-control/"
+        }
+      ]
+    },
+    "l10-edge-hybrid-cloud": {
+      "id": "l10-edge-hybrid-cloud",
+      "trackId": "t10-multicluster-internals",
+      "title": "Managed Cloud, Hybrid & Edge (k3s) Enterprise Architectures",
+      "subtitle": "Control-plane responsibility splits (EKS/GKE/AKS), air-gapped edge registries, and fleet GitOps.",
+      "estimatedMinutes": 26,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l10-multicluster-informers"
+      ],
+      "certDomains": [
+        "CKA",
+        "CKS"
+      ],
+      "commands": [
+        "kubectl get nodes -o wide",
+        "kubectl cluster-info"
+      ],
+      "concepts": [
+        "Managed Control Plane",
+        "Edge k3s",
+        "Hybrid Mesh",
+        "Fleet GitOps"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Right-Sizing Control Planes from Hyperscale Cloud to Edge Sites",
+          "body": "In managed cloud Kubernetes, cloud providers operate the control plane while your team owns worker security, IAM-to-ServiceAccount federation (IRSA/Workload Identity), network policies, and upgrades. At the edge, lightweight distributions (k3s) run disconnected with local image caches."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "workload-identity-sa.yaml",
+        "code": "apiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: billing-exporter\n  annotations:\n    iam.gke.io/gcp-service-account: billing@prod-project.iam.gserviceaccount.com"
+      },
+      "diagram": {
+        "title": "Cloud Hub Control + Autonomous Edge Clusters",
+        "description": "Edge sites continue operating autonomously even when WAN links disconnect.",
+        "nodes": [
+          {
+            "id": "hub",
+            "label": "Central Fleet GitOps Hub",
+            "role": "Signs & Publishes Desired State"
+          },
+          {
+            "id": "cloud",
+            "label": "Managed Cloud Cluster",
+            "role": "Workload Identity + Autoscaling"
+          },
+          {
+            "id": "edge",
+            "label": "Edge k3s Cluster",
+            "role": "Local Registry Cache + Autonomous Operation"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Fleet Pull Sync",
+            "caption": "Cloud and edge clusters pull signed manifests independently.",
+            "activeNodes": [
+              "hub",
+              "cloud",
+              "edge"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. WAN Disconnect Resilience",
+            "caption": "Edge k3s continues running local Pods with cached OCI images during WAN loss.",
+            "activeNodes": [
+              "edge"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Compare cloud shared responsibility with autonomous edge operation.",
+          "steps": [
+            "Replace static cloud IAM keys with OIDC Workload Identity / IRSA.",
+            "Verify offline edge image caching."
+          ],
+          "hints": [
+            "Never embed long-lived cloud provider access keys inside Kubernetes Secrets when OIDC federation is available."
+          ]
+        },
+        "explore": {
+          "summary": "Evaluate single large cluster vs fleet of smaller blast-radius clusters.",
+          "steps": [
+            "Assess team tenancy boundaries, upgrade risk, and CNI IP exhaustion."
+          ],
+          "hints": [
+            "Remember: Kubernetes Namespaces are soft administrative boundaries, not hard untrusted multi-tenant security sandboxes."
+          ]
+        },
+        "challenge": {
+          "summary": "Retail store edge clusters fail to restart Pods during a 2-hour WAN outage.",
+          "steps": [
+            "Inspect imagePullPolicy and local mirror registry configuration."
+          ],
+          "hints": [
+            "Pair pinned digests with a local pull-through registry mirror and imagePullPolicy: IfNotPresent."
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l10-edge-1",
+          "prompt": "Why should Pods authenticate to cloud provider APIs via Workload Identity / IRSA rather than static Secret access keys?",
+          "options": [
+            "Static keys cannot be mounted in Volumes",
+            "OIDC federation issues short-lived, auto-rotated scoped credentials bound to a specific ServiceAccount with zero static keys to leak",
+            "Workload Identity disables RBAC",
+            "IRSA compresses container images"
+          ],
+          "correctIndex": 1,
+          "explanation": "Short-lived OIDC token exchange eliminates static cloud credentials inside Secrets and limits blast radius to the specific ServiceAccount."
+        }
+      ],
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "ServiceAccount Token Volume Projection",
+          "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#serviceaccount-token-volume-projection"
         }
       ]
     }

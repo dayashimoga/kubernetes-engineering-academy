@@ -5,18 +5,9 @@
     "title": "Security & Hardening",
     "level": "Advanced",
     "summary": "RBAC least privilege, Pod Security Standards (restricted), Secrets/KMS, supply chain & admission.",
-    "certDomains": [
-      "KCSA",
-      "CKS",
-      "CKAD"
-    ],
-    "prerequisites": [
-      "t4-networking-dns",
-      "t6-cluster-admin"
-    ],
-    "lessonIds": [
-      "l7-rbac-pss-restricted"
-    ]
+    "certDomains": ["KCSA", "CKS", "CKAD"],
+    "prerequisites": ["t4-networking-dns", "t6-cluster-admin"],
+    "lessonIds": ["l7-rbac-pss-restricted", "l7-supply-chain-admission"]
   },
   "lessons": [
     {
@@ -26,23 +17,10 @@
       "subtitle": "Scoped Roles, ServiceAccount token hygiene, and PSS restricted enforcement.",
       "estimatedMinutes": 25,
       "kubernetesVersion": "v1.32",
-      "prerequisites": [
-        "l6-etcd-drain-upgrades"
-      ],
-      "certDomains": [
-        "KCSA",
-        "CKS",
-        "CKAD"
-      ],
-      "commands": [
-        "kubectl auth can-i list pods --as=system:serviceaccount:app:reader -n app"
-      ],
-      "concepts": [
-        "RBAC",
-        "Pod Security Standards",
-        "seccompProfile",
-        "Least Privilege"
-      ],
+      "prerequisites": ["l6-etcd-drain-upgrades"],
+      "certDomains": ["KCSA", "CKS", "CKAD"],
+      "commands": ["kubectl auth can-i list pods --as=system:serviceaccount:app:reader -n app"],
+      "concepts": ["RBAC", "Pod Security Standards", "seccompProfile", "Least Privilege"],
       "narrativeBlocks": [
         {
           "heading": "Defense in Depth Beyond Namespaces",
@@ -57,86 +35,125 @@
         "title": "API AuthN → RBAC AuthZ → Pod Security Admission",
         "description": "Evaluate how every Pod creation passes identity, RBAC, and PSS restricted gates.",
         "nodes": [
-          {
-            "id": "authn",
-            "label": "AuthN",
-            "role": "OIDC / SA Token"
-          },
-          {
-            "id": "rbac",
-            "label": "RBAC AuthZ",
-            "role": "Role + RoleBinding"
-          },
-          {
-            "id": "psa",
-            "label": "Pod Security Admission",
-            "role": "Enforces restricted profile"
-          }
+          { "id": "authn", "label": "AuthN", "role": "OIDC / SA Token" },
+          { "id": "rbac", "label": "RBAC AuthZ", "role": "Role + RoleBinding" },
+          { "id": "psa", "label": "Pod Security Admission", "role": "Enforces restricted profile" }
         ],
         "steps": [
-          {
-            "id": "s1",
-            "title": "1. Authenticate Caller",
-            "caption": "API Server verifies client cert or bound ServiceAccount JWT.",
-            "activeNodes": [
-              "authn"
-            ]
-          },
-          {
-            "id": "s2",
-            "title": "2. Check RBAC Verbs",
-            "caption": "Verify Role grants create pods in target namespace.",
-            "activeNodes": [
-              "authn",
-              "rbac"
-            ]
-          },
-          {
-            "id": "s3",
-            "title": "3. Enforce PSS Restricted",
-            "caption": "Admission rejects privileged, root, or missing drop ALL.",
-            "activeNodes": [
-              "rbac",
-              "psa"
-            ],
-            "yamlHighlight": "capabilities.drop"
-          }
+          { "id": "s1", "title": "1. Authenticate Caller", "caption": "API Server verifies client cert or bound ServiceAccount JWT.", "activeNodes": ["authn"] },
+          { "id": "s2", "title": "2. Check RBAC Verbs", "caption": "Verify Role grants create pods in target namespace.", "activeNodes": ["authn", "rbac"] },
+          { "id": "s3", "title": "3. Enforce PSS Restricted", "caption": "Admission rejects privileged, root, or missing drop ALL.", "activeNodes": ["rbac", "psa"], "yamlHighlight": "capabilities.drop" }
         ]
       },
       "modes": {
         "guided": {
           "summary": "Audit a Pod manifest against PSS restricted.",
-          "steps": [
-            "Check runAsNonRoot, allowPrivilegeEscalation: false, drop: [\"ALL\"], RuntimeDefault seccomp."
-          ],
-          "hints": [
-            "Set automountServiceAccountToken: false when the Pod does not call the Kubernetes API."
-          ]
+          "steps": ["Check runAsNonRoot, allowPrivilegeEscalation: false, drop: [\"ALL\"], RuntimeDefault seccomp."],
+          "hints": ["Set automountServiceAccountToken: false when the Pod does not call the Kubernetes API."]
         },
         "explore": {
           "summary": "Test Role vs ClusterRole scoping mentally.",
-          "steps": [
-            "Verify why RoleBinding + ClusterRole scopes permissions to one namespace."
-          ],
-          "hints": [
-            "Avoid ClusterRoleBindings for app workloads."
-          ]
+          "steps": ["Verify why RoleBinding + ClusterRole scopes permissions to one namespace."],
+          "hints": ["Avoid ClusterRoleBindings for app workloads."]
         },
         "challenge": {
           "summary": "Fix a Pod rejected by pod-security.kubernetes.io/enforce=restricted.",
-          "steps": [
-            "Add missing securityContext fields without granting extra privileges."
-          ],
-          "hints": [
-            "Check both pod-level and container-level securityContext requirements."
-          ]
+          "steps": ["Add missing securityContext fields without granting extra privileges."],
+          "hints": ["Check both pod-level and container-level securityContext requirements."]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l7-pss-1",
+          "prompt": "Which securityContext setting is required for a container to pass the Kubernetes 'restricted' Pod Security Standard?",
+          "options": [
+            "privileged: true",
+            "allowPrivilegeEscalation: false and capabilities.drop: [\"ALL\"]",
+            "hostNetwork: true",
+            "runAsUser: 0"
+          ],
+          "correctIndex": 1,
+          "explanation": "The restricted PSS profile mandates runAsNonRoot, allowPrivilegeEscalation: false, seccompProfile RuntimeDefault/Localhost, and dropping ALL capabilities."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Pod Security Standards",
           "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+        }
+      ]
+    },
+    {
+      "id": "l7-supply-chain-admission",
+      "trackId": "t7-security-hardening",
+      "title": "Supply-Chain Security, Admission Policies & KMS Encryption",
+      "subtitle": "Image digests, SBOM/Cosign verification, ValidatingAdmissionPolicy CEL, and etcd KMSv2.",
+      "estimatedMinutes": 26,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": ["l7-rbac-pss-restricted"],
+      "certDomains": ["KCSA", "CKS"],
+      "commands": ["kubectl get validatingadmissionpolicy,validatingadmissionpolicybinding", "kubectl get secrets -A"],
+      "concepts": ["ValidatingAdmissionPolicy", "CEL", "KMS v2", "Image Digest Pinning"],
+      "narrativeBlocks": [
+        {
+          "heading": "Secrets in etcd Are Base64-Encoded Unless KMS Encryption Is Enabled",
+          "body": "Enable EncryptionConfiguration with KMS v2 so Secrets written to etcd are envelope-encrypted at rest, and enforce ValidatingAdmissionPolicy CEL rules to reject mutable :latest image tags."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "validating-admission-policy.yaml",
+        "code": "apiVersion: admissionregistration.k8s.io/v1\nkind: ValidatingAdmissionPolicy\nmetadata:\n  name: disallow-latest-tag\nspec:\n  failurePolicy: Fail\n  matchConstraints:\n    resourceRules:\n      - apiGroups: [\"\"]\n        apiVersions: [\"v1\"]\n        operations: [\"CREATE\", \"UPDATE\"]\n        resources: [\"pods\"]\n  validations:\n    - expression: \"object.spec.containers.all(c, !c.image.endsWith(':latest'))\"\n      message: \"Container images must use pinned version tags or sha256 digests.\""
+      },
+      "diagram": {
+        "title": "Supply Chain & In-Cluster CEL Admission Gate",
+        "description": "Verify image provenance before build artifacts pass API admission.",
+        "nodes": [
+          { "id": "build", "label": "Signed OCI + SBOM", "role": "sha256 Digest + Provenance" },
+          { "id": "cel", "label": "ValidatingAdmissionPolicy", "role": "In-Process CEL Evaluation" },
+          { "id": "kms", "label": "KMS v2 Encryption", "role": "Encrypts Secrets in etcd" }
+        ],
+        "steps": [
+          { "id": "s1", "title": "1. Reject Unpinned Tags", "caption": "In-process CEL policy blocks :latest without external webhook latency.", "activeNodes": ["build", "cel"], "yamlHighlight": "validations" },
+          { "id": "s2", "title": "2. Encrypt State at Rest", "caption": "API Server encrypts Secret payloads via KMS v2 before persisting to etcd.", "activeNodes": ["cel", "kms"] }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Enforce policy natively with ValidatingAdmissionPolicy CEL.",
+          "steps": ["Inspect failurePolicy: Fail vs Ignore.", "Check KMS v2 role in etcd security."],
+          "hints": ["Native ValidatingAdmissionPolicy removes webhook availability SPOFs for common policies."]
+        },
+        "explore": {
+          "summary": "Compare image tags vs immutable sha256 digests.",
+          "steps": ["Examine why mutable tags break reproducible security audits."],
+          "hints": ["Pin images with image@sha256:... for cryptographic immutability."]
+        },
+        "challenge": {
+          "summary": "An attacker compromises a registry tag :v1 without changing the deployment YAML.",
+          "steps": ["Identify how digest pinning and admission verification prevent silent tampering."],
+          "hints": ["Use immutable sha256 digests combined with signature verification."]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l7-sup-1",
+          "prompt": "How are Kubernetes Secrets protected inside etcd by default if no EncryptionConfiguration is configured?",
+          "options": [
+            "Encrypted with AES-256-GCM automatically",
+            "Stored unencrypted (base64-encoded only) inside etcd",
+            "Hashed with bcrypt",
+            "Stored only in browser IndexedDB"
+          ],
+          "correctIndex": 1,
+          "explanation": "Base64 is encoding, not encryption; EncryptionConfiguration (ideally KMS v2) must be configured on kube-apiserver to encrypt Secrets at rest in etcd."
+        }
+      ],
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Validating Admission Policy",
+          "url": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
         }
       ]
     }

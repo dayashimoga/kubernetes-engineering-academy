@@ -37,7 +37,7 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | `S2-P2-SP3` | Global indexed search (`Ctrl/Cmd+K`, `< 300ms`) & flexible lesson workspace (Narrative, Diagram, Split, Lab-ready + Guided/Explore/Challenge modes) | Frontend + Curriculum | Medium | 90 min |
 | `S2-P2-SP4` | Offline PWA Service Worker + IndexedDB sync, Playwright multi-viewport E2E, `@axe-core/playwright` WCAG 2.2 AA audit, & Web Vitals budgets | Perf/A11y + QA/Testing | Medium | 90 min |
 
-## Stage 3 → Phase 3 Breakdown (`IN_PROGRESS`)
+## Stage 3 → Phase 3 Breakdown (`COMPLETED`)
 
 | Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
 | --- | --- | --- | --- | --- |

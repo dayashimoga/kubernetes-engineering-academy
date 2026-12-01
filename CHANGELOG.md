@@ -75,3 +75,9 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 ### Added
 - Built `KnowledgeCheck.svelte` inside the Lesson Workspace for immediate-feedback multiple-choice checks with technical explanations.
 - Expanded Tracks `T0`–`T5` to 15 deeply structured lessons (total 20 lessons across `T0`–`T10`) covering TLS/mTLS diagnostics, Podman storage/OOM hygiene, etcd Raft & kubeconfig, StatefulSets/DaemonSets/Jobs, kube-scheduler filtering/scoring, Gateway API, and CSI VolumeSnapshots.
+
+## [2026-12-01] — Stage 3 / Phase 3 / S3-P3-SP4
+### Added
+- Expanded Tracks `T6`–`T10` to reach 25 fully validated lessons across all 11 tracks (`T0`–`T10`) covering Helm/GitOps/CI-CD, supply-chain CEL admission & KMSv2, Prometheus/OTel/PDBs, admission webhooks/IDPs, and multi-cluster/edge/cloud architectures.
+- Enforced mandatory per-lesson Knowledge Checks across all 25 lessons in unit tests (`curriculum-validator.test.ts`).
+- Expanded Playwright E2E and `@axe-core/playwright` WCAG 2.2 AA verification to cover `/graph` and inline `KnowledgeCheck` feedback (15/15 passing).

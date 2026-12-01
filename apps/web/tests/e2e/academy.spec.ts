@@ -35,7 +35,7 @@ test.describe('Responsive Adaptive Shell & Zero Overflow', () => {
 });
 
 test.describe('WCAG 2.2 AA Accessibility (Light & Dark Themes)', () => {
-	const routes = ['/', '/tracks', '/lessons/l0-linux-namespaces'];
+	const routes = ['/', '/tracks', '/graph', '/lessons/l0-linux-namespaces'];
 
 	for (const route of routes) {
 		test(`passes axe-core WCAG 2.2 AA on ${route} in dark and light themes`, async ({ page }) => {
@@ -110,20 +110,33 @@ test.describe('Core Learning Workflows, Search & Performance', () => {
 		await page.getByRole('button', { name: 'Reveal Hint' }).click();
 		await expect(page.getByText(/Exit code 137/)).toBeVisible();
 
-		// Mark completed and verify dashboard reflects 1 / 12
+		// Mark completed and verify dashboard reflects 1 / 25
 		await page.getByRole('button', { name: 'Mark Completed' }).click();
 		await expect(page.getByRole('button', { name: 'Completed' })).toBeVisible();
+
+		// Answer inline Knowledge Check
+		await page.getByRole('button', { name: /cgroups v2/i }).click();
+		await expect(page.getByText(/Correct:/)).toBeVisible();
 
 		const dashLink = page.getByRole('link', { name: 'Dashboard' });
 		await dashLink.hover();
 		await page.waitForTimeout(80);
 		await dashLink.click();
-		await expect(page.getByText('1 / 13')).toBeVisible();
+		await expect(page.getByText('1 / 25')).toBeVisible();
 		const navElapsed = await page.evaluate(
 			() => (window as Window & { __keaLastNavMs?: number }).__keaLastNavMs ?? 0
 		);
 		expect(navElapsed).toBeGreaterThan(0);
 		expect(navElapsed).toBeLessThan(150);
+	});
+
+	test('knowledge graph filters cert paths and toggles accessible dependency table', async ({ page }) => {
+		await page.goto('/graph');
+		await expect(page.locator('html')).toHaveAttribute('data-kea-ready', 'true');
+		await expect(page.getByRole('heading', { name: 'Interactive Curriculum Knowledge Graph' })).toBeVisible();
+		await page.getByRole('button', { name: 'CKS', exact: true }).click();
+		await page.getByRole('button', { name: 'Accessible Dependency Table' }).click();
+		await expect(page.getByRole('table')).toBeVisible();
 	});
 
 	test('serves PWA manifest and service-worker.js cleanly', async ({ request }) => {

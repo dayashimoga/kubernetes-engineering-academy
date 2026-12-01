@@ -4,18 +4,10 @@
     "code": "T10",
     "title": "Multi-Cluster, Hybrid, Edge & Internals",
     "level": "Expert",
-    "summary": "Managed K8s, multi-cluster DR/DNS, edge k3s, API watch/informer caches, scheduler tuning.",
-    "certDomains": [
-      "CKA",
-      "CKS"
-    ],
-    "prerequisites": [
-      "t8-observability-sre",
-      "t9-operators-platform"
-    ],
-    "lessonIds": [
-      "l10-multicluster-informers"
-    ]
+    "summary": "Managed K8s, multi-cluster DR/DNS, edge k3s, API watch/informer caches, and performance tuning.",
+    "certDomains": ["CKA", "CKS"],
+    "prerequisites": ["t8-observability-sre", "t9-operators-platform"],
+    "lessonIds": ["l10-multicluster-informers", "l10-edge-hybrid-cloud"]
   },
   "lessons": [
     {
@@ -25,24 +17,10 @@
       "subtitle": "Active-active vs active-passive DR, k3s edge topologies, and API watch caches.",
       "estimatedMinutes": 30,
       "kubernetesVersion": "v1.32",
-      "prerequisites": [
-        "l8-hpa-pdb-resilience",
-        "l9-crd-operator-loop"
-      ],
-      "certDomains": [
-        "CKA",
-        "CKS"
-      ],
-      "commands": [
-        "kubectl get --raw /metrics | head",
-        "kubectl config get-contexts"
-      ],
-      "concepts": [
-        "Multi-Cluster DR",
-        "API Priority & Fairness",
-        "Watch Cache",
-        "Edge k3s"
-      ],
+      "prerequisites": ["l8-hpa-pdb-resilience", "l9-crd-operator-loop"],
+      "certDomains": ["CKA", "CKS"],
+      "commands": ["kubectl get --raw /metrics | head", "kubectl config get-contexts"],
+      "concepts": ["Multi-Cluster DR", "API Priority & Fairness", "Watch Cache", "Blast Radius"],
       "narrativeBlocks": [
         {
           "heading": "Never Stretch One Control Plane Across High-Latency WANs",
@@ -57,78 +35,124 @@
         "title": "Multi-Region Active-Active GitOps Topology",
         "description": "Independent regional control planes fed from declarative GitOps.",
         "nodes": [
-          {
-            "id": "glb",
-            "label": "Global DNS / GSLB",
-            "role": "Health-checked routing"
-          },
-          {
-            "id": "region-a",
-            "label": "Cluster Region A",
-            "role": "Independent etcd + workers"
-          },
-          {
-            "id": "region-b",
-            "label": "Cluster Region B",
-            "role": "Independent etcd + workers"
-          }
+          { "id": "glb", "label": "Global DNS / GSLB", "role": "Health-checked routing" },
+          { "id": "region-a", "label": "Cluster Region A", "role": "Independent etcd + workers" },
+          { "id": "region-b", "label": "Cluster Region B", "role": "Independent etcd + workers" }
         ],
         "steps": [
-          {
-            "id": "s1",
-            "title": "1. Healthy Dual-Region Serve",
-            "caption": "Traffic routes to nearest healthy regional ingress.",
-            "activeNodes": [
-              "glb",
-              "region-a",
-              "region-b"
-            ]
-          },
-          {
-            "id": "s2",
-            "title": "2. Region A Drain / Failover",
-            "caption": "GSLB shifts 100% traffic to Region B without cross-WAN etcd split-brain.",
-            "activeNodes": [
-              "glb",
-              "region-b"
-            ]
-          }
+          { "id": "s1", "title": "1. Healthy Dual-Region Serve", "caption": "Traffic routes to nearest healthy regional ingress.", "activeNodes": ["glb", "region-a", "region-b"] },
+          { "id": "s2", "title": "2. Region A Drain / Failover", "caption": "GSLB shifts 100% traffic to Region B without cross-WAN etcd split-brain.", "activeNodes": ["glb", "region-b"] }
         ]
       },
       "modes": {
         "guided": {
           "summary": "Design blast-radius-isolated multi-cluster DR.",
-          "steps": [
-            "Inspect independent control planes vs stretched etcd risks."
-          ],
-          "hints": [
-            "GitOps keeps cluster manifests convergent without sharing an API server."
-          ]
+          "steps": ["Inspect independent control planes vs stretched etcd risks."],
+          "hints": ["GitOps keeps cluster manifests convergent without sharing an API server."]
         },
         "explore": {
           "summary": "Inspect API Priority & Fairness (APF) queuing.",
-          "steps": [
-            "Prevent noisy list-watch clients from starving kubelet heartbeats."
-          ],
-          "hints": [
-            "Use resourceVersion=\"0\" or watch pagination for large clusters."
-          ]
+          "steps": ["Prevent noisy list-watch clients from starving kubelet heartbeats."],
+          "hints": ["Use resourceVersion=\"0\" or watch pagination for large clusters."]
         },
         "challenge": {
           "summary": "Design a 2-region failover architecture for RPO < 1m, RTO < 2m.",
-          "steps": [
-            "Eliminate single-region control-plane SPOFs in Architecture Studio."
-          ],
-          "hints": [
-            "Pair active-active stateless clusters with async/multi-region database replication."
-          ]
+          "steps": ["Eliminate single-region control-plane SPOFs in Architecture Studio."],
+          "hints": ["Pair active-active stateless clusters with async/multi-region database replication."]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l10-mc-1",
+          "prompt": "Why should a single etcd Raft cluster NOT be stretched across regions with >50ms WAN RTT?",
+          "options": [
+            "etcd only runs on ARM64 CPUs",
+            "Cross-WAN latency causes Raft leader election instability, degraded write throughput, and regional blast-radius coupling",
+            "Kubernetes forbids more than 1 region per Git repo",
+            "Ingress controllers cannot use TLS across regions"
+          ],
+          "correctIndex": 1,
+          "explanation": "Raft consensus requires low-latency RTT for heartbeats and commit quorums; cross-WAN stretching makes clusters brittle and couples failure domains."
+        }
+      ],
       "hasRealLab": false,
       "officialRefs": [
         {
           "label": "API Priority and Fairness",
           "url": "https://kubernetes.io/docs/concepts/cluster-administration/flow-control/"
+        }
+      ]
+    },
+    {
+      "id": "l10-edge-hybrid-cloud",
+      "trackId": "t10-multicluster-internals",
+      "title": "Managed Cloud, Hybrid & Edge (k3s) Enterprise Architectures",
+      "subtitle": "Control-plane responsibility splits (EKS/GKE/AKS), air-gapped edge registries, and fleet GitOps.",
+      "estimatedMinutes": 26,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": ["l10-multicluster-informers"],
+      "certDomains": ["CKA", "CKS"],
+      "commands": ["kubectl get nodes -o wide", "kubectl cluster-info"],
+      "concepts": ["Managed Control Plane", "Edge k3s", "Hybrid Mesh", "Fleet GitOps"],
+      "narrativeBlocks": [
+        {
+          "heading": "Right-Sizing Control Planes from Hyperscale Cloud to Edge Sites",
+          "body": "In managed cloud Kubernetes, cloud providers operate the control plane while your team owns worker security, IAM-to-ServiceAccount federation (IRSA/Workload Identity), network policies, and upgrades. At the edge, lightweight distributions (k3s) run disconnected with local image caches."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "workload-identity-sa.yaml",
+        "code": "apiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: billing-exporter\n  annotations:\n    iam.gke.io/gcp-service-account: billing@prod-project.iam.gserviceaccount.com"
+      },
+      "diagram": {
+        "title": "Cloud Hub Control + Autonomous Edge Clusters",
+        "description": "Edge sites continue operating autonomously even when WAN links disconnect.",
+        "nodes": [
+          { "id": "hub", "label": "Central Fleet GitOps Hub", "role": "Signs & Publishes Desired State" },
+          { "id": "cloud", "label": "Managed Cloud Cluster", "role": "Workload Identity + Autoscaling" },
+          { "id": "edge", "label": "Edge k3s Cluster", "role": "Local Registry Cache + Autonomous Operation" }
+        ],
+        "steps": [
+          { "id": "s1", "title": "1. Fleet Pull Sync", "caption": "Cloud and edge clusters pull signed manifests independently.", "activeNodes": ["hub", "cloud", "edge"] },
+          { "id": "s2", "title": "2. WAN Disconnect Resilience", "caption": "Edge k3s continues running local Pods with cached OCI images during WAN loss.", "activeNodes": ["edge"] }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Compare cloud shared responsibility with autonomous edge operation.",
+          "steps": ["Replace static cloud IAM keys with OIDC Workload Identity / IRSA.", "Verify offline edge image caching."],
+          "hints": ["Never embed long-lived cloud provider access keys inside Kubernetes Secrets when OIDC federation is available."]
+        },
+        "explore": {
+          "summary": "Evaluate single large cluster vs fleet of smaller blast-radius clusters.",
+          "steps": ["Assess team tenancy boundaries, upgrade risk, and CNI IP exhaustion."],
+          "hints": ["Remember: Kubernetes Namespaces are soft administrative boundaries, not hard untrusted multi-tenant security sandboxes."]
+        },
+        "challenge": {
+          "summary": "Retail store edge clusters fail to restart Pods during a 2-hour WAN outage.",
+          "steps": ["Inspect imagePullPolicy and local mirror registry configuration."],
+          "hints": ["Pair pinned digests with a local pull-through registry mirror and imagePullPolicy: IfNotPresent."]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l10-edge-1",
+          "prompt": "Why should Pods authenticate to cloud provider APIs via Workload Identity / IRSA rather than static Secret access keys?",
+          "options": [
+            "Static keys cannot be mounted in Volumes",
+            "OIDC federation issues short-lived, auto-rotated scoped credentials bound to a specific ServiceAccount with zero static keys to leak",
+            "Workload Identity disables RBAC",
+            "IRSA compresses container images"
+          ],
+          "correctIndex": 1,
+          "explanation": "Short-lived OIDC token exchange eliminates static cloud credentials inside Secrets and limits blast radius to the specific ServiceAccount."
+        }
+      ],
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "ServiceAccount Token Volume Projection",
+          "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#serviceaccount-token-volume-projection"
         }
       ]
     }

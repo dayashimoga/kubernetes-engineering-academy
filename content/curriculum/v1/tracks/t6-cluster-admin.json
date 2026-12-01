@@ -4,45 +4,26 @@
     "code": "T6",
     "title": "Cluster Administration & GitOps",
     "level": "Intermediate",
-    "summary": "kubeadm lifecycle, cordon/drain, etcd backup/restore, TLS CSRs, Helm v3, Kustomize, GitOps.",
-    "certDomains": [
-      "CKA",
-      "KCNA"
-    ],
-    "prerequisites": [
-      "t4-networking-dns",
-      "t5-storage-stateful"
-    ],
-    "lessonIds": [
-      "l6-etcd-drain-upgrades"
-    ]
+    "summary": "kubeadm lifecycle, cordon/drain, etcd backup/restore, TLS CSRs, Helm v3, Kustomize, GitOps, and CI/CD.",
+    "certDomains": ["CKA", "KCNA"],
+    "prerequisites": ["t4-networking-dns", "t5-storage-stateful"],
+    "lessonIds": ["l6-etcd-drain-upgrades", "l6-helm-gitops-cicd"]
   },
   "lessons": [
     {
       "id": "l6-etcd-drain-upgrades",
       "trackId": "t6-cluster-admin",
       "title": "Node Maintenance, etcd Backup & Cluster Upgrades",
-      "subtitle": "Safe cordon/drain, etcdctl snapshots, version skew, Helm & Kustomize.",
+      "subtitle": "Safe cordon/drain, etcdctl snapshots, version skew, and control-plane upgrade ordering.",
       "estimatedMinutes": 30,
       "kubernetesVersion": "v1.32",
-      "prerequisites": [
-        "l4-service-coredns-flow",
-        "l5-csi-pvc-binding"
-      ],
-      "certDomains": [
-        "CKA",
-        "KCNA"
-      ],
+      "prerequisites": ["l4-service-coredns-flow", "l5-csi-pvc-binding"],
+      "certDomains": ["CKA", "KCNA"],
       "commands": [
         "kubectl drain node-2 --ignore-daemonsets --delete-emptydir-data",
         "etcdctl snapshot save /tmp/etcd.db"
       ],
-      "concepts": [
-        "cordon/drain",
-        "etcd snapshot",
-        "Version Skew",
-        "Helm & Kustomize"
-      ],
+      "concepts": ["cordon/drain", "etcd snapshot", "Version Skew", "kubeadm upgrade"],
       "narrativeBlocks": [
         {
           "heading": "Zero-Surprise Node Drains & Control-Plane Order",
@@ -57,85 +38,120 @@
         "title": "Ordered Cluster Upgrade Sequence",
         "description": "Respect Kubernetes version skew policy across control plane and worker nodes.",
         "nodes": [
-          {
-            "id": "backup",
-            "label": "1. etcd Snapshot",
-            "role": "Verified backup"
-          },
-          {
-            "id": "cp",
-            "label": "2. Control Plane",
-            "role": "API Server → Controller → Scheduler"
-          },
-          {
-            "id": "worker",
-            "label": "3. Drain & Upgrade Nodes",
-            "role": "Cordon → Evict → Upgrade Kubelet"
-          }
+          { "id": "backup", "label": "1. etcd Snapshot", "role": "Verified backup" },
+          { "id": "cp", "label": "2. Control Plane", "role": "API Server → Controller → Scheduler" },
+          { "id": "worker", "label": "3. Drain & Upgrade Nodes", "role": "Cordon → Evict → Upgrade Kubelet" }
         ],
         "steps": [
-          {
-            "id": "s1",
-            "title": "1. Snapshot etcd",
-            "caption": "Verify snapshot status before mutating control plane.",
-            "activeNodes": [
-              "backup"
-            ]
-          },
-          {
-            "id": "s2",
-            "title": "2. Upgrade Control Plane",
-            "caption": "Upgrade primary then secondary control plane nodes.",
-            "activeNodes": [
-              "backup",
-              "cp"
-            ]
-          },
-          {
-            "id": "s3",
-            "title": "3. Rolling Node Drain",
-            "caption": "Drain one worker at a time respecting PodDisruptionBudgets.",
-            "activeNodes": [
-              "cp",
-              "worker"
-            ]
-          }
+          { "id": "s1", "title": "1. Snapshot etcd", "caption": "Verify snapshot status before mutating control plane.", "activeNodes": ["backup"] },
+          { "id": "s2", "title": "2. Upgrade Control Plane", "caption": "Upgrade primary then secondary control plane nodes.", "activeNodes": ["backup", "cp"] },
+          { "id": "s3", "title": "3. Rolling Node Drain", "caption": "Drain one worker at a time respecting PodDisruptionBudgets.", "activeNodes": ["cp", "worker"] }
         ]
       },
       "modes": {
         "guided": {
           "summary": "Step through safe etcd snapshot and node drain.",
-          "steps": [
-            "Follow backup -> control plane -> worker sequence."
-          ],
-          "hints": [
-            "PodDisruptionBudget can block drain if minAvailable cannot be satisfied."
-          ]
+          "steps": ["Follow backup -> control plane -> worker sequence."],
+          "hints": ["PodDisruptionBudget can block drain if minAvailable cannot be satisfied."]
         },
         "explore": {
           "summary": "Inspect Kustomize vs Helm packaging tradeoffs.",
-          "steps": [
-            "Compare overlay patching vs templated Helm charts."
-          ],
-          "hints": [
-            "Both integrate cleanly into GitOps controllers like Argo CD and Flux."
-          ]
+          "steps": ["Compare overlay patching vs templated Helm charts."],
+          "hints": ["Both integrate cleanly into GitOps controllers like Argo CD and Flux."]
         },
         "challenge": {
           "summary": "Recover a cluster where kubectl drain hangs indefinitely.",
-          "steps": [
-            "Inspect PDBs and remaining pods on the cordoned node."
-          ],
-          "hints": [
-            "Check kubectl get pdb -A for minAvailable == current replicas."
-          ]
+          "steps": ["Inspect PDBs and remaining pods on the cordoned node."],
+          "hints": ["Check kubectl get pdb -A for minAvailable == current replicas."]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l6-upg-1",
+          "prompt": "Which component must ALWAYS be upgraded first during a Kubernetes minor version upgrade?",
+          "options": ["kubelet on worker nodes", "kube-apiserver", "CoreDNS", "kube-proxy"],
+          "correctIndex": 1,
+          "explanation": "Kubernetes version skew policy mandates kube-apiserver is at least as new as controllers, scheduler, and kubelets."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Upgrading kubeadm clusters",
           "url": "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/"
+        }
+      ]
+    },
+    {
+      "id": "l6-helm-gitops-cicd",
+      "trackId": "t6-cluster-admin",
+      "title": "Helm v3, Kustomize & GitOps Reconciliation",
+      "subtitle": "Declarative release packaging, drift detection, and CI/CD promotion with Argo CD / Flux.",
+      "estimatedMinutes": 25,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": ["l6-etcd-drain-upgrades"],
+      "certDomains": ["CKAD", "KCNA"],
+      "commands": ["helm template web ./chart -f prod.yaml", "helm upgrade --install web ./chart --atomic"],
+      "concepts": ["Helm v3", "Kustomize", "GitOps", "Drift Reconciliation"],
+      "narrativeBlocks": [
+        {
+          "heading": "Pull-Based GitOps Eliminates CI Cluster-Admin Tokens",
+          "body": "Instead of giving CI runners direct cluster-admin credentials to run kubectl apply, CI builds and signs immutable artifacts and opens a Git PR; an in-cluster GitOps controller (Argo CD or Flux) pulls signed manifests and reconciles drift continuously."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "gitops-application.yaml",
+        "code": "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: academy-prod\n  namespace: argocd\nspec:\n  project: default\n  source:\n    repoURL: https://github.com/dayashimoga/kubernetes-engineering-academy.git\n    targetRevision: main\n    path: deploy/overlays/prod\n  destination:\n    server: https://kubernetes.default.svc\n    namespace: academy\n  syncPolicy:\n    automated:\n      prune: true\n      selfHeal: true"
+      },
+      "diagram": {
+        "title": "CI Build/Sign → Git Repo → In-Cluster GitOps Controller",
+        "description": "Separate untrusted build pipelines from cluster mutation credentials.",
+        "nodes": [
+          { "id": "ci", "label": "CI Pipeline", "role": "Build, Test, Sign Image & Update Git Tag" },
+          { "id": "git", "label": "Git Repository", "role": "Auditable Desired State" },
+          { "id": "gitops", "label": "GitOps Controller", "role": "Detects Drift & Syncs Cluster" }
+        ],
+        "steps": [
+          { "id": "s1", "title": "1. CI Pushes Digest Update", "caption": "CI never holds kubeconfig; it updates image digest in Git.", "activeNodes": ["ci", "git"] },
+          { "id": "s2", "title": "2. Pull & Reconcile Drift", "caption": "GitOps controller compares Git state with live cluster and self-heals drift.", "activeNodes": ["git", "gitops"], "yamlHighlight": "selfHeal: true" }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Compare Helm templating, Kustomize overlays, and GitOps pull loops.",
+          "steps": ["Inspect prune: true and selfHeal: true semantics.", "Contrast push CI vs pull GitOps security."],
+          "hints": ["Use immutable image digests rather than :latest tags in GitOps manifests."]
+        },
+        "explore": {
+          "summary": "Inspect Helm --atomic rollback behavior on failed readiness.",
+          "steps": ["Trace how Helm stores release state in Secrets inside the target namespace."],
+          "hints": ["Always use helm diff / helm template in CI before applying."]
+        },
+        "challenge": {
+          "summary": "Manual kubectl edit fixes an urgent issue, then reverts 3 minutes later.",
+          "steps": ["Identify why the manual cluster edit disappeared."],
+          "hints": ["GitOps selfHeal: true continuously overwrites out-of-band manual changes to match Git."]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l6-gitops-1",
+          "prompt": "What is the primary security advantage of pull-based GitOps over push-based CI kubectl apply?",
+          "options": [
+            "GitOps skips RBAC checks",
+            "External CI runners do not require direct cluster-admin kubeconfig credentials",
+            "GitOps disables NetworkPolicies",
+            "Helm charts do not need versions"
+          ],
+          "correctIndex": 1,
+          "explanation": "Pull-based GitOps keeps cluster credentials inside the cluster; CI only needs permission to commit/open PRs in Git."
+        }
+      ],
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Declarative Management with Kustomize",
+          "url": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/"
         }
       ]
     }

@@ -4,17 +4,10 @@
     "code": "T9",
     "title": "Extensibility, Operators & Platform Eng",
     "level": "Expert",
-    "summary": "CRDs, OpenAPI schema validation, controller-runtime workqueues, admission webhooks, IDPs.",
-    "certDomains": [
-      "CKA"
-    ],
-    "prerequisites": [
-      "t6-cluster-admin",
-      "t7-security-hardening"
-    ],
-    "lessonIds": [
-      "l9-crd-operator-loop"
-    ]
+    "summary": "CRDs, OpenAPI schema validation, controller-runtime workqueues, admission webhooks, and IDPs.",
+    "certDomains": ["CKA"],
+    "prerequisites": ["t6-cluster-admin", "t7-security-hardening"],
+    "lessonIds": ["l9-crd-operator-loop", "l9-webhooks-idp-platform"]
   },
   "lessons": [
     {
@@ -24,22 +17,10 @@
       "subtitle": "Extending Kubernetes declaratively with OpenAPI schemas and operators.",
       "estimatedMinutes": 28,
       "kubernetesVersion": "v1.32",
-      "prerequisites": [
-        "l7-rbac-pss-restricted"
-      ],
-      "certDomains": [
-        "CKA"
-      ],
-      "commands": [
-        "kubectl get crds",
-        "kubectl explain postgrescluster.spec"
-      ],
-      "concepts": [
-        "CustomResourceDefinition",
-        "Operator Pattern",
-        "Workqueue",
-        "Finalizer"
-      ],
+      "prerequisites": ["l7-rbac-pss-restricted"],
+      "certDomains": ["CKA"],
+      "commands": ["kubectl get crds", "kubectl explain postgrescluster.spec"],
+      "concepts": ["CustomResourceDefinition", "Operator Pattern", "Workqueue", "Finalizer"],
       "narrativeBlocks": [
         {
           "heading": "Operators Encode Operational Runbooks in Code",
@@ -48,83 +29,130 @@
       ],
       "yamlSnippet": {
         "filename": "crd-snippet.yaml",
-        "code": "apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: databases.platform.kea.dev\nspec:\n  group: platform.kea.dev\n  names:\n    kind: Database\n    plural: databases\n  scope: Namespaced\n  versions:\n    - name: v1alpha1\n      served: true\n      storage: true\n      subresources:\n        status: {}"
+        "code": "apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: databases.platform.kea.dev\nspec:\n  group: platform.kea.dev\n  names:\n    kind: Database\n    plural: databases\n  scope: Namespaced\n  versions:\n    - name: v1alpha1\n      served: true\n      storage: true\n      subresources:\n        status: {}\n      schema:\n        openAPIV3Schema:\n          type: object"
       },
       "diagram": {
         "title": "Informer Cache → Workqueue → Reconcile(ctx, req)",
         "description": "Inspect how controller-runtime deduplicates events and updates status.",
         "nodes": [
-          {
-            "id": "informer",
-            "label": "SharedInformer",
-            "role": "Watch + Local Cache"
-          },
-          {
-            "id": "queue",
-            "label": "RateLimitingQueue",
-            "role": "Deduplicates Namespace/Name"
-          },
-          {
-            "id": "reconcile",
-            "label": "Reconciler",
-            "role": "Idempotent Convergence"
-          }
+          { "id": "informer", "label": "SharedInformer", "role": "Watch + Local Cache" },
+          { "id": "queue", "label": "RateLimitingQueue", "role": "Deduplicates Namespace/Name" },
+          { "id": "reconcile", "label": "Reconciler", "role": "Idempotent Convergence" }
         ],
         "steps": [
-          {
-            "id": "s1",
-            "title": "1. Watch Event Enqueues Key",
-            "caption": "Informer receives Add/Update and enqueues NamespacedName only.",
-            "activeNodes": [
-              "informer",
-              "queue"
-            ]
-          },
-          {
-            "id": "s2",
-            "title": "2. Idempotent Reconcile",
-            "caption": "Reconciler reads latest state from cache and converges child resources.",
-            "activeNodes": [
-              "queue",
-              "reconcile"
-            ]
-          }
+          { "id": "s1", "title": "1. Watch Event Enqueues Key", "caption": "Informer receives Add/Update and enqueues NamespacedName only.", "activeNodes": ["informer", "queue"] },
+          { "id": "s2", "title": "2. Idempotent Reconcile", "caption": "Reconciler reads latest state from cache and converges child resources.", "activeNodes": ["queue", "reconcile"] }
         ]
       },
       "modes": {
         "guided": {
           "summary": "Learn why workqueues pass keys rather than full objects.",
-          "steps": [
-            "Inspect Informer cache + status subresource split."
-          ],
-          "hints": [
-            "Separating spec and status prevents infinite reconcile loops."
-          ]
+          "steps": ["Inspect Informer cache + status subresource split."],
+          "hints": ["Separating spec and status prevents infinite reconcile loops."]
         },
         "explore": {
           "summary": "Explore finalizer deletion lifecycle.",
-          "steps": [
-            "Trace deletionTimestamp before finalizer removal."
-          ],
-          "hints": [
-            "Never remove a finalizer until external cleanup succeeds."
-          ]
+          "steps": ["Trace deletionTimestamp before finalizer removal."],
+          "hints": ["Never remove a finalizer until external cleanup succeeds."]
         },
         "challenge": {
           "summary": "A Custom Resource stays stuck in Terminating forever.",
-          "steps": [
-            "Identify orphaned finalizer with dead controller."
-          ],
-          "hints": [
-            "Inspect metadata.finalizers on the stuck resource."
-          ]
+          "steps": ["Identify orphaned finalizer with dead controller."],
+          "hints": ["Inspect metadata.finalizers on the stuck resource."]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l9-crd-1",
+          "prompt": "Why does a Kubernetes object stay stuck in 'Terminating' when its managing Operator has been deleted?",
+          "options": [
+            "etcd ran out of disk space",
+            "An active entry in metadata.finalizers is waiting for the deleted Operator to run cleanup and remove it",
+            "CoreDNS cached the object",
+            "status subresource is disabled"
+          ],
+          "correctIndex": 1,
+          "explanation": "Kubernetes refuses final deletion of any resource whose metadata.finalizers list is non-empty until the controller completes cleanup and removes its finalizer."
+        }
+      ],
       "hasRealLab": false,
       "officialRefs": [
         {
           "label": "Custom Resources",
           "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/"
+        }
+      ]
+    },
+    {
+      "id": "l9-webhooks-idp-platform",
+      "trackId": "t9-operators-platform",
+      "title": "Admission Webhooks & Internal Developer Platforms",
+      "subtitle": "Mutating vs Validating webhook ordering, failurePolicy risks, and Golden Paths.",
+      "estimatedMinutes": 25,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": ["l9-crd-operator-loop"],
+      "certDomains": ["CKA"],
+      "commands": ["kubectl get mutatingwebhookconfigurations,validatingwebhookconfigurations"],
+      "concepts": ["MutatingAdmissionWebhook", "ValidatingAdmissionWebhook", "namespaceSelector", "IDP"],
+      "narrativeBlocks": [
+        {
+          "heading": "Protect kube-system When Deploying Admission Webhooks",
+          "body": "A broken webhook with failurePolicy: Fail and no namespaceSelector exclusion can lock out kube-system control-plane Pods and prevent the webhook's own Deployment from recovering."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "validating-webhook.yaml",
+        "code": "apiVersion: admissionregistration.k8s.io/v1\nkind: ValidatingWebhookConfiguration\nmetadata:\n  name: platform-guardrails\nwebhooks:\n  - name: guard.platform.kea.dev\n    admissionReviewVersions: [\"v1\"]\n    sideEffects: None\n    failurePolicy: Fail\n    namespaceSelector:\n      matchExpressions:\n        - key: kubernetes.io/metadata.name\n          operator: NotIn\n          values: [\"kube-system\"]\n    clientConfig:\n      service:\n        name: guardrail-webhook\n        namespace: platform-system\n        path: /validate"
+      },
+      "diagram": {
+        "title": "API Server Admission Pipeline Order",
+        "description": "Mutating webhooks run first (may reinvoke), followed by schema validation and Validating webhooks.",
+        "nodes": [
+          { "id": "mut", "label": "1. Mutating Admission", "role": "Injects defaults / sidecars" },
+          { "id": "schema", "label": "2. OpenAPI Schema", "role": "Validates mutated object" },
+          { "id": "val", "label": "3. Validating Admission", "role": "Final Allow/Deny gate" }
+        ],
+        "steps": [
+          { "id": "s1", "title": "1. Mutate Incoming Request", "caption": "Mutating webhooks patch defaults before schema validation.", "activeNodes": ["mut"] },
+          { "id": "s2", "title": "2. Validate Final Object", "caption": "Schema and validating webhooks inspect the post-mutation payload.", "activeNodes": ["schema", "val"] }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Design safe admission webhooks and platform abstractions.",
+          "steps": ["Verify Mutating -> Schema -> Validating order.", "Exclude kube-system via namespaceSelector."],
+          "hints": ["Prefer CEL ValidatingAdmissionPolicy when no external network lookup is needed."]
+        },
+        "explore": {
+          "summary": "Design an Internal Developer Platform Golden Path.",
+          "steps": ["Map app-developer high-level CRDs to hardened Deployments, Services, PDBs, and NetworkPolicies."],
+          "hints": ["Good IDPs make the secure path the easiest path."]
+        },
+        "challenge": {
+          "summary": "After a webhook Pod crashes, even kube-system pods cannot restart across the cluster.",
+          "steps": ["Identify the missing safeguard on the ValidatingWebhookConfiguration."],
+          "hints": ["Always exclude kube-system and the webhook's own namespace with namespaceSelector."]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l9-wh-1",
+          "prompt": "In the Kubernetes API request admission pipeline, which phase executes first?",
+          "options": [
+            "ValidatingAdmissionWebhooks",
+            "MutatingAdmissionWebhooks",
+            "Writing to etcd",
+            "kube-scheduler binding"
+          ],
+          "correctIndex": 1,
+          "explanation": "Mutating admission runs before OpenAPI schema validation and Validating admission so all mutations are validated before persistence."
+        }
+      ],
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "Dynamic Admission Control",
+          "url": "https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/"
         }
       ]
     }
