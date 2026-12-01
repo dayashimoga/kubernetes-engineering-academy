@@ -82,3 +82,10 @@
 - **Changed Files**: `apps/web/src/lib/types/learning.ts`, `apps/web/src/lib/data/curriculum.ts`, `apps/web/src/lib/stores/learning.svelte.ts`, `apps/web/src/lib/stores/learning.test.ts`, `apps/web/src/lib/components/AppShell.svelte`, `apps/web/src/routes/+layout.svelte`, `apps/web/src/routes/+page.svelte`, `apps/web/src/routes/tracks/+page.svelte`, `apps/web/src/routes/tracks/[trackId]/{+page.ts,+page.svelte}`, `apps/web/src/routes/lessons/[lessonId]/{+page.ts,+page.svelte}`.
 - **Verification**: `pnpm check:web` (0 errors/warnings), `pnpm test:web` (8/8 tests passed including acyclic DAG & mastery), `pnpm build:web` succeeded.
 - **Actual Duration**: ~8 min (within 90 min budget).
+
+### [2026-12-01] `S2-P2-SP3` Completion Record
+- **Status**: `COMPLETED`
+- **Assigned Agent**: Frontend Engineer + Curriculum Architect
+- **Changed Files**: `apps/web/src/lib/search/{index.ts,index.test.ts}`, `apps/web/src/lib/components/{SearchModal.svelte,InteractiveDiagram.svelte}`, `apps/web/src/routes/+layout.svelte`, `apps/web/src/routes/lessons/[lessonId]/+page.svelte`.
+- **Verification**: `pnpm check:web` (0 errors, 0 warnings), `pnpm test:web` (11/11 tests passed including <300ms search benchmark), `pnpm build:web` succeeded.
+- **Actual Duration**: ~6 min (within 90 min budget).

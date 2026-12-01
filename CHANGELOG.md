@@ -46,3 +46,9 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Built adaptive 5-breakpoint `AppShell` supporting mobile bottom bar + drawer, tablet rail, laptop/desktop contextual sidebar, and ultrawide layout bounds.
 - Added structured curriculum dataset across Tracks T0–T10 with verified prerequisite DAG and Svelte 5 `learningState` store.
 - Implemented learning-first Dashboard (`/`), Curriculum Explorer (`/tracks`), Track Detail (`/tracks/[trackId]`), and initial Lesson reader (`/lessons/[lessonId]`).
+
+## [2026-12-01] — Stage 2 / Phase 2 / S2-P2-SP3
+### Added
+- Built client-side global indexed search (`Ctrl/Cmd+K`) across tracks, lessons, concepts, commands, YAML snippets, and diagrams (`< 300ms` verified).
+- Implemented `InteractiveDiagram` with deterministic step-through playback, keyboard controls, `aria-live` step narration, Accessible State Table view, and explicit *Interactive Simulation* badge.
+- Upgraded `/lessons/[lessonId]` to a 4-layout Flexible Lesson Workspace (`Narrative`, `Diagram`, `Split View`, `Lab & YAML`) with Guided/Explore/Challenge modes and prerequisite advisories.

@@ -2,6 +2,7 @@
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import AppShell from '#lib/components/AppShell.svelte';
+	import SearchModal from '#lib/components/SearchModal.svelte';
 	import { learningState } from '#lib/stores/learning.svelte.ts';
 	import { themeState } from '#lib/stores/theme.svelte.ts';
 
@@ -44,3 +45,5 @@
 <AppShell>
 	{@render children()}
 </AppShell>
+
+<SearchModal />
