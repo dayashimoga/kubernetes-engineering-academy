@@ -45,3 +45,12 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | `S3-P3-SP2` | Interactive Prerequisite Knowledge Graph (`/graph`) with DAG inspection, cert path highlighting, and accessible table view | Visualization + Frontend + UX | Medium | 90 min |
 | `S3-P3-SP3` | Expand Foundation & Core Kubernetes Curriculum (`T0`–`T5`) with interactive Knowledge Checks inside Lesson Workspace | Curriculum + Kubernetes + Frontend | Medium | 120 min |
 | `S3-P3-SP4` | Expand Admin, Security, SRE, GitOps, Operators & Multi-Cluster Curriculum (`T6`–`T10`), technical accuracy audit & Playwright E2E | Curriculum + Kubernetes + Security + QA | Medium | 120 min |
+
+## Stage 4 → Phase 4 Breakdown (`IN_PROGRESS`)
+
+| Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
+| --- | --- | --- | --- | --- |
+| `S4-P4-SP1` | Visualization framework (`@xyflow/svelte` + `d3`), deterministic simulation engines (`src/lib/sim/`), unit tests & `/visuals` hub | Visualization + Frontend | Medium | 90 min |
+| `S4-P4-SP2` | Interactive Cluster Architecture, Pod/Probes Lifecycle, and `kube-scheduler` Filter & Score simulators | Visualization + Kubernetes | Medium | 120 min |
+| `S4-P4-SP3` | Interactive CoreDNS/NetworkPolicy Tracer, CSI Storage, RBAC/PSS Evaluator, and HPA/Rollout Failure Recovery simulators | Visualization + Kubernetes + Security | Medium | 120 min |
+| `S4-P4-SP4` | Integrate simulators with Lesson Workspace & Global Search, verify bundle splitting, 60 FPS, WCAG 2.2 AA & Playwright E2E | Perf/A11y + QA | Medium | 90 min |

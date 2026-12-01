@@ -3,6 +3,7 @@
 	import {
 		BookOpen,
 		Compass,
+		Cpu,
 		Home,
 		Layers,
 		Menu,
@@ -162,6 +163,16 @@
 				<Network class="h-5 w-5" aria-hidden="true" />
 			</a>
 			<a
+				href="/visuals"
+				aria-label="Interactive Visuals"
+				aria-current={pathname.startsWith('/visuals') ? 'page' : undefined}
+				class="flex h-11 w-11 items-center justify-center rounded-xl {pathname.startsWith('/visuals')
+					? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+					: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'}"
+			>
+				<Cpu class="h-5 w-5" aria-hidden="true" />
+			</a>
+			<a
 				href={`/lessons/${learningState.nextLessonId}`}
 				aria-label="Current Lesson"
 				aria-current={pathname.startsWith('/lessons') ? 'page' : undefined}
@@ -210,6 +221,16 @@
 						>
 							<Network class="h-4 w-4" aria-hidden="true" />
 							<span>Knowledge Graph</span>
+						</a>
+						<a
+							href="/visuals"
+							aria-current={pathname.startsWith('/visuals') ? 'page' : undefined}
+							class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium {pathname.startsWith('/visuals')
+								? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+								: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
+						>
+							<Cpu class="h-4 w-4" aria-hidden="true" />
+							<span>Visual Simulators</span>
 						</a>
 						<a
 							href={`/lessons/${learningState.nextLessonId}`}
@@ -346,6 +367,15 @@
 							class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-elevated)]"
 						>
 							Knowledge Graph (DAG)
+						</a>
+					</li>
+					<li>
+						<a
+							href="/visuals"
+							onclick={() => (learningState.mobileDrawerOpen = false)}
+							class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-elevated)]"
+						>
+							Visual Simulators
 						</a>
 					</li>
 					{#each TRACKS as track}

@@ -150,3 +150,25 @@
   - `pnpm test:e2e` → 15/15 Playwright tests passed (including `/graph` dark+light WCAG 2.2 AA & `KnowledgeCheck`)
 - **Actual Duration**: ~12 min (within 120 min budget).
 - **Phase 3 Gate**: Stage 3 → Phase 3 completed and validated. Waiting for explicit user confirmation before starting Stage 4 → Phase 4 (Interactive Visual Learning Suite).
+
+---
+
+## [2026-12-01] Stage 4 → Phase 4 Initialization
+
+### `S4-P4-SP1` — Deterministic Simulation Engines, Visualization Runtime & `/visuals` Gallery Shell
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Visualization Engineer + Frontend Engineer
+- **Complexity / Max Budget**: Medium / 90 min
+- **Requirements**: `REQ-VIS-001`, `REQ-VIS-002`, `NFR-A11Y-001`, `NFR-PERF-006`
+- **Dependencies**: Stage 3 Phase 3 (`COMPLETED`), user approval for Stage 4 → Phase 4
+- **Tasks**:
+  - [ ] Verify and install `@xyflow/svelte` + `d3` (or `d3-scale`/`d3-shape`) compatible with Svelte 5.
+  - [ ] Build pure deterministic simulation engines (`apps/web/src/lib/sim/`) covering Cluster Architecture, Pod Lifecycle/Probes, Scheduler Filter/Score, Networking/CoreDNS/NetPol, CSI Storage, RBAC/PSS Security, HPA Autoscaling, and Rollout Failure Recovery.
+  - [ ] Write Vitest unit tests verifying deterministic outputs across normal and fault-injected parameters (>= 95% branch/path coverage of simulation logic).
+  - [ ] Build `/visuals` gallery shell and reusable `SimulationCanvas.svelte` (Svelte Flow + Accessible Table + explicit *Interactive Simulation* badge).
+
+### [2026-12-01] `S4-P4-SP1` Completion Record
+- **Status**: `COMPLETED`
+- **Changed Files**: `apps/web/package.json`, `pnpm-lock.yaml`, `apps/web/src/lib/sim/{types.ts,engines.ts,engines.test.ts}`, `apps/web/src/lib/components/{SimNodeCard.svelte,SimulationCanvas.svelte}`, `apps/web/src/routes/visuals/+page.svelte`, `apps/web/src/lib/components/AppShell.svelte`, `ROADMAP.md`, `PROJECT_STATUS.md`, `TODO.md`, `CHANGELOG.md`.
+- **Verification**: `pnpm check:web` (0 errors, 0 warnings), `pnpm test:web` (25/25 Vitest tests passed), `pnpm build:web` passed with `@xyflow/svelte` cleanly code-split to `/visuals`.
+- **Actual Duration**: ~10 min (within 90 min budget).
