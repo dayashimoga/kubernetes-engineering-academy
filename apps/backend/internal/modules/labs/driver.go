@@ -45,6 +45,34 @@ type VerifyResult struct {
 	Checks []VerifyCheck `json:"checks"`
 }
 
+// AssertionSpec matches scenario.schema.json grading assertion inputs.
+type AssertionSpec struct {
+	ID            string `json:"id"`
+	Type          string `json:"type"`
+	Title         string `json:"title"`
+	Namespace     string `json:"namespace"`
+	ResourceName  string `json:"resourceName"`
+	Selector      string `json:"selector,omitempty"`
+	ExpectedValue string `json:"expectedValue,omitempty"`
+}
+
+// AssertionEvaluation records observed vs expected telemetry from live Kubernetes state.
+type AssertionEvaluation struct {
+	ID       string `json:"id"`
+	Type     string `json:"type"`
+	Title    string `json:"title"`
+	Passed   bool   `json:"passed"`
+	Expected string `json:"expected"`
+	Observed string `json:"observed"`
+}
+
+// GradeResult aggregates scenario grading assertions.
+type GradeResult struct {
+	Passed      bool                  `json:"passed"`
+	Score       int                   `json:"score"`
+	Evaluations []AssertionEvaluation `json:"evaluations"`
+}
+
 // RuntimeError carries structured RFC 9457 diagnostics surfaced from lab drivers.
 type RuntimeError struct {
 	Status      int
@@ -65,6 +93,7 @@ type RuntimeDriver interface {
 	GetSession(ctx context.Context, id string) (LabSession, error)
 	ApplyManifest(ctx context.Context, id, yamlContent string) (string, error)
 	VerifySession(ctx context.Context, id string) (VerifyResult, error)
+	EvaluateAssertions(ctx context.Context, id string, assertions []AssertionSpec) (GradeResult, error)
 	DeleteSession(ctx context.Context, id string) error
 	UpstreamTarget(sessionID string) (*url.URL, string, error)
 }
@@ -197,6 +226,29 @@ func (d *LocalAgentDriver) VerifySession(ctx context.Context, id string) (Verify
 	return out, nil
 }
 
+func (d *LocalAgentDriver) EvaluateAssertions(ctx context.Context, id string, assertions []AssertionSpec) (GradeResult, error) {
+	payload, _ := json.Marshal(map[string]any{"assertions": assertions})
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, d.baseURL+"/v1/sessions/"+url.PathEscape(id)+"/assertions", bytes.NewReader(payload))
+	if err != nil {
+		return GradeResult{}, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := d.client.Do(req)
+	if err != nil {
+		return GradeResult{}, d.unreachableErr(err)
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode >= 400 {
+		return GradeResult{}, parseUpstreamError(resp.StatusCode, raw)
+	}
+	var out GradeResult
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return GradeResult{}, err
+	}
+	return out, nil
+}
+
 func (d *LocalAgentDriver) DeleteSession(ctx context.Context, id string) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodDelete, d.baseURL+"/v1/sessions/"+url.PathEscape(id), nil)
 	if err != nil {
@@ -294,6 +346,13 @@ func (r *RemoteProvisionerDriver) VerifySession(ctx context.Context, id string) 
 		return VerifyResult{}, r.unconfiguredErr()
 	}
 	return r.delegate.VerifySession(ctx, id)
+}
+
+func (r *RemoteProvisionerDriver) EvaluateAssertions(ctx context.Context, id string, assertions []AssertionSpec) (GradeResult, error) {
+	if r.delegate == nil {
+		return GradeResult{}, r.unconfiguredErr()
+	}
+	return r.delegate.EvaluateAssertions(ctx, id, assertions)
 }
 
 func (r *RemoteProvisionerDriver) DeleteSession(ctx context.Context, id string) error {

@@ -3,7 +3,7 @@
 **Last Updated**: 2026-12-01  
 **Active Stage**: Stage 6 — Scenarios (`IN_PROGRESS`)  
 **Active Phase**: Phase 6 — Scenario DSL, Fault Injection & Automated Grading (`IN_PROGRESS`)  
-**Active Subphase**: `S6-P6-SP2` (`IN_PROGRESS`) — `S6-P6-SP1` (`COMPLETED`)  
+**Active Subphase**: `S6-P6-SP3` (`IN_PROGRESS`) — `S6-P6-SP2` (`COMPLETED`)  
 **License**: Apache-2.0 (`LICENSE`)  
 **GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
@@ -46,5 +46,5 @@
 | `S5-P5-SP3` | Remote cluster driver + `/api/v1/labs/sessions` & integration tests | Backend + Lab Infra | Medium | 120 min | 2026-12-01 | `COMPLETED` | `RuntimeDriver`, `/api/v1/labs/sessions/*`, WS reverse proxy, `503` non-fallback integration tests + `-race` pass |
 | `S5-P5-SP4` | CodeMirror 6 + `xterm.js` Lab Workspace & Playwright E2E | Frontend + QA | Medium | 120 min | 2026-12-01 | `COMPLETED` | CodeMirror 6 + `xterm.js` code-split, `/labs`, 29/29 Vitest, 19/19 Playwright E2E (`--workers=2`) + axe-core WCAG 2.2 AA |
 | `S6-P6-SP1` | Scenario DSL schema, 10 scenarios (`content/scenarios/`), catalog & validator | Scenarios + K8s + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `scenario.schema.json`, `@kea/scenarios` (10 scenarios), `validate-scenarios.mjs` OK, 32/32 Vitest |
-| `S6-P6-SP2` | Backend scenarios engine, fault injector, server-side grader & tests | Backend + Lab Infra | Medium | 120 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |
-| `S6-P6-SP3` | `/scenarios` catalog, Incident Console UI, search & Playwright E2E | Frontend + Scenarios + QA | Medium | 90 min | — | `NOT_STARTED` | Depends on `S6-P6-SP2` |
+| `S6-P6-SP2` | Backend scenarios engine, fault injector, server-side grader & tests | Backend + Lab Infra | Medium | 120 min | 2026-12-01 | `COMPLETED` | `apps/lab-agent` 6 assertion types + `apps/backend` start/grade/attempts (`77.4%`), `-race` pass |
+| `S6-P6-SP3` | `/scenarios` catalog, Incident Console UI, search & Playwright E2E | Frontend + Scenarios + QA | Medium | 90 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |

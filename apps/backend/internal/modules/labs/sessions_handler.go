@@ -1,6 +1,7 @@
 package labs
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httputil"
@@ -29,6 +30,65 @@ func NewSessionsHandler(drivers ...RuntimeDriver) *SessionsHandler {
 		drivers: m,
 		owners:  make(map[string]RuntimeDriver),
 	}
+}
+
+// ProvisionWithManifests provisions a real cluster session and sequentially applies setup + fault YAML manifests.
+func (h *SessionsHandler) ProvisionWithManifests(ctx context.Context, runtimeKind, labID string, manifests []string) (CreateSessionResult, error) {
+	if runtimeKind == "" || runtimeKind == "remote_isolated" {
+		if runtimeKind == "remote_isolated" {
+			runtimeKind = "remote"
+		} else {
+			runtimeKind = "local_kind"
+		}
+	}
+	drv, ok := h.drivers[runtimeKind]
+	if !ok {
+		return CreateSessionResult{}, &RuntimeError{
+			Status: http.StatusUnprocessableEntity,
+			Title:  "Unsupported Runtime",
+			Detail: "Unsupported lab runtime: " + runtimeKind,
+			Code:   "INVALID_RUNTIME",
+		}
+	}
+
+	created, err := drv.CreateSession(ctx, labID)
+	if err != nil {
+		return CreateSessionResult{}, err
+	}
+
+	h.mu.Lock()
+	h.owners[created.Session.ID] = drv
+	h.mu.Unlock()
+
+	for _, yamlBody := range manifests {
+		if _, err := drv.ApplyManifest(ctx, created.Session.ID, yamlBody); err != nil {
+			_ = drv.DeleteSession(ctx, created.Session.ID)
+			h.mu.Lock()
+			delete(h.owners, created.Session.ID)
+			h.mu.Unlock()
+			return CreateSessionResult{}, err
+		}
+	}
+	return created, nil
+}
+
+// EvaluateAssertions runs scenario grading assertions directly against the owning cluster session.
+func (h *SessionsHandler) EvaluateAssertions(ctx context.Context, sessionID string, specs []AssertionSpec) (GradeResult, error) {
+	drv, ok := h.resolveDriver(sessionID)
+	if !ok {
+		return GradeResult{}, &RuntimeError{
+			Status: http.StatusNotFound,
+			Title:  "Session Not Found",
+			Detail: "No active lab session found for grading: " + sessionID,
+			Code:   "SESSION_NOT_FOUND",
+		}
+	}
+	return drv.EvaluateAssertions(ctx, sessionID, specs)
+}
+
+// WriteRuntimeError writes structured RFC 9457 diagnostics for RuntimeError failures.
+func WriteRuntimeError(w http.ResponseWriter, r *http.Request, err error) {
+	writeRuntimeError(w, r, err, writeProblem)
 }
 
 // HandleCreate handles POST /api/v1/labs/sessions.

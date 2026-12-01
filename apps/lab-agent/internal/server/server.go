@@ -190,6 +190,26 @@ func New(mgr *kinddriver.Manager, opts Options) http.Handler {
 		writeJSON(w, http.StatusOK, res)
 	})
 
+	mux.HandleFunc("POST /v1/sessions/{id}/assertions", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Assertions []kinddriver.AssertionSpec `json:"assertions"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 128<<10)).Decode(&req); err != nil {
+			writeProblem(w, problemDetail{Status: http.StatusBadRequest, Detail: "Invalid assertions JSON", Code: "INVALID_JSON"})
+			return
+		}
+		res, err := mgr.EvaluateAssertions(r.Context(), r.PathValue("id"), req.Assertions)
+		if err != nil {
+			status := http.StatusBadGateway
+			if errors.Is(err, kinddriver.ErrSessionNotFound) {
+				status = http.StatusNotFound
+			}
+			writeProblem(w, problemDetail{Status: status, Detail: err.Error(), Code: "ASSERTIONS_EVAL_FAILED"})
+			return
+		}
+		writeJSON(w, http.StatusOK, res)
+	})
+
 	mux.HandleFunc("GET /v1/sessions/{id}/terminal", func(w http.ResponseWriter, r *http.Request) {
 		origin := strings.TrimSpace(r.Header.Get("Origin"))
 		if len(opts.AllowedOrigins) > 0 && !slices.Contains(opts.AllowedOrigins, origin) {

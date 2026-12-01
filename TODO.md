@@ -303,6 +303,22 @@
 - **Requirements**: `REQ-SCN-001`, `REQ-SCN-002`, `REQ-SCN-003`, `NFR-SEC-001`
 - **Dependencies**: `S6-P6-SP1` (`COMPLETED`)
 - **Tasks**:
-  - [ ] Add scenario assertion evaluation endpoint (`POST /v1/sessions/{id}/assertions`) inside `apps/lab-agent` executing real `kubectl` API checks with `observed` vs `expected` telemetry.
-  - [ ] Implement `apps/backend/internal/modules/scenarios` serving `GET /api/v1/scenarios`, `GET /api/v1/scenarios/{id}`, `POST /api/v1/scenarios/{id}/start`, `POST /api/v1/scenarios/{id}/grade`, and `GET /api/v1/scenarios/attempts`.
-  - [ ] Wire `scenarios` module into `kea-api`, verify `go vet` & `go test -race ./...` across both Go modules, and confirm honest `503` behavior when runtimes are offline.
+  - [x] Add scenario assertion evaluation endpoint (`POST /v1/sessions/{id}/assertions`) inside `apps/lab-agent` executing real `kubectl` API checks with `observed` vs `expected` telemetry.
+  - [x] Implement `apps/backend/internal/modules/scenarios` serving `GET /api/v1/scenarios`, `GET /api/v1/scenarios/{id}`, `POST /api/v1/scenarios/{id}/start`, `POST /api/v1/scenarios/{id}/grade`, and `GET /api/v1/scenarios/attempts`.
+  - [x] Wire `scenarios` module into `kea-api`, verify `go vet` & `go test -race ./...` across both Go modules, and confirm honest `503` behavior when runtimes are offline.
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `go -C apps/lab-agent vet ./...` & `go -C apps/lab-agent test -race ./...` -> passed (`kinddriver` 72.0%, `server` 61.6%, `preflight` 60.9%, `ws` 59.7%); `kea-lab-agent.exe` built.
+  - `go -C apps/backend vet ./...` & `go -C apps/backend test -race ./...` -> passed (9/9 tested packages including `scenarios` 77.4%, `server` 86.3%); `kea-api.exe` built.
+
+### `S6-P6-SP3` — `/scenarios` Catalog, Interactive Incident Console, Search & Playwright E2E
+- **Status**: `IN_PROGRESS`
+- **Assigned Agent**: Frontend Engineer + Scenarios Evaluation Engineer + QA Testing Engineer
+- **Complexity / Max Budget**: Medium / 90 min
+- **Requirements**: `REQ-SCN-001`, `REQ-SCN-002`, `REQ-SCN-003`, `NFR-A11Y-001`, `NFR-PERF-001`
+- **Dependencies**: `S6-P6-SP2` (`COMPLETED`)
+- **Tasks**:
+  - [ ] Build typed Scenario API client (`apps/web/src/lib/api/scenarios.ts` + Vitest suite) and export compiled catalog cleanly in `apps/web/src/lib/data/scenarios.ts`.
+  - [ ] Index all 10 scenarios inside Global Search (`apps/web/src/lib/search/index.ts`) and add `/scenarios` navigation entry in `AppShell.svelte`.
+  - [ ] Build `/scenarios` catalog page (category, difficulty, cert filters) and `/scenarios/[scenarioId]` interactive Incident Console (symptoms, initial `kubectl` telemetry, progressive hints, real `start`/`apply`/`grade` against `kea-api`, observed-vs-expected grader matrix, unlocked post-mortem, and honest offline `503` diagnostic).
+  - [ ] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA coverage across `/scenarios` and `/scenarios/scn-dns-ndots-outage` (dark+light), then verify full Stage 6 gate.

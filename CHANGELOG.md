@@ -142,3 +142,11 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Extended `@kea/contracts` with `schemas/scenario.schema.json`, `ScenarioDefinition` TypeScript contracts, and `validateScenarioCatalog` validator (`src/scenario-validator.mjs`).
 - Created `@kea/scenarios` workspace package with 10 realistic scenarios across Troubleshooting, Networking/DNS, Storage, Security/RBAC, SRE, Performance, and DR/Multi-Cluster (`content/scenarios/suites/*.json` compiled to `catalog.json`).
 - Added `scripts/validate-scenarios.mjs` (`pnpm validate:scenarios`) and `apps/web/src/lib/data/scenario-validator.test.ts` (32/32 Vitest tests passing).
+
+
+## [2026-12-01] — Stage 6 / Phase 6 / S6-P6-SP2
+### Added
+- Implemented 6 objective Kubernetes API assertion evaluators (`kubernetes_endpoints_nonempty`, `kubernetes_pods_ready`, `kubernetes_pvc_bound`, `kubernetes_rbac_can_i`, `kubernetes_object_exists`, `pod_http_probe`) in `apps/lab-agent/internal/kinddriver/assertions.go` and `POST /v1/sessions/{id}/assertions`.
+- Added `ProvisionWithManifests` and `EvaluateAssertions` methods on `apps/backend/internal/modules/labs`.
+- Built `apps/backend/internal/modules/scenarios` serving `GET /api/v1/scenarios`, `GET /api/v1/scenarios/{id}`, `POST /api/v1/scenarios/{id}/start`, `POST /api/v1/scenarios/{id}/grade`, and `GET /api/v1/scenarios/attempts` with deterministic setup/fault injection, `observed` vs `expected` assertion reports, gated post-mortem unlock, and strict `503` non-fallback error handling.
+- Verified `go vet ./...`, `go test -race ./...`, and executable builds across both `apps/lab-agent` and `apps/backend`.

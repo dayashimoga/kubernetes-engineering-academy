@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/curriculum"
+	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/labs"
+	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/modules/scenarios"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/platform/config"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/platform/observability"
 	"github.com/dayashimoga/kubernetes-engineering-academy/apps/backend/internal/platform/store"
@@ -37,13 +39,25 @@ func main() {
 		os.Exit(1)
 	}
 
+	labSessions := labs.NewSessionsHandler(
+		labs.NewLocalAgentDriver(cfg.LabAgentURL, cfg.LabAgentSecret),
+		labs.NewRemoteProvisionerDriver(cfg.RemoteLabEnabled, cfg.RemoteProvisionerURL, cfg.LabAgentSecret),
+	)
+	scnSvc, err := scenarios.LoadFromFile(cfg.ScenariosPath, labSessions)
+	if err != nil {
+		logger.Error("scenarios_load_failed", "path", cfg.ScenariosPath, "error", err)
+		os.Exit(1)
+	}
+
 	repo := store.NewMemoryRepository()
 	handler := server.New(server.Dependencies{
-		Config:     cfg,
-		Logger:     logger,
-		Metrics:    observability.NewMetrics(),
-		Repo:       repo,
-		Curriculum: currSvc,
+		Config:      cfg,
+		Logger:      logger,
+		Metrics:     observability.NewMetrics(),
+		Repo:        repo,
+		Curriculum:  currSvc,
+		LabSessions: labSessions,
+		Scenarios:   scnSvc,
 	})
 
 	srv := &http.Server{

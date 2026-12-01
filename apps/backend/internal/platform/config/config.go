@@ -11,6 +11,7 @@ import (
 type Config struct {
 	ListenAddr       string
 	CurriculumPath   string
+	ScenariosPath    string
 	DatabaseURL      string
 	RedisURL         string
 	LabAgentURL          string
@@ -26,9 +27,10 @@ type Config struct {
 // environment variables are omitted.
 func LoadFromEnv() (Config, error) {
 	cfg := Config{
-		ListenAddr:     envOrDefault("KEA_LISTEN_ADDR", "127.0.0.1:8080"),
-		CurriculumPath: envOrDefault("KEA_CURRICULUM_PATH", "../../content/curriculum/v1/bundle.json"),
-		DatabaseURL:    strings.TrimSpace(os.Getenv("KEA_DATABASE_URL")),
+		ListenAddr:           envOrDefault("KEA_LISTEN_ADDR", "127.0.0.1:8080"),
+		CurriculumPath:       envOrDefault("KEA_CURRICULUM_PATH", "../../content/curriculum/v1/bundle.json"),
+		ScenariosPath:        envOrDefault("KEA_SCENARIOS_PATH", "../../content/scenarios/catalog.json"),
+		DatabaseURL:          strings.TrimSpace(os.Getenv("KEA_DATABASE_URL")),
 		RedisURL:       strings.TrimSpace(os.Getenv("KEA_REDIS_URL")),
 		LabAgentURL:          envOrDefault("KEA_LAB_AGENT_URL", "http://127.0.0.1:8090"),
 		LabAgentSecret:       strings.TrimSpace(os.Getenv("KEA_LAB_AGENT_SECRET")),
