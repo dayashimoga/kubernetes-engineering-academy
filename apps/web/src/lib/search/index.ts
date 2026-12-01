@@ -1,5 +1,6 @@
 import { getAllLessons, TRACKS } from '#lib/data/curriculum.ts';
 import { SCENARIOS } from '#lib/data/scenarios.ts';
+import { CERT_BLUEPRINTS } from '#lib/exams/engine.ts';
 import { SIMULATORS } from '#lib/sim/engines.ts';
 import { GUIDED_PROJECTS, REFERENCE_BLUEPRINTS } from '#lib/studio/engine.ts';
 import type { SearchDocument } from '#lib/types/learning.ts';
@@ -50,6 +51,17 @@ export function buildSearchCorpus(): SearchDocument[] {
 			subtitle: `Difficulty: ${proj.difficulty} · Architecture Studio`,
 			href: '/studio',
 			keywords: ['architecture', 'studio', 'project', ...proj.requirements]
+		});
+	}
+
+	for (const bp of CERT_BLUEPRINTS) {
+		docs.push({
+			id: `cert:${bp.code}`,
+			kind: 'track',
+			title: `${bp.code}: ${bp.name}`,
+			subtitle: `Certification Practice Exam · Pass >= ${bp.passingPercent}%`,
+			href: '/certifications',
+			keywords: [bp.code, bp.name, ...bp.mappedTracks, ...bp.domains.map((d) => d.name)]
 		});
 	}
 

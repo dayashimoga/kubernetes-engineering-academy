@@ -8,6 +8,7 @@
 		Compass,
 		Cpu,
 		Flame,
+		GraduationCap,
 		Home,
 		Layers,
 		Menu,
@@ -338,6 +339,16 @@
 						>
 							<Bot class="h-4 w-4" aria-hidden="true" />
 							<span>AI Mentor &amp; Gaps</span>
+						</a>
+						<a
+							href="/certifications"
+							aria-current={pathname.startsWith('/certifications') ? 'page' : undefined}
+							class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium {pathname.startsWith('/certifications')
+								? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+								: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
+						>
+							<GraduationCap class="h-4 w-4" aria-hidden="true" />
+							<span>Certifications</span>
 						</a>
 						<a
 							href={`/lessons/${learningState.nextLessonId}`}

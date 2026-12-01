@@ -445,6 +445,12 @@
 - **Requirements**: `REQ-CERT-001`, `REQ-PORT-001`, `NFR-A11Y-001`, `NFR-PERF-001`
 - **Dependencies**: `S9-P9-SP1` (`COMPLETED`)
 - **Tasks**:
-  - [ ] Build `apps/web/src/lib/exams/engine.ts` (+ Vitest suite) covering all 5 CNCF blueprints (`KCNA`, `KCSA`, `CKAD`, `CKA`, `CKS`), readiness calculation, live countdown expiry check, local persistence, and optional `kea-api` grading sync.
-  - [ ] Build `/certifications` Readiness & Timed Practical Assessment page, wire passed exam attempts into `/portfolio`, index `/certifications` in Global Search, and add nav link in `AppShell.svelte`.
-  - [ ] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA tests covering `/certifications` timed `KCNA` exam flow + `/portfolio` reflection (Dark+Light) and verify full Stage 9 gate.
+  - [x] Build `apps/web/src/lib/exams/engine.ts` (+ Vitest suite) covering all 5 CNCF blueprints (`KCNA`, `KCSA`, `CKAD`, `CKA`, `CKS`), readiness calculation, live countdown expiry check, local persistence, and optional `kea-api` grading sync.
+  - [x] Build `/certifications` Readiness & Timed Practical Assessment page, wire passed exam attempts into `/portfolio`, index `/certifications` in Global Search, and add nav link in `AppShell.svelte`.
+  - [x] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA tests covering `/certifications` timed `KCNA` exam flow + `/portfolio` reflection (Dark+Light) and verify full Stage 9 gate.
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `pnpm validate:agents`, `pnpm validate:docs`, `pnpm validate:curriculum`, `pnpm validate:scenarios` -> all passed cleanly.
+  - `pnpm check:web` -> 0 errors, 0 warnings; `pnpm test:web` -> 12 files / 44 tests passed; `pnpm build:web` succeeded cleanly.
+  - `pnpm --filter @kea/web test:e2e --workers=2` -> 23/23 Playwright tests passed including `/certifications` timed `KCNA` exam submission, Dark+Light `@axe-core/playwright` WCAG 2.2 AA scans, and `/portfolio` exam history reflection.
+- **Phase 9 Gate**: Stage 9 → Phase 9 completed and validated. Waiting for explicit user confirmation before starting Stage 10 (Cross-Platform Desktop Tauri 2 Shell, Lab Agent Packaging, Android PWA/Wrapper & Offline Sync).

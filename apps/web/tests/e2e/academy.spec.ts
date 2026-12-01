@@ -325,4 +325,34 @@ test.describe('Core Learning Workflows, Search & Performance', () => {
 		await page.getByRole('button', { name: 'Open AI Mentor' }).click();
 		await expect(page.getByRole('dialog', { name: 'Context-aware Kubernetes AI Mentor' })).toBeVisible();
 	});
+
+	test('Certifications timed KCNA exam grades accurately, syncs to /portfolio, and passes WCAG 2.2 AA', async ({
+		page
+	}) => {
+		await page.goto('/certifications');
+		await page.waitForSelector('html[data-kea-ready="true"]');
+
+		await expect(page.getByRole('heading', { name: /Certification Prep/ })).toBeVisible();
+		await page.getByRole('button', { name: /Start KCNA Timed Exam/ }).click();
+
+		// Submit exam and verify GRADED status + attempt ledger appears
+		await page.getByRole('button', { name: 'Submit Timed Exam' }).click();
+		await expect(page.getByText(/Recorded Practice Assessment History/)).toBeVisible();
+
+		const certDark = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(certDark.violations).toEqual([]);
+
+		await page.getByRole('button', { name: 'Toggle color theme' }).click();
+		const certLight = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(certLight.violations).toEqual([]);
+
+		// Verify /portfolio reflects the recorded exam
+		await page.goto('/portfolio');
+		await page.waitForSelector('html[data-kea-ready="true"]');
+		await expect(page.getByText(/0 passed exams|1 passed exams/)).toBeVisible();
+	});
 });

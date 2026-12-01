@@ -86,3 +86,10 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | --- | --- | --- | --- | --- |
 | `S8-P8-SP1` | Provider-independent Go AI gateway (`deterministic_rules`, `ollama`, `openai_compat`, `gemini`, `anthropic`), secret redactor, adaptive gap recommendations, cost/privacy guardrails & tests | AI Learning + Backend + Security | Medium | 120 min |
 | `S8-P8-SP2` | Frontend Adaptive Learning Path & Gap view (`/mentor`), contextual `MentorDrawer`, client redactor, Global Search & Playwright WCAG 2.2 AA E2E | AI Learning + Frontend + QA | Medium | 90 min |
+
+## Stage 9 → Phase 9 Breakdown (`COMPLETED`)
+
+| Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
+| --- | --- | --- | --- | --- |
+| `S9-P9-SP1` | Backend `exams` module (`KCNA`/`KCSA`/`CKAD`/`CKA`/`CKS` blueprints, timed `/start` & `/submit`, `/api/v1/portfolio/{userId}`) & Go `-race` tests | Backend + Curriculum + QA | Medium | 120 min |
+| `S9-P9-SP2` | Frontend `/certifications` timed exam & readiness workspace, `/portfolio` exam integration, Global Search & Playwright WCAG 2.2 AA E2E | Frontend + Perf/A11y + QA | Medium | 90 min |

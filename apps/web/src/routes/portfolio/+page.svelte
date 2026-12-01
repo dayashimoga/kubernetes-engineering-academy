@@ -4,15 +4,18 @@
 	import { fetchScenarioAttempts, type ScenarioAttempt } from '#lib/api/scenarios.ts';
 	import { loadLocalSavedDesigns, type SavedPortfolioDesign } from '#lib/api/studio.ts';
 	import { TRACKS } from '#lib/data/curriculum.ts';
+	import { loadLocalExamAttempts, type GradedExamAttempt } from '#lib/exams/engine.ts';
 	import { learningState } from '#lib/stores/learning.svelte.ts';
 
 	let savedDesigns = $state<SavedPortfolioDesign[]>([]);
+	let examAttempts = $state<GradedExamAttempt[]>([]);
 	let attempts = $state<ScenarioAttempt[]>([]);
 	let loadingRemote = $state(false);
 	let exportedMarkdown = $state('');
 
 	async function syncPortfolio() {
 		savedDesigns = loadLocalSavedDesigns();
+		examAttempts = loadLocalExamAttempts();
 		loadingRemote = true;
 		try {
 			const res = await fetchScenarioAttempts();
@@ -116,9 +119,13 @@
 		</div>
 
 		<div class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-			<p class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Server-Graded Scenarios</p>
-			<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">{attempts.filter((a) => a.passed).length}</p>
-			<p class="mt-1 text-xs text-[var(--text-secondary)]">{attempts.length} recorded cluster attempts</p>
+			<p class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Exams &amp; Scenarios</p>
+			<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">
+				{examAttempts.filter((e) => e.passed).length} passed exams
+			</p>
+			<p class="mt-1 text-xs text-[var(--text-secondary)]">
+				{attempts.filter((a) => a.passed).length} / {attempts.length} live cluster scenarios passed
+			</p>
 		</div>
 	</div>
 

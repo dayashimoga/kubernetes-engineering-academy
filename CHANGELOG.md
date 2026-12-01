@@ -197,3 +197,10 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 ## [2026-12-01] — Stage 9 / Phase 9 / S9-P9-SP1
 ### Added
 - Created `apps/backend/internal/modules/exams` (`exams.go`, `exams_test.go`) implementing all 5 CNCF certification blueprints (`KCNA`, `KCSA`, `CKAD`, `CKA`, `CKS`), domain weights, official passing thresholds, timed exam `/start` & `/submit` with strict expiry enforcement (`409 EXAM_EXPIRED`), and `/api/v1/portfolio/{userId}` aggregation (`go test -race ./...` passing across all 12 backend packages).
+
+
+## [2026-12-01] — Stage 9 / Phase 9 / S9-P9-SP2
+### Added
+- Built client CNCF certification engine (`apps/web/src/lib/exams/engine.ts` + `engine.test.ts`) covering `KCNA`, `KCSA`, `CKAD`, `CKA`, and `CKS` official weights/thresholds, readiness calculation, countdown grading, and backend sync (`kea-api`).
+- Built `/certifications` Readiness & Timed Practice Assessment workspace (`apps/web/src/routes/certifications/+page.svelte`), updated `/portfolio` to track passed exam attempts, indexed certifications in Global Search, and added `/certifications` nav link in `AppShell.svelte`.
+- Expanded Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA verification across `/certifications` timed exams and `/portfolio` (23/23 passing; 44/44 Vitest; `check:web` 0 errors, 0 warnings).
