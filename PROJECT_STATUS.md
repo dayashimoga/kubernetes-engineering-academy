@@ -3,7 +3,7 @@
 **Last Updated**: 2026-12-01  
 **Active Stage**: Stage 3 — Curriculum Engine  
 **Active Phase**: Phase 3 — Versioned Curriculum Schemas, Knowledge Graph & Comprehensive Content (`IN_PROGRESS`)  
-**Active Subphase**: `S3-P3-SP3` (`IN_PROGRESS`) — `S3-P3-SP2` (`COMPLETED`)  
+**Active Subphase**: `S3-P3-SP4` (`IN_PROGRESS`) — `S3-P3-SP3` (`COMPLETED`)  
 **License**: Apache-2.0 (`LICENSE`)  
 **GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
@@ -35,5 +35,5 @@
 | `S2-P2-SP4` | Offline PWA, Playwright multi-viewport, WCAG 2.2 AA & Web Vitals | Perf/A11y + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | PWA SW/manifest/IDB, 11/11 Vitest, 13/13 Playwright E2E + axe-core WCAG 2.2 AA, `<150ms` nav |
 | `S3-P3-SP1` | Versioned curriculum schemas (`packages/contracts`), `content/` loader & validator CLI | Curriculum + K8s + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `@kea/contracts`, `@kea/curriculum`, `validate-curriculum.mjs`, 15/15 Vitest, 0 check errors |
 | `S3-P3-SP2` | Interactive Knowledge Graph (`/graph`) with DAG inspection & cert filter | Visualization + Frontend | Medium | 90 min | 2026-12-01 | `COMPLETED` | `/graph` DAG canvas, topological solver, cert filter, accessible table, 18/18 Vitest |
-| `S3-P3-SP3` | Expand `T0`–`T5` curriculum & interactive Knowledge Checks | Curriculum + K8s + Frontend | Medium | 120 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |
-| `S3-P3-SP4` | Expand `T6`–`T10` curriculum, accuracy audit & Playwright E2E | Curriculum + K8s + Security + QA | Medium | 120 min | — | `NOT_STARTED` | Depends on `S3-P3-SP2`, `S3-P3-SP3` |
+| `S3-P3-SP3` | Expand `T0`–`T5` curriculum & interactive Knowledge Checks | Curriculum + K8s + Frontend | Medium | 120 min | 2026-12-01 | `COMPLETED` | 20 validated lessons (`T0`–`T5` expanded), `KnowledgeCheck.svelte`, 18/18 Vitest |
+| `S3-P3-SP4` | Expand `T6`–`T10` curriculum, accuracy audit & Playwright E2E | Curriculum + K8s + Security + QA | Medium | 120 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |

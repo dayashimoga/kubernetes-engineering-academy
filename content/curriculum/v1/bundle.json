@@ -16,7 +16,8 @@
       "prerequisites": [],
       "lessonIds": [
         "l0-linux-namespaces",
-        "l0-packet-dns-basics"
+        "l0-packet-dns-basics",
+        "l0-tls-http-diagnostics"
       ]
     },
     {
@@ -34,7 +35,8 @@
         "t0-linux-networking"
       ],
       "lessonIds": [
-        "l1-oci-container-runtime"
+        "l1-oci-container-runtime",
+        "l1-podman-storage-oom"
       ]
     },
     {
@@ -51,7 +53,8 @@
         "t1-containers-oci"
       ],
       "lessonIds": [
-        "l2-control-plane-reconciliation"
+        "l2-control-plane-reconciliation",
+        "l2-etcd-raft-kubeconfig"
       ]
     },
     {
@@ -59,7 +62,7 @@
       "code": "T3",
       "title": "Pods & Workload Controllers",
       "level": "Beginner",
-      "summary": "Pod lifecycle, startup/readiness/liveness probes, QoS, Deployments, StatefulSets, DaemonSets, Jobs.",
+      "summary": "Pod lifecycle, startup/readiness/liveness probes, QoS, Deployments, StatefulSets, DaemonSets, Jobs, and Scheduling.",
       "certDomains": [
         "KCNA",
         "CKAD",
@@ -70,7 +73,9 @@
       ],
       "lessonIds": [
         "l3-pod-lifecycle-probes",
-        "l3-deployment-rollouts"
+        "l3-deployment-rollouts",
+        "l3-statefulset-daemonset-jobs",
+        "l3-scheduler-taints-affinity"
       ]
     },
     {
@@ -88,7 +93,8 @@
         "t3-pods-workloads"
       ],
       "lessonIds": [
-        "l4-service-coredns-flow"
+        "l4-service-coredns-flow",
+        "l4-gateway-api-ingress"
       ]
     },
     {
@@ -105,7 +111,8 @@
         "t3-pods-workloads"
       ],
       "lessonIds": [
-        "l5-csi-pvc-binding"
+        "l5-csi-pvc-binding",
+        "l5-statefulset-snapshots"
       ]
     },
     {
@@ -320,6 +327,20 @@
           ]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l0-ns-1",
+          "prompt": "Which Linux kernel mechanism enforces a hard memory cap that triggers exit code 137 (OOMKilled) when exceeded?",
+          "options": [
+            "PID Namespace",
+            "cgroups v2 (memory.max)",
+            "Mount Namespace (overlayfs)",
+            "kube-proxy iptables"
+          ],
+          "correctIndex": 1,
+          "explanation": "Namespaces control resource visibility, whereas cgroups v2 enforces resource consumption limits such as memory.max."
+        }
+      ],
       "hasRealLab": false,
       "officialRefs": [
         {
@@ -443,11 +464,154 @@
           ]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l0-dns-1",
+          "prompt": "Why does a query for api.github.com inside a default Kubernetes Pod expand cluster search domains first?",
+          "options": [
+            "Because CoreDNS blocks external domains by default",
+            "Because api.github.com has 2 dots, which is below the default ndots:5 threshold in /etc/resolv.conf",
+            "Because veth pairs rewrite UDP port 53 headers",
+            "Because dnsPolicy: ClusterFirst disables upstream resolvers"
+          ],
+          "correctIndex": 1,
+          "explanation": "With options ndots:5, any hostname containing fewer than 5 dots is resolved against the Pod's search domains before trying it as an absolute FQDN."
+        }
+      ],
       "hasRealLab": false,
       "officialRefs": [
         {
           "label": "DNS for Services and Pods",
           "url": "https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/"
+        }
+      ]
+    },
+    "l0-tls-http-diagnostics": {
+      "id": "l0-tls-http-diagnostics",
+      "trackId": "t0-linux-networking",
+      "title": "TLS Handshakes, X.509 Certificates & HTTP Diagnostics",
+      "subtitle": "Verify mTLS chains, SANs, SNI, and connection failures with curl and openssl.",
+      "estimatedMinutes": 22,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l0-packet-dns-basics"
+      ],
+      "certDomains": [
+        "KCNA",
+        "CKA",
+        "CKS"
+      ],
+      "commands": [
+        "openssl s_client -connect api.internal:443 -servername api.internal",
+        "openssl x509 -in tls.crt -noout -text",
+        "curl -vk https://api.internal/healthz"
+      ],
+      "concepts": [
+        "TLS 1.3",
+        "X.509 SAN",
+        "mTLS",
+        "SNI"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Why Kubernetes Relies on X.509 & mTLS Everywhere",
+          "body": "Every control-plane hop—kubectl to kube-apiserver, kube-apiserver to etcd and kubelet—authenticates via TLS certificates. Understanding Subject Alternative Names (SANs), CA trust bundles, and SNI makes certificate errors trivial to diagnose."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "tls-secret-ref.yaml",
+        "code": "apiVersion: v1\nkind: Secret\nmetadata:\n  name: gateway-tls\ntype: kubernetes.io/tls\ndata:\n  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0t\n  tls.key: LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0t"
+      },
+      "diagram": {
+        "title": "Client → Ingress/API Server TLS Verification",
+        "description": "Follow SNI negotiation, server certificate SAN validation, and optional mTLS client cert verification.",
+        "nodes": [
+          {
+            "id": "client",
+            "label": "Client / curl",
+            "role": "Holds Trusted CA Bundle"
+          },
+          {
+            "id": "handshake",
+            "label": "TLS 1.3 Handshake",
+            "role": "SNI + Key Exchange"
+          },
+          {
+            "id": "server",
+            "label": "Server Cert + Key",
+            "role": "Presents Leaf + Intermediate SANs"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. ClientHello + SNI",
+            "caption": "Client sends target hostname via SNI so server selects matching certificate.",
+            "activeNodes": [
+              "client",
+              "handshake"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Verify CA Chain & SAN",
+            "caption": "Client checks server certificate signature against CA and verifies DNS/IP SAN.",
+            "activeNodes": [
+              "handshake",
+              "server"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Diagnose x509: certificate signed by unknown authority vs SAN mismatch.",
+          "steps": [
+            "Inspect openssl x509 SAN extensions.",
+            "Trace why missing CA bundle fails TLS verification."
+          ],
+          "hints": [
+            "Modern TLS validates Subject Alternative Name (SAN), ignoring legacy Common Name (CN) alone."
+          ]
+        },
+        "explore": {
+          "summary": "Compare one-way TLS vs mutual TLS (mTLS) in control plane traffic.",
+          "steps": [
+            "Examine how kube-apiserver verifies client certificates against --client-ca-file."
+          ],
+          "hints": [
+            "In Kubernetes client-cert AuthN, the cert CN maps to username and O maps to groups."
+          ]
+        },
+        "challenge": {
+          "summary": "kubectl fails with x509: certificate is valid for 10.96.0.1, not api.lab.local.",
+          "steps": [
+            "Determine which certificate field needs the external DNS hostname."
+          ],
+          "hints": [
+            "Regenerate the API server certificate including api.lab.local in its SAN list."
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l0-tls-1",
+          "prompt": "What does an 'x509: certificate signed by unknown authority' error indicate?",
+          "options": [
+            "TCP port 443 is blocked by a firewall",
+            "The client does not trust the CA that signed the server's certificate chain",
+            "The server has run out of memory",
+            "DNS returned NXDOMAIN"
+          ],
+          "correctIndex": 1,
+          "explanation": "TCP and DNS succeeded, but the client's trust store lacks the issuing Root/Intermediate CA certificate."
+        }
+      ],
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "PKI Certificates and Requirements",
+          "url": "https://kubernetes.io/docs/setup/best-practices/certificates/"
         }
       ]
     },
@@ -566,11 +730,163 @@
           ]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l1-oci-1",
+          "prompt": "Why should multi-stage Containerfiles copy compiled binaries into a distroless or minimal runtime image with a numeric USER?",
+          "options": [
+            "Because Kubernetes requires all images to contain gcc",
+            "To shrink image size, minimize CVEs, and allow Kubernetes runAsNonRoot admission checks to validate non-zero UIDs",
+            "Because CRI cannot pull images larger than 50 MB",
+            "To bypass Podman storage limits"
+          ],
+          "correctIndex": 1,
+          "explanation": "Minimal final stages remove compilers/shells (fewer CVEs and smaller footprint), and numeric UIDs let kubelet verify non-root execution without reading /etc/passwd."
+        }
+      ],
       "hasRealLab": false,
       "officialRefs": [
         {
           "label": "Container Runtime Interface (CRI)",
           "url": "https://kubernetes.io/docs/concepts/architecture/cri/"
+        }
+      ]
+    },
+    "l1-podman-storage-oom": {
+      "id": "l1-podman-storage-oom",
+      "trackId": "t1-containers-oci",
+      "title": "Rootless Podman, Overlay Storage & OOM Hygiene",
+      "subtitle": "Manage container disk budgets (<= 30 GB), ephemeral storage limits, and OOM score adjustments.",
+      "estimatedMinutes": 18,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l1-oci-container-runtime"
+      ],
+      "certDomains": [
+        "KCNA",
+        "CKAD",
+        "KCSA"
+      ],
+      "commands": [
+        "podman system df",
+        "podman image prune -f",
+        "crictl ps"
+      ],
+      "concepts": [
+        "overlayfs",
+        "ephemeral-storage",
+        "OOMScoreAdj",
+        "Rootless Containers"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Protecting Host & Node Disks with Ephemeral Storage Limits",
+          "body": "Unbounded container log writes or /tmp scratch files fill node disks, triggering DiskPressure taints and Pod evictions. Setting resources.limits.ephemeral-storage keeps noisy workloads contained."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "pod-ephemeral-limit.yaml",
+        "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: bounded-scratch\nspec:\n  containers:\n    - name: worker\n      image: busybox:1.37\n      command: [\"sleep\", \"300\"]\n      resources:\n        requests:\n          ephemeral-storage: \"128Mi\"\n        limits:\n          ephemeral-storage: \"256Mi\""
+      },
+      "diagram": {
+        "title": "OverlayFS Writable Layer & Kubelet Eviction Guard",
+        "description": "Track how container writes consume overlayfs upperdir space and trigger eviction when limits are exceeded.",
+        "nodes": [
+          {
+            "id": "ro",
+            "label": "Read-Only Image Layers",
+            "role": "Shared across Pods"
+          },
+          {
+            "id": "rw",
+            "label": "Container Writable Layer",
+            "role": "Per-container upperdir"
+          },
+          {
+            "id": "kubelet",
+            "label": "Kubelet Eviction Manager",
+            "role": "Enforces ephemeral-storage"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Shared Image Pull",
+            "caption": "Multiple Pods share identical read-only OCI layers on disk.",
+            "activeNodes": [
+              "ro"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Writable Layer Growth",
+            "caption": "Application writes to container rootfs grow the isolated upperdir.",
+            "activeNodes": [
+              "ro",
+              "rw"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Ephemeral Cap Enforced",
+            "caption": "Kubelet evicts Pod if writable layer + emptyDir exceed ephemeral-storage limit.",
+            "activeNodes": [
+              "rw",
+              "kubelet"
+            ],
+            "yamlHighlight": "ephemeral-storage"
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Learn how shared image layers save disk space and how ephemeral-storage protects nodes.",
+          "steps": [
+            "Compare shared lowerdir layers vs per-container upperdir.",
+            "Review ephemeral-storage limits."
+          ],
+          "hints": [
+            "Never store persistent data in container writable layers—it disappears when the container restarts."
+          ]
+        },
+        "explore": {
+          "summary": "Inspect Podman disk accounting with podman system df mental model.",
+          "steps": [
+            "Identify reclaimable unused images and exited containers."
+          ],
+          "hints": [
+            "Sharing one kindest/node base image keeps local labs far below 30 GB."
+          ]
+        },
+        "challenge": {
+          "summary": "A batch Pod is evicted with reason Evicted: Pod ephemeral local storage usage exceeds the total limit.",
+          "steps": [
+            "Locate where the app writes temporary files without an external volume."
+          ],
+          "hints": [
+            "Mount a bounded emptyDir or PersistentVolume for large scratch output."
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l1-stor-1",
+          "prompt": "What happens if a container writes more data into its writable rootfs layer than spec.containers[].resources.limits.ephemeral-storage?",
+          "options": [
+            "The container is automatically upgraded to a StatefulSet",
+            "Kubelet evicts the Pod to protect node disk stability",
+            "The kernel compresses the files automatically",
+            "CoreDNS stops responding"
+          ],
+          "correctIndex": 1,
+          "explanation": "Kubelet monitors container writable layers, logs, and emptyDir usage and evicts Pods that exceed their ephemeral-storage limit."
+        }
+      ],
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "Local Ephemeral Storage",
+          "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#local-ephemeral-storage"
         }
       ]
     },
@@ -707,11 +1023,153 @@
           ]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l2-cp-1",
+          "prompt": "Which Kubernetes control-plane component communicates directly with etcd?",
+          "options": [
+            "kube-scheduler",
+            "kube-apiserver",
+            "kubelet",
+            "kube-controller-manager"
+          ],
+          "correctIndex": 1,
+          "explanation": "kube-apiserver is the sole gateway to etcd; all other components read and mutate cluster state exclusively through the API server."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Kubernetes Cluster Architecture",
           "url": "https://kubernetes.io/docs/concepts/architecture/"
+        }
+      ]
+    },
+    "l2-etcd-raft-kubeconfig": {
+      "id": "l2-etcd-raft-kubeconfig",
+      "trackId": "t2-k8s-architecture",
+      "title": "etcd Raft Quorum & kubeconfig Context Mechanics",
+      "subtitle": "Understand odd-numbered HA quorum math, leader election, and multi-cluster kubeconfig contexts.",
+      "estimatedMinutes": 22,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l2-control-plane-reconciliation"
+      ],
+      "certDomains": [
+        "KCNA",
+        "CKA"
+      ],
+      "commands": [
+        "kubectl config get-contexts",
+        "kubectl config use-context kind-kea-lab",
+        "etcdctl endpoint health --cluster"
+      ],
+      "concepts": [
+        "Raft Quorum",
+        "Split-Brain Prevention",
+        "kubeconfig",
+        "API Discovery"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Why HA etcd Clusters Always Use Odd Sizes (3 or 5)",
+          "body": "Raft requires a strict majority quorum of floor(N/2) + 1 nodes to commit writes. A 3-node cluster tolerates 1 failure (quorum 2); a 4-node cluster also only tolerates 1 failure (quorum 3) while adding write latency."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "kubeconfig-example.yaml",
+        "isKubernetesManifest": false,
+        "code": "apiVersion: v1\nkind: Config\ncurrent-context: kind-kea-lab\nclusters:\n  - name: kea-lab\n    cluster:\n      server: https://127.0.0.1:6443\ncontexts:\n  - name: kind-kea-lab\n    context:\n      cluster: kea-lab\n      namespace: learning\n      user: learner"
+      },
+      "diagram": {
+        "title": "3-Node etcd Raft Quorum & Write Commit",
+        "description": "Observe why writes succeed with 2 of 3 members healthy and block cleanly if quorum is lost.",
+        "nodes": [
+          {
+            "id": "leader",
+            "label": "etcd-1 (Leader)",
+            "role": "Receives API Server Write"
+          },
+          {
+            "id": "f1",
+            "label": "etcd-2 (Follower)",
+            "role": "Acknowledges AppendEntries"
+          },
+          {
+            "id": "f2",
+            "label": "etcd-3 (Follower)",
+            "role": "Down / Partitioned"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Leader Appends Log",
+            "caption": "etcd-1 appends key change and replicates to peers.",
+            "activeNodes": [
+              "leader"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Majority Quorum (2/3)",
+            "caption": "etcd-2 acknowledges; majority reached so write commits even with etcd-3 down.",
+            "activeNodes": [
+              "leader",
+              "f1"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Calculate Raft fault tolerance and switch kubeconfig contexts safely.",
+          "steps": [
+            "Verify quorum formula floor(N/2)+1.",
+            "Inspect cluster + user + namespace tuple inside a kubeconfig context."
+          ],
+          "hints": [
+            "Never run an even-numbered etcd cluster in production—it increases failure probability without adding fault tolerance."
+          ]
+        },
+        "explore": {
+          "summary": "Compare 3-node vs 5-node etcd clusters for latency vs maintenance tolerance.",
+          "steps": [
+            "Observe what happens if 1 node is drained for maintenance and a second node crashes."
+          ],
+          "hints": [
+            "A 5-node cluster tolerates 2 simultaneous failures."
+          ]
+        },
+        "challenge": {
+          "summary": "Your kubectl commands suddenly target production instead of your local kind cluster.",
+          "steps": [
+            "Inspect KUBECONFIG env var and current-context before applying manifests."
+          ],
+          "hints": [
+            "Always run kubectl config current-context before mutating cluster state."
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l2-etcd-1",
+          "prompt": "How many simultaneous node failures can a 5-member etcd cluster tolerate while maintaining write quorum?",
+          "options": [
+            "1 failure",
+            "2 failures",
+            "3 failures",
+            "4 failures"
+          ],
+          "correctIndex": 1,
+          "explanation": "Quorum for 5 nodes is floor(5/2) + 1 = 3 healthy nodes, so up to 2 nodes may fail."
+        }
+      ],
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "Operating etcd clusters for Kubernetes",
+          "url": "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/"
         }
       ]
     },
@@ -818,7 +1276,7 @@
         "explore": {
           "summary": "Inspect CrashLoopBackOff backoff progression.",
           "steps": [
-            "Review previous container logs via --previous flagMental model."
+            "Review previous container logs via --previous flag mental model."
           ],
           "hints": [
             "Backoff doubles: 10s, 20s, 40s, up to 5 minutes."
@@ -834,6 +1292,20 @@
           ]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l3-probe-1",
+          "prompt": "Why should a livenessProbe NOT check whether an external database is reachable?",
+          "options": [
+            "Because kubelet cannot send HTTP requests",
+            "A temporary database outage would restart every API Pod simultaneously, compounding recovery load",
+            "Because livenessProbe only checks UDP ports",
+            "Because startupProbe disables readinessProbe"
+          ],
+          "correctIndex": 1,
+          "explanation": "Use readinessProbe to stop traffic when dependencies fail; keep livenessProbe scoped to local process deadlock detection."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
@@ -947,11 +1419,295 @@
           ]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l3-dep-1",
+          "prompt": "With replicas: 4, maxSurge: 1, and maxUnavailable: 0, what happens if the first new Pod fails readinessProbe?",
+          "options": [
+            "Kubernetes deletes all 4 old Pods anyway",
+            "The rollout pauses safely with 4 old Ready Pods still serving traffic",
+            "The Deployment converts into a DaemonSet",
+            "kube-proxy skips readiness checks"
+          ],
+          "correctIndex": 1,
+          "explanation": "maxUnavailable: 0 guarantees at least 4 Ready Pods remain at all times, halting further old Pod termination until new Pods become Ready."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Deployments",
           "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+        }
+      ]
+    },
+    "l3-statefulset-daemonset-jobs": {
+      "id": "l3-statefulset-daemonset-jobs",
+      "trackId": "t3-pods-workloads",
+      "title": "StatefulSets, DaemonSets, Jobs & CronJobs",
+      "subtitle": "Choose the right workload controller for identity, per-node agents, and batch completion.",
+      "estimatedMinutes": 24,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l3-deployment-rollouts"
+      ],
+      "certDomains": [
+        "KCNA",
+        "CKAD",
+        "CKA"
+      ],
+      "commands": [
+        "kubectl get sts,ds,jobs,cj",
+        "kubectl create job backup --from=cronjob/nightly"
+      ],
+      "concepts": [
+        "StatefulSet",
+        "DaemonSet",
+        "Job",
+        "CronJob"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Matching Workload Controller Semantics to Operational Needs",
+          "body": "Use Deployments for interchangeable stateless replicas, StatefulSets for stable pod-0/pod-1 ordinal identity and dedicated PVCs, DaemonSets for one Pod per matching node (logs, CNI, node exporters), and Jobs/CronJobs for finite run-to-completion tasks."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "cronjob-batch.yaml",
+        "code": "apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: nightly-audit\nspec:\n  schedule: \"0 2 * * *\"\n  concurrencyPolicy: Forbid\n  jobTemplate:\n    spec:\n      backoffLimit: 3\n      template:\n        spec:\n          restartPolicy: OnFailure\n          containers:\n            - name: audit\n              image: busybox:1.37\n              command: [\"sh\", \"-c\", \"echo audit ok\"]"
+      },
+      "diagram": {
+        "title": "Controller Selection Matrix",
+        "description": "Compare stateless ReplicaSet identity, ordered StatefulSet ordinals, and finite Job completion.",
+        "nodes": [
+          {
+            "id": "sts",
+            "label": "StatefulSet",
+            "role": "Ordered db-0, db-1 + Headless DNS"
+          },
+          {
+            "id": "ds",
+            "label": "DaemonSet",
+            "role": "1 Pod per Eligible Node"
+          },
+          {
+            "id": "job",
+            "label": "Job / CronJob",
+            "role": "Run to Succeeded Exit 0"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Stable Network & Storage Identity",
+            "caption": "StatefulSet guarantees db-0 keeps its PVC and DNS name across reschedules.",
+            "activeNodes": [
+              "sts"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Node-Local Agents",
+            "caption": "DaemonSet places log collectors on every node, auto-adding when nodes join.",
+            "activeNodes": [
+              "ds"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Finite Batch Work",
+            "caption": "Job retries up to backoffLimit until completions succeed.",
+            "activeNodes": [
+              "job"
+            ],
+            "yamlHighlight": "backoffLimit: 3"
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Distinguish StatefulSet, DaemonSet, and Job behaviors.",
+          "steps": [
+            "Compare restartPolicy: Always (Deployments) vs OnFailure/Never (Jobs).",
+            "Note concurrencyPolicy: Forbid on CronJobs."
+          ],
+          "hints": [
+            "Jobs forbid restartPolicy: Always because completed containers must not restart endlessly."
+          ]
+        },
+        "explore": {
+          "summary": "Explore StatefulSet OrderedReady vs Parallel podManagementPolicy.",
+          "steps": [
+            "Inspect how StatefulSets scale down in reverse ordinal order (N-1 to 0)."
+          ],
+          "hints": [
+            "StatefulSets require a Headless Service (clusterIP: None) for per-pod DNS."
+          ]
+        },
+        "challenge": {
+          "summary": "A CronJob overlaps slow runs every minute, exhausting DB connections.",
+          "steps": [
+            "Pick the CronJob spec field preventing overlapping Job instances."
+          ],
+          "hints": [
+            "Set spec.concurrencyPolicy: Forbid (or Replace)."
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l3-ctrl-1",
+          "prompt": "Which restartPolicy values are valid for a Kubernetes Job Pod template?",
+          "options": [
+            "Always only",
+            "OnFailure or Never",
+            "RollingUpdate or Recreate",
+            "ClusterFirst only"
+          ],
+          "correctIndex": 1,
+          "explanation": "Jobs run to completion and therefore require restartPolicy: OnFailure or Never (never Always)."
+        }
+      ],
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Workloads Controllers",
+          "url": "https://kubernetes.io/docs/concepts/workloads/controllers/"
+        }
+      ]
+    },
+    "l3-scheduler-taints-affinity": {
+      "id": "l3-scheduler-taints-affinity",
+      "trackId": "t3-pods-workloads",
+      "title": "Scheduling: Requests, Taints, Affinity & Topology Spread",
+      "subtitle": "How kube-scheduler filters feasible nodes, scores candidates, and spreads failure domains.",
+      "estimatedMinutes": 24,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l3-statefulset-daemonset-jobs"
+      ],
+      "certDomains": [
+        "CKA",
+        "CKAD"
+      ],
+      "commands": [
+        "kubectl taint nodes worker-1 gpu=true:NoSchedule",
+        "kubectl describe pod unschedulable"
+      ],
+      "concepts": [
+        "Filter & Score",
+        "Taints & Tolerations",
+        "nodeAffinity",
+        "topologySpreadConstraints"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Taints Repel; Affinity Attracts",
+          "body": "A toleration allows a Pod to land on a tainted node—it does not force it there. Combine taints/tolerations with nodeAffinity to dedicate specialized nodes exclusively."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "pod-topology-spread.yaml",
+        "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ha-frontend\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: ha-frontend\n  template:\n    metadata:\n      labels:\n        app: ha-frontend\n    spec:\n      topologySpreadConstraints:\n        - maxSkew: 1\n          topologyKey: topology.kubernetes.io/zone\n          whenUnsatisfiable: DoNotSchedule\n          labelSelector:\n            matchLabels:\n              app: ha-frontend\n      containers:\n        - name: web\n          image: nginx:1.27-alpine"
+      },
+      "diagram": {
+        "title": "kube-scheduler Two-Phase Pipeline (Filter → Score)",
+        "description": "See why a Pod becomes Pending with FailedScheduling when Filter eliminates all nodes.",
+        "nodes": [
+          {
+            "id": "filter",
+            "label": "1. Filter Phase",
+            "role": "Requests, Taints, Required Affinity"
+          },
+          {
+            "id": "score",
+            "label": "2. Score Phase",
+            "role": "LeastAllocated, Preferred Affinity"
+          },
+          {
+            "id": "bind",
+            "label": "3. Bind",
+            "role": "Writes spec.nodeName"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Filter Infeasible Nodes",
+            "caption": "Nodes failing CPU/memory requests or un-tolerated NoSchedule taints are eliminated.",
+            "activeNodes": [
+              "filter"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Score Surviving Nodes",
+            "caption": "Scheduler ranks feasible nodes using resource balance and topology spread.",
+            "activeNodes": [
+              "filter",
+              "score"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Bind Winning Node",
+            "caption": "Highest-scoring node is bound via API Server Binding subresource.",
+            "activeNodes": [
+              "score",
+              "bind"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Trace Filter vs Score scheduling decisions.",
+          "steps": [
+            "Remember scheduler evaluates requests (not limits).",
+            "Inspect DoNotSchedule vs ScheduleAnyway."
+          ],
+          "hints": [
+            "A Pod without a matching toleration can land on untainted nodes unless nodeAffinity restricts it."
+          ]
+        },
+        "explore": {
+          "summary": "Compare PodAntiAffinity vs topologySpreadConstraints.",
+          "steps": [
+            "Observe how maxSkew: 1 balances Pods evenly across AZs."
+          ],
+          "hints": [
+            "PodAntiAffinity with requiredDuringScheduling can block scaling above node count."
+          ]
+        },
+        "challenge": {
+          "summary": "A Pod stays Pending: 0/3 nodes are available: 1 node(s) had untolerated taint, 2 Insufficient cpu.",
+          "steps": [
+            "Determine whether adding a toleration or lowering CPU request resolves scheduling safely."
+          ],
+          "hints": [
+            "Never remove control-plane NoSchedule taints for regular app workloads."
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l3-sched-1",
+          "prompt": "Which resource field does kube-scheduler use to decide whether a node has enough CPU/memory capacity to host a Pod?",
+          "options": [
+            "resources.limits",
+            "resources.requests",
+            "ephemeral-storage limits only",
+            "restartPolicy"
+          ],
+          "correctIndex": 1,
+          "explanation": "kube-scheduler checks allocatable node resources against Pod resources.requests during the Filter phase; limits are enforced at runtime by cgroups."
+        }
+      ],
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Kubernetes Scheduler & Affinity",
+          "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/"
         }
       ]
     },
@@ -1068,11 +1824,153 @@
           ]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l4-netpol-1",
+          "prompt": "After applying a default-deny Egress NetworkPolicy to a namespace, Pods fail to resolve Services by name. What rule is missing?",
+          "options": [
+            "Allowing Ingress on port 443",
+            "Allowing Egress UDP/TCP port 53 to CoreDNS in kube-system",
+            "Changing ClusterIP to NodePort",
+            "Enabling hostNetwork: true"
+          ],
+          "correctIndex": 1,
+          "explanation": "Default-deny egress blocks DNS queries to CoreDNS (UDP/TCP 53) unless an explicit egress rule permits DNS traffic."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Service Networking",
           "url": "https://kubernetes.io/docs/concepts/services-networking/service/"
+        }
+      ]
+    },
+    "l4-gateway-api-ingress": {
+      "id": "l4-gateway-api-ingress",
+      "trackId": "t4-networking-dns",
+      "title": "Gateway API & Ingress L7 Traffic Routing",
+      "subtitle": "Role-oriented GatewayClass, Gateway, HTTPRoute splitting, and TLS termination.",
+      "estimatedMinutes": 24,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l4-service-coredns-flow"
+      ],
+      "certDomains": [
+        "CKA",
+        "CKAD"
+      ],
+      "commands": [
+        "kubectl get gatewayclass,gateway,httproute -A",
+        "kubectl describe httproute api-route"
+      ],
+      "concepts": [
+        "Gateway API",
+        "HTTPRoute",
+        "Ingress",
+        "Canary Weighting"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Why Gateway API Supersedes Legacy Ingress Annotations",
+          "body": "Ingress mixed infrastructure concerns (TLS certs, ports) with app routing and forced vendor-specific annotations. Gateway API separates GatewayClass (infra provider), Gateway (cluster ops listeners/TLS), and HTTPRoute (app team paths, headers, and weighted traffic splits)."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "gateway-httproute.yaml",
+        "code": "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: api-canary\nspec:\n  parentRefs:\n    - name: public-gateway\n  rules:\n    - matches:\n        - path:\n            type: PathPrefix\n            value: /v1\n      backendRefs:\n        - name: api-stable\n          port: 8080\n          weight: 90\n        - name: api-canary\n          port: 8080\n          weight: 10"
+      },
+      "diagram": {
+        "title": "Gateway API Role Separation & Canary Split",
+        "description": "Follow external HTTP traffic through Gateway listener into weighted HTTPRoute backends.",
+        "nodes": [
+          {
+            "id": "gw",
+            "label": "Gateway (Cluster Ops)",
+            "role": "Port 443 + TLS Secret"
+          },
+          {
+            "id": "route",
+            "label": "HTTPRoute (App Team)",
+            "role": "90% v1 / 10% v2"
+          },
+          {
+            "id": "svc",
+            "label": "Target Services",
+            "role": "api-stable & api-canary"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. TLS Termination at Gateway",
+            "caption": "Gateway terminates HTTPS using referenced TLS Secret.",
+            "activeNodes": [
+              "gw"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. HTTPRoute Matches & Splits",
+            "caption": "HTTPRoute binds via parentRefs and splits /v1 traffic 90/10.",
+            "activeNodes": [
+              "gw",
+              "route",
+              "svc"
+            ],
+            "yamlHighlight": "weight: 10"
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Understand Gateway vs HTTPRoute ownership and weighted routing.",
+          "steps": [
+            "Inspect parentRefs linking HTTPRoute to Gateway.",
+            "Observe native traffic splitting without custom Ingress annotations."
+          ],
+          "hints": [
+            "Check Gateway allowedRoutes.namespaces when attaching HTTPRoutes from another namespace."
+          ]
+        },
+        "explore": {
+          "summary": "Compare Ingress pathType Exact/Prefix with Gateway API header matching.",
+          "steps": [
+            "Review cross-namespace ReferenceGrant security checks."
+          ],
+          "hints": [
+            "Gateway API requires explicit ReferenceGrant for cross-namespace Secret or Service references."
+          ]
+        },
+        "challenge": {
+          "summary": "An HTTPRoute status reports Accepted: False (RefNotPermitted) when routing to a Service in another namespace.",
+          "steps": [
+            "Identify the missing Gateway API resource authorizing cross-namespace backendRefs."
+          ],
+          "hints": [
+            "Create a ReferenceGrant in the target Service's namespace."
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l4-gw-1",
+          "prompt": "In Kubernetes Gateway API, which resource allows an HTTPRoute in namespace A to forward traffic to a Service in namespace B?",
+          "options": [
+            "ClusterRole",
+            "ReferenceGrant",
+            "EndpointSlice",
+            "StorageClass"
+          ],
+          "correctIndex": 1,
+          "explanation": "ReferenceGrant explicitly authorizes cross-namespace references in Gateway API without leaking permissions."
+        }
+      ],
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Kubernetes Gateway API",
+          "url": "https://kubernetes.io/docs/concepts/services-networking/gateway/"
         }
       ]
     },
@@ -1188,11 +2086,152 @@
           ]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l5-pvc-1",
+          "prompt": "Why does StorageClass volumeBindingMode: WaitForFirstConsumer prevent zonal Pod scheduling failures?",
+          "options": [
+            "It converts ReadWriteOnce into ReadWriteMany",
+            "It waits until the Scheduler selects the Pod's node/zone before provisioning the underlying storage volume",
+            "It disables CSI drivers",
+            "It stores volume data inside etcd"
+          ],
+          "correctIndex": 1,
+          "explanation": "Immediate provisioning might place a disk in Zone B while the Pod must run in Zone A; WaitForFirstConsumer aligns volume creation with Pod scheduling."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Persistent Volumes",
           "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+        }
+      ]
+    },
+    "l5-statefulset-snapshots": {
+      "id": "l5-statefulset-snapshots",
+      "trackId": "t5-storage-stateful",
+      "title": "StatefulSet Volume Templates & VolumeSnapshots",
+      "subtitle": "Per-replica storage provisioning, data durability on scale-down, and CSI snapshot cloning.",
+      "estimatedMinutes": 22,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": [
+        "l5-csi-pvc-binding",
+        "l3-statefulset-daemonset-jobs"
+      ],
+      "certDomains": [
+        "CKA",
+        "CKAD"
+      ],
+      "commands": [
+        "kubectl get volumesnapshot,pvc",
+        "kubectl delete sts db --cascade=orphan"
+      ],
+      "concepts": [
+        "volumeClaimTemplates",
+        "VolumeSnapshot",
+        "persistentVolumeClaimRetentionPolicy"
+      ],
+      "narrativeBlocks": [
+        {
+          "heading": "Deleting a StatefulSet Leaves PVCs Intact by Default",
+          "body": "To protect stateful data from accidental deletion, StatefulSet PVCs persist even after scaling down or deleting the StatefulSet. Combine CSI VolumeSnapshots with tested restore drills for point-in-time recovery."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "volume-snapshot.yaml",
+        "code": "apiVersion: snapshot.storage.k8s.io/v1\nkind: VolumeSnapshot\nmetadata:\n  name: pg-snap-0\nspec:\n  volumeSnapshotClassName: csi-snapclass\n  source:\n    persistentVolumeClaimName: data-postgres-0"
+      },
+      "diagram": {
+        "title": "PVC → CSI VolumeSnapshot → Restored Clone PVC",
+        "description": "Clone an existing StatefulSet volume cleanly into a new PVC for recovery or staging.",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "data-postgres-0 PVC",
+            "role": "Live Primary Volume"
+          },
+          {
+            "id": "snap",
+            "label": "VolumeSnapshot",
+            "role": "Point-in-Time CSI Snapshot"
+          },
+          {
+            "id": "clone",
+            "label": "Restored PVC",
+            "role": "dataSource: VolumeSnapshot"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "title": "1. Trigger CSI Snapshot",
+            "caption": "Snapshot controller creates VolumeSnapshotContent via CSI driver.",
+            "activeNodes": [
+              "src",
+              "snap"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Restore New PVC",
+            "caption": "New PVC specifies spec.dataSource referencing pg-snap-0.",
+            "activeNodes": [
+              "snap",
+              "clone"
+            ]
+          }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Walk through StatefulSet PVC retention and CSI VolumeSnapshot restores.",
+          "steps": [
+            "Inspect dataSource pointing to VolumeSnapshot.",
+            "Note default PVC retention on StatefulSet scale-down."
+          ],
+          "hints": [
+            "Always set persistentVolumeClaimRetentionPolicy deliberately rather than assuming PVCs auto-delete."
+          ]
+        },
+        "explore": {
+          "summary": "Explore PVC online expansion (allowVolumeExpansion: true).",
+          "steps": [
+            "Observe when filesystem resize happens automatically vs requiring Pod restart."
+          ],
+          "hints": [
+            "StorageClass must set allowVolumeExpansion: true to grow PVCs."
+          ]
+        },
+        "challenge": {
+          "summary": "After scaling a StatefulSet from 3 down to 1 and back to 3, old data reappears unexpectedly.",
+          "steps": [
+            "Explain why pg-2 reattached to its previous PVC."
+          ],
+          "hints": [
+            "StatefulSet names PVCs deterministically (data-pg-2) and preserves them across scale-down."
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l5-snap-1",
+          "prompt": "By default, what happens to a StatefulSet's PVCs when you scale the StatefulSet from 3 replicas down to 1?",
+          "options": [
+            "PVCs for ordinals 1 and 2 are deleted immediately",
+            "PVCs for ordinals 1 and 2 are retained so data is preserved if scaled back up",
+            "All PVCs merge into ordinal 0",
+            "The Headless Service is deleted"
+          ],
+          "correctIndex": 1,
+          "explanation": "StatefulSets retain PVCs by default during scale-down/deletion unless persistentVolumeClaimRetentionPolicy is configured to Delete."
+        }
+      ],
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Volume Snapshots",
+          "url": "https://kubernetes.io/docs/concepts/storage/volume-snapshots/"
         }
       ]
     },

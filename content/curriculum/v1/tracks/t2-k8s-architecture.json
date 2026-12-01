@@ -5,16 +5,9 @@
     "title": "Kubernetes Architecture & Control Plane",
     "level": "Beginner",
     "summary": "API Server, etcd Raft consensus, Scheduler, Controller Manager, Kubelet, and reconciliation loops.",
-    "certDomains": [
-      "KCNA",
-      "CKA"
-    ],
-    "prerequisites": [
-      "t1-containers-oci"
-    ],
-    "lessonIds": [
-      "l2-control-plane-reconciliation"
-    ]
+    "certDomains": ["KCNA", "CKA"],
+    "prerequisites": ["t1-containers-oci"],
+    "lessonIds": ["l2-control-plane-reconciliation", "l2-etcd-raft-kubeconfig"]
   },
   "lessons": [
     {
@@ -24,23 +17,10 @@
       "subtitle": "Follow a kubectl apply through API Server, etcd, Scheduler, Controller Manager, and Kubelet.",
       "estimatedMinutes": 25,
       "kubernetesVersion": "v1.32",
-      "prerequisites": [
-        "l1-oci-container-runtime"
-      ],
-      "certDomains": [
-        "KCNA",
-        "CKA"
-      ],
-      "commands": [
-        "kubectl apply -f deploy.yaml",
-        "kubectl get events --sort-by=.lastTimestamp"
-      ],
-      "concepts": [
-        "API Server",
-        "etcd",
-        "Watch Stream",
-        "Reconciliation Loop"
-      ],
+      "prerequisites": ["l1-oci-container-runtime"],
+      "certDomains": ["KCNA", "CKA"],
+      "commands": ["kubectl apply -f deploy.yaml", "kubectl get events --sort-by=.lastTimestamp"],
+      "concepts": ["API Server", "etcd", "Watch Stream", "Reconciliation Loop"],
       "narrativeBlocks": [
         {
           "heading": "Level-Triggered Reconciliation, Not Imperative Commands",
@@ -55,106 +35,123 @@
         "title": "API Request & Control-Plane Watch Flow",
         "description": "Trace how only the API Server talks to etcd while controllers react over watch streams.",
         "nodes": [
-          {
-            "id": "apiserver",
-            "label": "kube-apiserver",
-            "role": "AuthN/AuthZ/Admission"
-          },
-          {
-            "id": "etcd",
-            "label": "etcd",
-            "role": "Raft State Store"
-          },
-          {
-            "id": "controller",
-            "label": "Controller Manager",
-            "role": "Creates ReplicaSet & Pods"
-          },
-          {
-            "id": "scheduler",
-            "label": "kube-scheduler",
-            "role": "Binds spec.nodeName"
-          },
-          {
-            "id": "kubelet",
-            "label": "Kubelet",
-            "role": "Starts Pod via CRI"
-          }
+          { "id": "apiserver", "label": "kube-apiserver", "role": "AuthN/AuthZ/Admission" },
+          { "id": "etcd", "label": "etcd", "role": "Raft State Store" },
+          { "id": "controller", "label": "Controller Manager", "role": "Creates ReplicaSet & Pods" },
+          { "id": "scheduler", "label": "kube-scheduler", "role": "Binds spec.nodeName" },
+          { "id": "kubelet", "label": "Kubelet", "role": "Starts Pod via CRI" }
         ],
         "steps": [
-          {
-            "id": "s1",
-            "title": "1. Persist Desired State",
-            "caption": "API Server authenticates, admits, and writes Deployment to etcd.",
-            "activeNodes": [
-              "apiserver",
-              "etcd"
-            ]
-          },
-          {
-            "id": "s2",
-            "title": "2. Controller Creates Pods",
-            "caption": "Deployment & ReplicaSet controllers observe change and create unscheduled Pods.",
-            "activeNodes": [
-              "apiserver",
-              "controller"
-            ]
-          },
-          {
-            "id": "s3",
-            "title": "3. Scheduler Binds Node",
-            "caption": "Scheduler filters/scores nodes and writes spec.nodeName.",
-            "activeNodes": [
-              "apiserver",
-              "scheduler"
-            ]
-          },
-          {
-            "id": "s4",
-            "title": "4. Kubelet Converges",
-            "caption": "Target Kubelet watches bound Pod and starts container via CRI.",
-            "activeNodes": [
-              "apiserver",
-              "kubelet"
-            ]
-          }
+          { "id": "s1", "title": "1. Persist Desired State", "caption": "API Server authenticates, admits, and writes Deployment to etcd.", "activeNodes": ["apiserver", "etcd"] },
+          { "id": "s2", "title": "2. Controller Creates Pods", "caption": "Deployment & ReplicaSet controllers observe change and create unscheduled Pods.", "activeNodes": ["apiserver", "controller"] },
+          { "id": "s3", "title": "3. Scheduler Binds Node", "caption": "Scheduler filters/scores nodes and writes spec.nodeName.", "activeNodes": ["apiserver", "scheduler"] },
+          { "id": "s4", "title": "4. Kubelet Converges", "caption": "Target Kubelet watches bound Pod and starts container via CRI.", "activeNodes": ["apiserver", "kubelet"] }
         ]
       },
       "modes": {
         "guided": {
           "summary": "Walk through all 4 stages from kubectl apply to Running Pod.",
-          "steps": [
-            "Observe why etcd is only accessed by kube-apiserver.",
-            "Follow watch notifications to controllers and kubelet."
-          ],
-          "hints": [
-            "No component pushes commands directly to Kubelet from Scheduler—everything flows via API Server state."
-          ]
+          "steps": ["Observe why etcd is only accessed by kube-apiserver.", "Follow watch notifications to controllers and kubelet."],
+          "hints": ["No component pushes commands directly to Kubelet from Scheduler—everything flows via API Server state."]
         },
         "explore": {
           "summary": "Inspect failure points if Scheduler or Controller Manager stops.",
-          "steps": [
-            "Trace what stays Running vs what stalls in Pending."
-          ],
-          "hints": [
-            "Existing Pods keep running on nodes even if control plane temporarily restarts."
-          ]
+          "steps": ["Trace what stays Running vs what stalls in Pending."],
+          "hints": ["Existing Pods keep running on nodes even if control plane temporarily restarts."]
         },
         "challenge": {
           "summary": "A newly created Pod stays Pending with empty spec.nodeName and zero events. Identify the likely stalled component.",
-          "steps": [
-            "Check control plane logs/pods for kube-scheduler health."
-          ],
-          "hints": [
-            "Pending without FailedScheduling events points to scheduler unavailability."
-          ]
+          "steps": ["Check control plane logs/pods for kube-scheduler health."],
+          "hints": ["Pending without FailedScheduling events points to scheduler unavailability."]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l2-cp-1",
+          "prompt": "Which Kubernetes control-plane component communicates directly with etcd?",
+          "options": ["kube-scheduler", "kube-apiserver", "kubelet", "kube-controller-manager"],
+          "correctIndex": 1,
+          "explanation": "kube-apiserver is the sole gateway to etcd; all other components read and mutate cluster state exclusively through the API server."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Kubernetes Cluster Architecture",
           "url": "https://kubernetes.io/docs/concepts/architecture/"
+        }
+      ]
+    },
+    {
+      "id": "l2-etcd-raft-kubeconfig",
+      "trackId": "t2-k8s-architecture",
+      "title": "etcd Raft Quorum & kubeconfig Context Mechanics",
+      "subtitle": "Understand odd-numbered HA quorum math, leader election, and multi-cluster kubeconfig contexts.",
+      "estimatedMinutes": 22,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": ["l2-control-plane-reconciliation"],
+      "certDomains": ["KCNA", "CKA"],
+      "commands": [
+        "kubectl config get-contexts",
+        "kubectl config use-context kind-kea-lab",
+        "etcdctl endpoint health --cluster"
+      ],
+      "concepts": ["Raft Quorum", "Split-Brain Prevention", "kubeconfig", "API Discovery"],
+      "narrativeBlocks": [
+        {
+          "heading": "Why HA etcd Clusters Always Use Odd Sizes (3 or 5)",
+          "body": "Raft requires a strict majority quorum of floor(N/2) + 1 nodes to commit writes. A 3-node cluster tolerates 1 failure (quorum 2); a 4-node cluster also only tolerates 1 failure (quorum 3) while adding write latency."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "kubeconfig-example.yaml",
+        "isKubernetesManifest": false,
+        "code": "apiVersion: v1\nkind: Config\ncurrent-context: kind-kea-lab\nclusters:\n  - name: kea-lab\n    cluster:\n      server: https://127.0.0.1:6443\ncontexts:\n  - name: kind-kea-lab\n    context:\n      cluster: kea-lab\n      namespace: learning\n      user: learner"
+      },
+      "diagram": {
+        "title": "3-Node etcd Raft Quorum & Write Commit",
+        "description": "Observe why writes succeed with 2 of 3 members healthy and block cleanly if quorum is lost.",
+        "nodes": [
+          { "id": "leader", "label": "etcd-1 (Leader)", "role": "Receives API Server Write" },
+          { "id": "f1", "label": "etcd-2 (Follower)", "role": "Acknowledges AppendEntries" },
+          { "id": "f2", "label": "etcd-3 (Follower)", "role": "Down / Partitioned" }
+        ],
+        "steps": [
+          { "id": "s1", "title": "1. Leader Appends Log", "caption": "etcd-1 appends key change and replicates to peers.", "activeNodes": ["leader"] },
+          { "id": "s2", "title": "2. Majority Quorum (2/3)", "caption": "etcd-2 acknowledges; majority reached so write commits even with etcd-3 down.", "activeNodes": ["leader", "f1"] }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Calculate Raft fault tolerance and switch kubeconfig contexts safely.",
+          "steps": ["Verify quorum formula floor(N/2)+1.", "Inspect cluster + user + namespace tuple inside a kubeconfig context."],
+          "hints": ["Never run an even-numbered etcd cluster in production—it increases failure probability without adding fault tolerance."]
+        },
+        "explore": {
+          "summary": "Compare 3-node vs 5-node etcd clusters for latency vs maintenance tolerance.",
+          "steps": ["Observe what happens if 1 node is drained for maintenance and a second node crashes."],
+          "hints": ["A 5-node cluster tolerates 2 simultaneous failures."]
+        },
+        "challenge": {
+          "summary": "Your kubectl commands suddenly target production instead of your local kind cluster.",
+          "steps": ["Inspect KUBECONFIG env var and current-context before applying manifests."],
+          "hints": ["Always run kubectl config current-context before mutating cluster state."]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l2-etcd-1",
+          "prompt": "How many simultaneous node failures can a 5-member etcd cluster tolerate while maintaining write quorum?",
+          "options": ["1 failure", "2 failures", "3 failures", "4 failures"],
+          "correctIndex": 1,
+          "explanation": "Quorum for 5 nodes is floor(5/2) + 1 = 3 healthy nodes, so up to 2 nodes may fail."
+        }
+      ],
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "Operating etcd clusters for Kubernetes",
+          "url": "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/"
         }
       ]
     }

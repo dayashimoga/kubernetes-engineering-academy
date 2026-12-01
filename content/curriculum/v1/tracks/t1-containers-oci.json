@@ -5,17 +5,9 @@
     "title": "Containers & OCI Internals",
     "level": "Beginner",
     "summary": "OCI layers, multi-stage Containerfiles, containerd, CRI, rootless Podman, and memory limits.",
-    "certDomains": [
-      "KCNA",
-      "CKAD",
-      "KCSA"
-    ],
-    "prerequisites": [
-      "t0-linux-networking"
-    ],
-    "lessonIds": [
-      "l1-oci-container-runtime"
-    ]
+    "certDomains": ["KCNA", "CKAD", "KCSA"],
+    "prerequisites": ["t0-linux-networking"],
+    "lessonIds": ["l1-oci-container-runtime", "l1-podman-storage-oom"]
   },
   "lessons": [
     {
@@ -25,25 +17,10 @@
       "subtitle": "Multi-stage builds, immutable layers, containerd shims, and storage hygiene.",
       "estimatedMinutes": 20,
       "kubernetesVersion": "v1.32",
-      "prerequisites": [
-        "l0-linux-namespaces"
-      ],
-      "certDomains": [
-        "KCNA",
-        "CKAD",
-        "KCSA"
-      ],
-      "commands": [
-        "podman build -t kea-app:v1 .",
-        "podman images",
-        "podman system df"
-      ],
-      "concepts": [
-        "OCI Image Manifest",
-        "CRI",
-        "containerd",
-        "Multi-stage build"
-      ],
+      "prerequisites": ["l0-linux-namespaces"],
+      "certDomains": ["KCNA", "CKAD", "KCSA"],
+      "commands": ["podman build -t kea-app:v1 .", "podman images", "podman system df"],
+      "concepts": ["OCI Image Manifest", "CRI", "containerd", "Multi-stage build"],
       "narrativeBlocks": [
         {
           "heading": "From Containerfile to Kubelet CRI",
@@ -58,86 +35,126 @@
         "title": "Kubelet → CRI → containerd → runc Execution Stack",
         "description": "Visualize how Kubelet starts a Pod container without owning container internals.",
         "nodes": [
-          {
-            "id": "kubelet",
-            "label": "Kubelet",
-            "role": "Node Agent"
-          },
-          {
-            "id": "cri",
-            "label": "containerd (CRI)",
-            "role": "Image & Sandbox Manager"
-          },
-          {
-            "id": "runc",
-            "label": "runc + shim",
-            "role": "OCI Spawner"
-          }
+          { "id": "kubelet", "label": "Kubelet", "role": "Node Agent" },
+          { "id": "cri", "label": "containerd (CRI)", "role": "Image & Sandbox Manager" },
+          { "id": "runc", "label": "runc + shim", "role": "OCI Spawner" }
         ],
         "steps": [
-          {
-            "id": "s1",
-            "title": "1. RunPodSandbox",
-            "caption": "Kubelet calls CRI RunPodSandbox.",
-            "activeNodes": [
-              "kubelet",
-              "cri"
-            ]
-          },
-          {
-            "id": "s2",
-            "title": "2. Pull & Unpack OCI Layers",
-            "caption": "containerd verifies manifest digest and mounts overlayfs.",
-            "activeNodes": [
-              "cri"
-            ]
-          },
-          {
-            "id": "s3",
-            "title": "3. Spawn Container Process",
-            "caption": "runc configures namespaces/cgroups and hands off to shim.",
-            "activeNodes": [
-              "cri",
-              "runc"
-            ]
-          }
+          { "id": "s1", "title": "1. RunPodSandbox", "caption": "Kubelet calls CRI RunPodSandbox.", "activeNodes": ["kubelet", "cri"] },
+          { "id": "s2", "title": "2. Pull & Unpack OCI Layers", "caption": "containerd verifies manifest digest and mounts overlayfs.", "activeNodes": ["cri"] },
+          { "id": "s3", "title": "3. Spawn Container Process", "caption": "runc configures namespaces/cgroups and hands off to shim.", "activeNodes": ["cri", "runc"] }
         ]
       },
       "modes": {
         "guided": {
           "summary": "Understand why multi-stage distroless images reduce both attack surface and Podman disk footprint.",
-          "steps": [
-            "Review the 2-stage Containerfile.",
-            "Step through CRI sandbox creation."
-          ],
-          "hints": [
-            "Keeping lab images slim protects the 30 GB Windows 11 Podman budget."
-          ]
+          "steps": ["Review the 2-stage Containerfile.", "Step through CRI sandbox creation."],
+          "hints": ["Keeping lab images slim protects the 30 GB Windows 11 Podman budget."]
         },
         "explore": {
           "summary": "Inspect OCI layer separation between build tools and runtime binaries.",
-          "steps": [
-            "Compare alpine vs distroless nonroot runtime layers."
-          ],
-          "hints": [
-            "Distroless images omit shells and package managers."
-          ]
+          "steps": ["Compare alpine vs distroless nonroot runtime layers."],
+          "hints": ["Distroless images omit shells and package managers."]
         },
         "challenge": {
           "summary": "Reduce a 950 MB Go image down below 25 MB with non-root execution.",
-          "steps": [
-            "Separate compiler stage from static runtime stage and set numeric UID."
-          ],
-          "hints": [
-            "Use numeric USER 65532:65532 so runAsNonRoot passes without /etc/passwd lookups."
-          ]
+          "steps": ["Separate compiler stage from static runtime stage and set numeric UID."],
+          "hints": ["Use numeric USER 65532:65532 so runAsNonRoot passes without /etc/passwd lookups."]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l1-oci-1",
+          "prompt": "Why should multi-stage Containerfiles copy compiled binaries into a distroless or minimal runtime image with a numeric USER?",
+          "options": [
+            "Because Kubernetes requires all images to contain gcc",
+            "To shrink image size, minimize CVEs, and allow Kubernetes runAsNonRoot admission checks to validate non-zero UIDs",
+            "Because CRI cannot pull images larger than 50 MB",
+            "To bypass Podman storage limits"
+          ],
+          "correctIndex": 1,
+          "explanation": "Minimal final stages remove compilers/shells (fewer CVEs and smaller footprint), and numeric UIDs let kubelet verify non-root execution without reading /etc/passwd."
+        }
+      ],
       "hasRealLab": false,
       "officialRefs": [
         {
           "label": "Container Runtime Interface (CRI)",
           "url": "https://kubernetes.io/docs/concepts/architecture/cri/"
+        }
+      ]
+    },
+    {
+      "id": "l1-podman-storage-oom",
+      "trackId": "t1-containers-oci",
+      "title": "Rootless Podman, Overlay Storage & OOM Hygiene",
+      "subtitle": "Manage container disk budgets (<= 30 GB), ephemeral storage limits, and OOM score adjustments.",
+      "estimatedMinutes": 18,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": ["l1-oci-container-runtime"],
+      "certDomains": ["KCNA", "CKAD", "KCSA"],
+      "commands": ["podman system df", "podman image prune -f", "crictl ps"],
+      "concepts": ["overlayfs", "ephemeral-storage", "OOMScoreAdj", "Rootless Containers"],
+      "narrativeBlocks": [
+        {
+          "heading": "Protecting Host & Node Disks with Ephemeral Storage Limits",
+          "body": "Unbounded container log writes or /tmp scratch files fill node disks, triggering DiskPressure taints and Pod evictions. Setting resources.limits.ephemeral-storage keeps noisy workloads contained."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "pod-ephemeral-limit.yaml",
+        "code": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: bounded-scratch\nspec:\n  containers:\n    - name: worker\n      image: busybox:1.37\n      command: [\"sleep\", \"300\"]\n      resources:\n        requests:\n          ephemeral-storage: \"128Mi\"\n        limits:\n          ephemeral-storage: \"256Mi\""
+      },
+      "diagram": {
+        "title": "OverlayFS Writable Layer & Kubelet Eviction Guard",
+        "description": "Track how container writes consume overlayfs upperdir space and trigger eviction when limits are exceeded.",
+        "nodes": [
+          { "id": "ro", "label": "Read-Only Image Layers", "role": "Shared across Pods" },
+          { "id": "rw", "label": "Container Writable Layer", "role": "Per-container upperdir" },
+          { "id": "kubelet", "label": "Kubelet Eviction Manager", "role": "Enforces ephemeral-storage" }
+        ],
+        "steps": [
+          { "id": "s1", "title": "1. Shared Image Pull", "caption": "Multiple Pods share identical read-only OCI layers on disk.", "activeNodes": ["ro"] },
+          { "id": "s2", "title": "2. Writable Layer Growth", "caption": "Application writes to container rootfs grow the isolated upperdir.", "activeNodes": ["ro", "rw"] },
+          { "id": "s3", "title": "3. Ephemeral Cap Enforced", "caption": "Kubelet evicts Pod if writable layer + emptyDir exceed ephemeral-storage limit.", "activeNodes": ["rw", "kubelet"], "yamlHighlight": "ephemeral-storage" }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Learn how shared image layers save disk space and how ephemeral-storage protects nodes.",
+          "steps": ["Compare shared lowerdir layers vs per-container upperdir.", "Review ephemeral-storage limits."],
+          "hints": ["Never store persistent data in container writable layers—it disappears when the container restarts."]
+        },
+        "explore": {
+          "summary": "Inspect Podman disk accounting with podman system df mental model.",
+          "steps": ["Identify reclaimable unused images and exited containers."],
+          "hints": ["Sharing one kindest/node base image keeps local labs far below 30 GB."]
+        },
+        "challenge": {
+          "summary": "A batch Pod is evicted with reason Evicted: Pod ephemeral local storage usage exceeds the total limit.",
+          "steps": ["Locate where the app writes temporary files without an external volume."],
+          "hints": ["Mount a bounded emptyDir or PersistentVolume for large scratch output."]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l1-stor-1",
+          "prompt": "What happens if a container writes more data into its writable rootfs layer than spec.containers[].resources.limits.ephemeral-storage?",
+          "options": [
+            "The container is automatically upgraded to a StatefulSet",
+            "Kubelet evicts the Pod to protect node disk stability",
+            "The kernel compresses the files automatically",
+            "CoreDNS stops responding"
+          ],
+          "correctIndex": 1,
+          "explanation": "Kubelet monitors container writable layers, logs, and emptyDir usage and evicts Pods that exceed their ephemeral-storage limit."
+        }
+      ],
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "Local Ephemeral Storage",
+          "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#local-ephemeral-storage"
         }
       ]
     }

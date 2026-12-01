@@ -5,14 +5,12 @@
     "title": "Linux, OS & Networking Foundations",
     "level": "Beginner",
     "summary": "Processes, namespaces, cgroups v2, overlayfs, TCP/UDP, DNS, TLS, and diagnostic tooling.",
-    "certDomains": [
-      "KCNA",
-      "CKS"
-    ],
+    "certDomains": ["KCNA", "CKS"],
     "prerequisites": [],
     "lessonIds": [
       "l0-linux-namespaces",
-      "l0-packet-dns-basics"
+      "l0-packet-dns-basics",
+      "l0-tls-http-diagnostics"
     ]
   },
   "lessons": [
@@ -24,21 +22,13 @@
       "estimatedMinutes": 18,
       "kubernetesVersion": "v1.32",
       "prerequisites": [],
-      "certDomains": [
-        "KCNA",
-        "CKS"
-      ],
+      "certDomains": ["KCNA", "CKS"],
       "commands": [
         "unshare --pid --fork --mount-proc ps aux",
         "lsns",
         "cat /sys/fs/cgroup/memory.max"
       ],
-      "concepts": [
-        "PID Namespace",
-        "NET Namespace",
-        "cgroups v2",
-        "overlayfs"
-      ],
+      "concepts": ["PID Namespace", "NET Namespace", "cgroups v2", "overlayfs"],
       "narrativeBlocks": [
         {
           "heading": "Containers Are Isolated Linux Processes",
@@ -57,49 +47,29 @@
         "title": "Kernel Isolation Boundary (Pod Pause + Container)",
         "description": "Step through how kubelet and containerd assemble shared NET/IPC namespaces and per-container cgroup v2 limits.",
         "nodes": [
-          {
-            "id": "kernel",
-            "label": "Linux Kernel",
-            "role": "Namespaces + cgroups v2"
-          },
-          {
-            "id": "pause",
-            "label": "Pod Sandbox (pause)",
-            "role": "Owns shared NET/IPC NS"
-          },
-          {
-            "id": "app",
-            "label": "App Container",
-            "role": "Own MNT/PID NS + memory.max"
-          }
+          { "id": "kernel", "label": "Linux Kernel", "role": "Namespaces + cgroups v2" },
+          { "id": "pause", "label": "Pod Sandbox (pause)", "role": "Owns shared NET/IPC NS" },
+          { "id": "app", "label": "App Container", "role": "Own MNT/PID NS + memory.max" }
         ],
         "steps": [
           {
             "id": "step-1",
             "title": "1. Create Pod cgroup slice",
             "caption": "Kubelet creates kubepods.slice cgroup hierarchy enforcing aggregate Pod memory/CPU caps.",
-            "activeNodes": [
-              "kernel"
-            ],
+            "activeNodes": ["kernel"],
             "yamlHighlight": "resources.limits"
           },
           {
             "id": "step-2",
             "title": "2. Start Pod Sandbox (NET NS)",
             "caption": "CRI spawns the pause container to hold the Pod IP eth0 interface and loopback.",
-            "activeNodes": [
-              "kernel",
-              "pause"
-            ]
+            "activeNodes": ["kernel", "pause"]
           },
           {
             "id": "step-3",
             "title": "3. Join App Container",
             "caption": "App container joins the Pod NET namespace while isolating its own rootfs via overlayfs.",
-            "activeNodes": [
-              "pause",
-              "app"
-            ],
+            "activeNodes": ["pause", "app"],
             "yamlHighlight": "image: nginx:1.27-alpine"
           }
         ]
@@ -112,18 +82,12 @@
             "Compare requests (scheduler guarantee) vs. limits (cgroup enforcement).",
             "Observe how memory limit breach triggers OOMKilled (exit code 137)."
           ],
-          "hints": [
-            "CPU limits throttle via CFS/bandwidth; memory limits trigger the kernel OOM killer."
-          ]
+          "hints": ["CPU limits throttle via CFS/bandwidth; memory limits trigger the kernel OOM killer."]
         },
         "explore": {
           "summary": "Experiment freely with diagram transitions and cgroup resource fields.",
-          "steps": [
-            "Toggle diagram steps in any order and inspect highlighted YAML fields."
-          ],
-          "hints": [
-            "Try changing QoS mental model: requests == limits produces Guaranteed QoS."
-          ]
+          "steps": ["Toggle diagram steps in any order and inspect highlighted YAML fields."],
+          "hints": ["Try changing QoS mental model: requests == limits produces Guaranteed QoS."]
         },
         "challenge": {
           "summary": "Diagnose why a container exits with code 137 even when the node has free RAM.",
@@ -131,11 +95,23 @@
             "Identify which cgroup file enforces the Pod container limit.",
             "Verify the difference between node memory pressure and container memory.max."
           ],
-          "hints": [
-            "Exit code 137 = 128 + 9 (SIGKILL from cgroup OOM killer)."
-          ]
+          "hints": ["Exit code 137 = 128 + 9 (SIGKILL from cgroup OOM killer)."]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l0-ns-1",
+          "prompt": "Which Linux kernel mechanism enforces a hard memory cap that triggers exit code 137 (OOMKilled) when exceeded?",
+          "options": [
+            "PID Namespace",
+            "cgroups v2 (memory.max)",
+            "Mount Namespace (overlayfs)",
+            "kube-proxy iptables"
+          ],
+          "correctIndex": 1,
+          "explanation": "Namespaces control resource visibility, whereas cgroups v2 enforces resource consumption limits such as memory.max."
+        }
+      ],
       "hasRealLab": false,
       "officialRefs": [
         {
@@ -151,25 +127,10 @@
       "subtitle": "veth pairs, network bridges, routing tables, and DNS search domains.",
       "estimatedMinutes": 20,
       "kubernetesVersion": "v1.32",
-      "prerequisites": [
-        "l0-linux-namespaces"
-      ],
-      "certDomains": [
-        "KCNA",
-        "CKA"
-      ],
-      "commands": [
-        "ip addr show",
-        "ip route",
-        "ss -tulpn",
-        "dig +search my-svc"
-      ],
-      "concepts": [
-        "veth pair",
-        "Linux bridge",
-        "resolv.conf",
-        "ndots"
-      ],
+      "prerequisites": ["l0-linux-namespaces"],
+      "certDomains": ["KCNA", "CKA"],
+      "commands": ["ip addr show", "ip route", "ss -tulpn", "dig +search my-svc"],
+      "concepts": ["veth pair", "Linux bridge", "resolv.conf", "ndots"],
       "narrativeBlocks": [
         {
           "heading": "Virtual Ethernet (veth) Pairs Connect Namespaces",
@@ -184,86 +145,144 @@
         "title": "Pod eth0 to Host Bridge Packet Path",
         "description": "Trace an outbound packet from a Pod network namespace across its veth pair.",
         "nodes": [
-          {
-            "id": "pod-eth0",
-            "label": "Pod eth0 (10.244.1.8)",
-            "role": "Pod NET Namespace"
-          },
-          {
-            "id": "veth",
-            "label": "Host vethX",
-            "role": "Root NET Namespace"
-          },
-          {
-            "id": "cni",
-            "label": "CNI Bridge / eBPF",
-            "role": "L2/L3 Forwarding"
-          }
+          { "id": "pod-eth0", "label": "Pod eth0 (10.244.1.8)", "role": "Pod NET Namespace" },
+          { "id": "veth", "label": "Host vethX", "role": "Root NET Namespace" },
+          { "id": "cni", "label": "CNI Bridge / eBPF", "role": "L2/L3 Forwarding" }
         ],
         "steps": [
           {
             "id": "s1",
             "title": "1. Pod Default Route",
             "caption": "Packet leaves Pod eth0 toward default gateway inside Pod routing table.",
-            "activeNodes": [
-              "pod-eth0"
-            ]
+            "activeNodes": ["pod-eth0"]
           },
           {
             "id": "s2",
             "title": "2. Cross veth Boundary",
             "caption": "Kernel moves sk_buff across the veth peer into the host network namespace.",
-            "activeNodes": [
-              "pod-eth0",
-              "veth"
-            ]
+            "activeNodes": ["pod-eth0", "veth"]
           },
           {
             "id": "s3",
             "title": "3. CNI Datapath Routing",
             "caption": "Bridge or eBPF program routes packet locally or encapsulates for another node.",
-            "activeNodes": [
-              "veth",
-              "cni"
-            ]
+            "activeNodes": ["veth", "cni"]
           }
         ]
       },
       "modes": {
         "guided": {
           "summary": "Follow a packet from Pod eth0 across the veth pair.",
-          "steps": [
-            "Step through the 3 packet hops.",
-            "Inspect dnsPolicy: ClusterFirst behavior."
-          ],
-          "hints": [
-            "Default ndots:5 in Kubernetes causes short names to try cluster search suffixes first."
-          ]
+          "steps": ["Step through the 3 packet hops.", "Inspect dnsPolicy: ClusterFirst behavior."],
+          "hints": ["Default ndots:5 in Kubernetes causes short names to try cluster search suffixes first."]
         },
         "explore": {
           "summary": "Inspect Pod-to-host interface bindings.",
-          "steps": [
-            "Compare ClusterFirst vs Default dnsPolicy."
-          ],
-          "hints": [
-            "Trailing dots (example.com.) bypass search path expansion."
-          ]
+          "steps": ["Compare ClusterFirst vs Default dnsPolicy."],
+          "hints": ["Trailing dots (example.com.) bypass search path expansion."]
         },
         "challenge": {
           "summary": "Explain why external domain lookups generate 4+ NXDOMAIN queries before succeeding.",
-          "steps": [
-            "Count dots in api.github.com vs ndots:5 threshold."
-          ],
-          "hints": [
-            "2 dots < 5 triggers search list appending svc.cluster.local first."
-          ]
+          "steps": ["Count dots in api.github.com vs ndots:5 threshold."],
+          "hints": ["2 dots < 5 triggers search list appending svc.cluster.local first."]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l0-dns-1",
+          "prompt": "Why does a query for api.github.com inside a default Kubernetes Pod expand cluster search domains first?",
+          "options": [
+            "Because CoreDNS blocks external domains by default",
+            "Because api.github.com has 2 dots, which is below the default ndots:5 threshold in /etc/resolv.conf",
+            "Because veth pairs rewrite UDP port 53 headers",
+            "Because dnsPolicy: ClusterFirst disables upstream resolvers"
+          ],
+          "correctIndex": 1,
+          "explanation": "With options ndots:5, any hostname containing fewer than 5 dots is resolved against the Pod's search domains before trying it as an absolute FQDN."
+        }
+      ],
       "hasRealLab": false,
       "officialRefs": [
         {
           "label": "DNS for Services and Pods",
           "url": "https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/"
+        }
+      ]
+    },
+    {
+      "id": "l0-tls-http-diagnostics",
+      "trackId": "t0-linux-networking",
+      "title": "TLS Handshakes, X.509 Certificates & HTTP Diagnostics",
+      "subtitle": "Verify mTLS chains, SANs, SNI, and connection failures with curl and openssl.",
+      "estimatedMinutes": 22,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": ["l0-packet-dns-basics"],
+      "certDomains": ["KCNA", "CKA", "CKS"],
+      "commands": [
+        "openssl s_client -connect api.internal:443 -servername api.internal",
+        "openssl x509 -in tls.crt -noout -text",
+        "curl -vk https://api.internal/healthz"
+      ],
+      "concepts": ["TLS 1.3", "X.509 SAN", "mTLS", "SNI"],
+      "narrativeBlocks": [
+        {
+          "heading": "Why Kubernetes Relies on X.509 & mTLS Everywhere",
+          "body": "Every control-plane hop—kubectl to kube-apiserver, kube-apiserver to etcd and kubelet—authenticates via TLS certificates. Understanding Subject Alternative Names (SANs), CA trust bundles, and SNI makes certificate errors trivial to diagnose."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "tls-secret-ref.yaml",
+        "code": "apiVersion: v1\nkind: Secret\nmetadata:\n  name: gateway-tls\ntype: kubernetes.io/tls\ndata:\n  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0t\n  tls.key: LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0t"
+      },
+      "diagram": {
+        "title": "Client → Ingress/API Server TLS Verification",
+        "description": "Follow SNI negotiation, server certificate SAN validation, and optional mTLS client cert verification.",
+        "nodes": [
+          { "id": "client", "label": "Client / curl", "role": "Holds Trusted CA Bundle" },
+          { "id": "handshake", "label": "TLS 1.3 Handshake", "role": "SNI + Key Exchange" },
+          { "id": "server", "label": "Server Cert + Key", "role": "Presents Leaf + Intermediate SANs" }
+        ],
+        "steps": [
+          { "id": "s1", "title": "1. ClientHello + SNI", "caption": "Client sends target hostname via SNI so server selects matching certificate.", "activeNodes": ["client", "handshake"] },
+          { "id": "s2", "title": "2. Verify CA Chain & SAN", "caption": "Client checks server certificate signature against CA and verifies DNS/IP SAN.", "activeNodes": ["handshake", "server"] }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Diagnose x509: certificate signed by unknown authority vs SAN mismatch.",
+          "steps": ["Inspect openssl x509 SAN extensions.", "Trace why missing CA bundle fails TLS verification."],
+          "hints": ["Modern TLS validates Subject Alternative Name (SAN), ignoring legacy Common Name (CN) alone."]
+        },
+        "explore": {
+          "summary": "Compare one-way TLS vs mutual TLS (mTLS) in control plane traffic.",
+          "steps": ["Examine how kube-apiserver verifies client certificates against --client-ca-file."],
+          "hints": ["In Kubernetes client-cert AuthN, the cert CN maps to username and O maps to groups."]
+        },
+        "challenge": {
+          "summary": "kubectl fails with x509: certificate is valid for 10.96.0.1, not api.lab.local.",
+          "steps": ["Determine which certificate field needs the external DNS hostname."],
+          "hints": ["Regenerate the API server certificate including api.lab.local in its SAN list."]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l0-tls-1",
+          "prompt": "What does an 'x509: certificate signed by unknown authority' error indicate?",
+          "options": [
+            "TCP port 443 is blocked by a firewall",
+            "The client does not trust the CA that signed the server's certificate chain",
+            "The server has run out of memory",
+            "DNS returned NXDOMAIN"
+          ],
+          "correctIndex": 1,
+          "explanation": "TCP and DNS succeeded, but the client's trust store lacks the issuing Root/Intermediate CA certificate."
+        }
+      ],
+      "hasRealLab": false,
+      "officialRefs": [
+        {
+          "label": "PKI Certificates and Requirements",
+          "url": "https://kubernetes.io/docs/setup/best-practices/certificates/"
         }
       ]
     }

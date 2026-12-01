@@ -5,17 +5,9 @@
     "title": "Networking, Services & DNS",
     "level": "Intermediate",
     "summary": "CNI dataplane, ClusterIP/NodePort/LoadBalancer, EndpointSlice, CoreDNS ndots, Gateway API, NetworkPolicy.",
-    "certDomains": [
-      "CKAD",
-      "CKA",
-      "CKS"
-    ],
-    "prerequisites": [
-      "t3-pods-workloads"
-    ],
-    "lessonIds": [
-      "l4-service-coredns-flow"
-    ]
+    "certDomains": ["CKAD", "CKA", "CKS"],
+    "prerequisites": ["t3-pods-workloads"],
+    "lessonIds": ["l4-service-coredns-flow", "l4-gateway-api-ingress"]
   },
   "lessons": [
     {
@@ -25,25 +17,10 @@
       "subtitle": "How ClusterIP virtual IPs load-balance across healthy Pod endpoints.",
       "estimatedMinutes": 25,
       "kubernetesVersion": "v1.32",
-      "prerequisites": [
-        "l3-deployment-rollouts",
-        "l0-packet-dns-basics"
-      ],
-      "certDomains": [
-        "CKAD",
-        "CKA",
-        "CKS"
-      ],
-      "commands": [
-        "kubectl get endpointslices -l kubernetes.io/service-name=api",
-        "kubectl describe netpol"
-      ],
-      "concepts": [
-        "ClusterIP",
-        "EndpointSlice",
-        "CoreDNS",
-        "NetworkPolicy"
-      ],
+      "prerequisites": ["l3-deployment-rollouts", "l0-packet-dns-basics"],
+      "certDomains": ["CKAD", "CKA", "CKS"],
+      "commands": ["kubectl get endpointslices -l kubernetes.io/service-name=api", "kubectl describe netpol"],
+      "concepts": ["ClusterIP", "EndpointSlice", "CoreDNS", "NetworkPolicy"],
       "narrativeBlocks": [
         {
           "heading": "Services Are Virtual Control-Plane Routing Rules",
@@ -58,84 +35,120 @@
         "title": "DNS Lookup → Service VIP → Ready Pod IP",
         "description": "Trace client DNS resolution and virtual IP translation.",
         "nodes": [
-          {
-            "id": "client",
-            "label": "Frontend Pod",
-            "role": "Calls api.default.svc"
-          },
-          {
-            "id": "dns",
-            "label": "CoreDNS",
-            "role": "Returns 10.96.42.10"
-          },
-          {
-            "id": "vip",
-            "label": "kube-proxy / eBPF",
-            "role": "DNAT to Ready Endpoint"
-          },
-          {
-            "id": "backend",
-            "label": "API Pod",
-            "role": "Receives packet on :8080"
-          }
+          { "id": "client", "label": "Frontend Pod", "role": "Calls api.default.svc" },
+          { "id": "dns", "label": "CoreDNS", "role": "Returns 10.96.42.10" },
+          { "id": "vip", "label": "kube-proxy / eBPF", "role": "DNAT to Ready Endpoint" },
+          { "id": "backend", "label": "API Pod", "role": "Receives packet on :8080" }
         ],
         "steps": [
-          {
-            "id": "s1",
-            "title": "1. CoreDNS Query",
-            "caption": "Frontend resolves api -> 10.96.42.10 via UDP/53.",
-            "activeNodes": [
-              "client",
-              "dns"
-            ]
-          },
-          {
-            "id": "s2",
-            "title": "2. DNAT via EndpointSlice",
-            "caption": "Node datapath rewrites destination VIP to healthy Pod IP.",
-            "activeNodes": [
-              "client",
-              "vip",
-              "backend"
-            ]
-          }
+          { "id": "s1", "title": "1. CoreDNS Query", "caption": "Frontend resolves api -> 10.96.42.10 via UDP/53.", "activeNodes": ["client", "dns"] },
+          { "id": "s2", "title": "2. DNAT via EndpointSlice", "caption": "Node datapath rewrites destination VIP to healthy Pod IP.", "activeNodes": ["client", "vip", "backend"] }
         ]
       },
       "modes": {
         "guided": {
           "summary": "Connect DNS, EndpointSlices, and NetworkPolicy.",
-          "steps": [
-            "Verify selector matches Pod labels.",
-            "Check UDP/TCP 53 egress when applying default-deny NetworkPolicy."
-          ],
-          "hints": [
-            "Default-deny egress breaks DNS unless port 53 to kube-system is explicitly allowed!"
-          ]
+          "steps": ["Verify selector matches Pod labels.", "Check UDP/TCP 53 egress when applying default-deny NetworkPolicy."],
+          "hints": ["Default-deny egress breaks DNS unless port 53 to kube-system is explicitly allowed!"]
         },
         "explore": {
           "summary": "Inspect ClusterIP vs Headless (clusterIP: None) DNS records.",
-          "steps": [
-            "Compare single VIP A-record vs multi-A Pod IP records."
-          ],
-          "hints": [
-            "StatefulSets rely on Headless Services for stable pod-0 DNS names."
-          ]
+          "steps": ["Compare single VIP A-record vs multi-A Pod IP records."],
+          "hints": ["StatefulSets rely on Headless Services for stable pod-0 DNS names."]
         },
         "challenge": {
           "summary": "Fix an empty EndpointSlice returning Connection Refused.",
-          "steps": [
-            "Compare Service spec.selector labels against Pod metadata.labels."
-          ],
-          "hints": [
-            "EndpointSlice stays empty if labels mismatch or Pods are NotReady."
-          ]
+          "steps": ["Compare Service spec.selector labels against Pod metadata.labels."],
+          "hints": ["EndpointSlice stays empty if labels mismatch or Pods are NotReady."]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l4-netpol-1",
+          "prompt": "After applying a default-deny Egress NetworkPolicy to a namespace, Pods fail to resolve Services by name. What rule is missing?",
+          "options": [
+            "Allowing Ingress on port 443",
+            "Allowing Egress UDP/TCP port 53 to CoreDNS in kube-system",
+            "Changing ClusterIP to NodePort",
+            "Enabling hostNetwork: true"
+          ],
+          "correctIndex": 1,
+          "explanation": "Default-deny egress blocks DNS queries to CoreDNS (UDP/TCP 53) unless an explicit egress rule permits DNS traffic."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Service Networking",
           "url": "https://kubernetes.io/docs/concepts/services-networking/service/"
+        }
+      ]
+    },
+    {
+      "id": "l4-gateway-api-ingress",
+      "trackId": "t4-networking-dns",
+      "title": "Gateway API & Ingress L7 Traffic Routing",
+      "subtitle": "Role-oriented GatewayClass, Gateway, HTTPRoute splitting, and TLS termination.",
+      "estimatedMinutes": 24,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": ["l4-service-coredns-flow"],
+      "certDomains": ["CKA", "CKAD"],
+      "commands": ["kubectl get gatewayclass,gateway,httproute -A", "kubectl describe httproute api-route"],
+      "concepts": ["Gateway API", "HTTPRoute", "Ingress", "Canary Weighting"],
+      "narrativeBlocks": [
+        {
+          "heading": "Why Gateway API Supersedes Legacy Ingress Annotations",
+          "body": "Ingress mixed infrastructure concerns (TLS certs, ports) with app routing and forced vendor-specific annotations. Gateway API separates GatewayClass (infra provider), Gateway (cluster ops listeners/TLS), and HTTPRoute (app team paths, headers, and weighted traffic splits)."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "gateway-httproute.yaml",
+        "code": "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: api-canary\nspec:\n  parentRefs:\n    - name: public-gateway\n  rules:\n    - matches:\n        - path:\n            type: PathPrefix\n            value: /v1\n      backendRefs:\n        - name: api-stable\n          port: 8080\n          weight: 90\n        - name: api-canary\n          port: 8080\n          weight: 10"
+      },
+      "diagram": {
+        "title": "Gateway API Role Separation & Canary Split",
+        "description": "Follow external HTTP traffic through Gateway listener into weighted HTTPRoute backends.",
+        "nodes": [
+          { "id": "gw", "label": "Gateway (Cluster Ops)", "role": "Port 443 + TLS Secret" },
+          { "id": "route", "label": "HTTPRoute (App Team)", "role": "90% v1 / 10% v2" },
+          { "id": "svc", "label": "Target Services", "role": "api-stable & api-canary" }
+        ],
+        "steps": [
+          { "id": "s1", "title": "1. TLS Termination at Gateway", "caption": "Gateway terminates HTTPS using referenced TLS Secret.", "activeNodes": ["gw"] },
+          { "id": "s2", "title": "2. HTTPRoute Matches & Splits", "caption": "HTTPRoute binds via parentRefs and splits /v1 traffic 90/10.", "activeNodes": ["gw", "route", "svc"], "yamlHighlight": "weight: 10" }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Understand Gateway vs HTTPRoute ownership and weighted routing.",
+          "steps": ["Inspect parentRefs linking HTTPRoute to Gateway.", "Observe native traffic splitting without custom Ingress annotations."],
+          "hints": ["Check Gateway allowedRoutes.namespaces when attaching HTTPRoutes from another namespace."]
+        },
+        "explore": {
+          "summary": "Compare Ingress pathType Exact/Prefix with Gateway API header matching.",
+          "steps": ["Review cross-namespace ReferenceGrant security checks."],
+          "hints": ["Gateway API requires explicit ReferenceGrant for cross-namespace Secret or Service references."]
+        },
+        "challenge": {
+          "summary": "An HTTPRoute status reports Accepted: False (RefNotPermitted) when routing to a Service in another namespace.",
+          "steps": ["Identify the missing Gateway API resource authorizing cross-namespace backendRefs."],
+          "hints": ["Create a ReferenceGrant in the target Service's namespace."]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l4-gw-1",
+          "prompt": "In Kubernetes Gateway API, which resource allows an HTTPRoute in namespace A to forward traffic to a Service in namespace B?",
+          "options": ["ClusterRole", "ReferenceGrant", "EndpointSlice", "StorageClass"],
+          "correctIndex": 1,
+          "explanation": "ReferenceGrant explicitly authorizes cross-namespace references in Gateway API without leaking permissions."
+        }
+      ],
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Kubernetes Gateway API",
+          "url": "https://kubernetes.io/docs/concepts/services-networking/gateway/"
         }
       ]
     }

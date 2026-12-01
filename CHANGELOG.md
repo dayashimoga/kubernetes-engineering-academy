@@ -70,3 +70,8 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 ### Added
 - Built deterministic topological Knowledge Graph solver (`knowledge-graph.ts`) with unit tests verifying strict prerequisite layer ordering and transitive upstream/downstream queries.
 - Implemented interactive `/graph` Prerequisite Knowledge Graph Explorer with certification path highlighting (`KCNA`, `KCSA`, `CKAD`, `CKA`, `CKS`), inspector panel, and accessible dependency table toggle.
+
+## [2026-12-01] — Stage 3 / Phase 3 / S3-P3-SP3
+### Added
+- Built `KnowledgeCheck.svelte` inside the Lesson Workspace for immediate-feedback multiple-choice checks with technical explanations.
+- Expanded Tracks `T0`–`T5` to 15 deeply structured lessons (total 20 lessons across `T0`–`T10`) covering TLS/mTLS diagnostics, Podman storage/OOM hygiene, etcd Raft & kubeconfig, StatefulSets/DaemonSets/Jobs, kube-scheduler filtering/scoring, Gateway API, and CSI VolumeSnapshots.

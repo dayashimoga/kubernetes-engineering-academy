@@ -5,16 +5,9 @@
     "title": "Storage & Stateful Workloads",
     "level": "Intermediate",
     "summary": "PV/PVC binding, StorageClass dynamic CSI provisioning, StatefulSet volumeClaimTemplates, snapshots.",
-    "certDomains": [
-      "CKAD",
-      "CKA"
-    ],
-    "prerequisites": [
-      "t3-pods-workloads"
-    ],
-    "lessonIds": [
-      "l5-csi-pvc-binding"
-    ]
+    "certDomains": ["CKAD", "CKA"],
+    "prerequisites": ["t3-pods-workloads"],
+    "lessonIds": ["l5-csi-pvc-binding", "l5-statefulset-snapshots"]
   },
   "lessons": [
     {
@@ -24,23 +17,10 @@
       "subtitle": "StorageClass, accessModes, WaitForFirstConsumer, and StatefulSet persistence.",
       "estimatedMinutes": 22,
       "kubernetesVersion": "v1.32",
-      "prerequisites": [
-        "l3-deployment-rollouts"
-      ],
-      "certDomains": [
-        "CKAD",
-        "CKA"
-      ],
-      "commands": [
-        "kubectl get sc,pv,pvc",
-        "kubectl describe pvc db-data-0"
-      ],
-      "concepts": [
-        "PersistentVolumeClaim",
-        "StorageClass",
-        "CSI",
-        "WaitForFirstConsumer"
-      ],
+      "prerequisites": ["l3-deployment-rollouts"],
+      "certDomains": ["CKAD", "CKA"],
+      "commands": ["kubectl get sc,pv,pvc", "kubectl describe pvc db-data-0"],
+      "concepts": ["PersistentVolumeClaim", "StorageClass", "CSI", "WaitForFirstConsumer"],
       "narrativeBlocks": [
         {
           "heading": "Topology-Aware Dynamic Provisioning",
@@ -55,85 +35,125 @@
         "title": "WaitForFirstConsumer CSI Bind Sequence",
         "description": "Prevent zonal volume attachment deadlocks during scheduling.",
         "nodes": [
-          {
-            "id": "pvc",
-            "label": "PVC (Pending)",
-            "role": "Requests 10Gi"
-          },
-          {
-            "id": "sched",
-            "label": "Scheduler",
-            "role": "Selects Node in Zone A"
-          },
-          {
-            "id": "csi",
-            "label": "CSI Provisioner",
-            "role": "Creates Disk in Zone A & Binds PV"
-          }
+          { "id": "pvc", "label": "PVC (Pending)", "role": "Requests 10Gi" },
+          { "id": "sched", "label": "Scheduler", "role": "Selects Node in Zone A" },
+          { "id": "csi", "label": "CSI Provisioner", "role": "Creates Disk in Zone A & Binds PV" }
         ],
         "steps": [
-          {
-            "id": "s1",
-            "title": "1. PVC Waits",
-            "caption": "PVC stays Pending until a Pod references it.",
-            "activeNodes": [
-              "pvc"
-            ]
-          },
-          {
-            "id": "s2",
-            "title": "2. Scheduler Chooses Zone",
-            "caption": "Scheduler binds Pod to node in Zone A.",
-            "activeNodes": [
-              "pvc",
-              "sched"
-            ]
-          },
-          {
-            "id": "s3",
-            "title": "3. CSI Provisions & Binds",
-            "caption": "CSI creates volume in matching zone and binds PV to PVC.",
-            "activeNodes": [
-              "sched",
-              "csi"
-            ]
-          }
+          { "id": "s1", "title": "1. PVC Waits", "caption": "PVC stays Pending until a Pod references it.", "activeNodes": ["pvc"] },
+          { "id": "s2", "title": "2. Scheduler Chooses Zone", "caption": "Scheduler binds Pod to node in Zone A.", "activeNodes": ["pvc", "sched"] },
+          { "id": "s3", "title": "3. CSI Provisions & Binds", "caption": "CSI creates volume in matching zone and binds PV to PVC.", "activeNodes": ["sched", "csi"] }
         ]
       },
       "modes": {
         "guided": {
           "summary": "Follow WaitForFirstConsumer binding.",
-          "steps": [
-            "Compare Immediate vs WaitForFirstConsumer."
-          ],
-          "hints": [
-            "RWO volumes can only attach to one node at a time."
-          ]
+          "steps": ["Compare Immediate vs WaitForFirstConsumer."],
+          "hints": ["RWO volumes can only attach to one node at a time."]
         },
         "explore": {
           "summary": "Inspect Retain vs Delete reclaimPolicy.",
-          "steps": [
-            "Verify data safety implications of reclaimPolicy."
-          ],
-          "hints": [
-            "Production databases should use Retain or automated snapshots."
-          ]
+          "steps": ["Verify data safety implications of reclaimPolicy."],
+          "hints": ["Production databases should use Retain or automated snapshots."]
         },
         "challenge": {
           "summary": "Resolve a Pod stuck in Multi-Attach error during rolling update.",
-          "steps": [
-            "Check Deployment strategy on RWO PVC workloads."
-          ],
-          "hints": [
-            "Use Recreate or StatefulSet rather than RollingUpdate maxSurge with RWO PVCs."
-          ]
+          "steps": ["Check Deployment strategy on RWO PVC workloads."],
+          "hints": ["Use Recreate or StatefulSet rather than RollingUpdate maxSurge with RWO PVCs."]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l5-pvc-1",
+          "prompt": "Why does StorageClass volumeBindingMode: WaitForFirstConsumer prevent zonal Pod scheduling failures?",
+          "options": [
+            "It converts ReadWriteOnce into ReadWriteMany",
+            "It waits until the Scheduler selects the Pod's node/zone before provisioning the underlying storage volume",
+            "It disables CSI drivers",
+            "It stores volume data inside etcd"
+          ],
+          "correctIndex": 1,
+          "explanation": "Immediate provisioning might place a disk in Zone B while the Pod must run in Zone A; WaitForFirstConsumer aligns volume creation with Pod scheduling."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Persistent Volumes",
           "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+        }
+      ]
+    },
+    {
+      "id": "l5-statefulset-snapshots",
+      "trackId": "t5-storage-stateful",
+      "title": "StatefulSet Volume Templates & VolumeSnapshots",
+      "subtitle": "Per-replica storage provisioning, data durability on scale-down, and CSI snapshot cloning.",
+      "estimatedMinutes": 22,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": ["l5-csi-pvc-binding", "l3-statefulset-daemonset-jobs"],
+      "certDomains": ["CKA", "CKAD"],
+      "commands": ["kubectl get volumesnapshot,pvc", "kubectl delete sts db --cascade=orphan"],
+      "concepts": ["volumeClaimTemplates", "VolumeSnapshot", "persistentVolumeClaimRetentionPolicy"],
+      "narrativeBlocks": [
+        {
+          "heading": "Deleting a StatefulSet Leaves PVCs Intact by Default",
+          "body": "To protect stateful data from accidental deletion, StatefulSet PVCs persist even after scaling down or deleting the StatefulSet. Combine CSI VolumeSnapshots with tested restore drills for point-in-time recovery."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "volume-snapshot.yaml",
+        "code": "apiVersion: snapshot.storage.k8s.io/v1\nkind: VolumeSnapshot\nmetadata:\n  name: pg-snap-0\nspec:\n  volumeSnapshotClassName: csi-snapclass\n  source:\n    persistentVolumeClaimName: data-postgres-0"
+      },
+      "diagram": {
+        "title": "PVC → CSI VolumeSnapshot → Restored Clone PVC",
+        "description": "Clone an existing StatefulSet volume cleanly into a new PVC for recovery or staging.",
+        "nodes": [
+          { "id": "src", "label": "data-postgres-0 PVC", "role": "Live Primary Volume" },
+          { "id": "snap", "label": "VolumeSnapshot", "role": "Point-in-Time CSI Snapshot" },
+          { "id": "clone", "label": "Restored PVC", "role": "dataSource: VolumeSnapshot" }
+        ],
+        "steps": [
+          { "id": "s1", "title": "1. Trigger CSI Snapshot", "caption": "Snapshot controller creates VolumeSnapshotContent via CSI driver.", "activeNodes": ["src", "snap"] },
+          { "id": "s2", "title": "2. Restore New PVC", "caption": "New PVC specifies spec.dataSource referencing pg-snap-0.", "activeNodes": ["snap", "clone"] }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Walk through StatefulSet PVC retention and CSI VolumeSnapshot restores.",
+          "steps": ["Inspect dataSource pointing to VolumeSnapshot.", "Note default PVC retention on StatefulSet scale-down."],
+          "hints": ["Always set persistentVolumeClaimRetentionPolicy deliberately rather than assuming PVCs auto-delete."]
+        },
+        "explore": {
+          "summary": "Explore PVC online expansion (allowVolumeExpansion: true).",
+          "steps": ["Observe when filesystem resize happens automatically vs requiring Pod restart."],
+          "hints": ["StorageClass must set allowVolumeExpansion: true to grow PVCs."]
+        },
+        "challenge": {
+          "summary": "After scaling a StatefulSet from 3 down to 1 and back to 3, old data reappears unexpectedly.",
+          "steps": ["Explain why pg-2 reattached to its previous PVC."],
+          "hints": ["StatefulSet names PVCs deterministically (data-pg-2) and preserves them across scale-down."]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l5-snap-1",
+          "prompt": "By default, what happens to a StatefulSet's PVCs when you scale the StatefulSet from 3 replicas down to 1?",
+          "options": [
+            "PVCs for ordinals 1 and 2 are deleted immediately",
+            "PVCs for ordinals 1 and 2 are retained so data is preserved if scaled back up",
+            "All PVCs merge into ordinal 0",
+            "The Headless Service is deleted"
+          ],
+          "correctIndex": 1,
+          "explanation": "StatefulSets retain PVCs by default during scale-down/deletion unless persistentVolumeClaimRetentionPolicy is configured to Delete."
+        }
+      ],
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Volume Snapshots",
+          "url": "https://kubernetes.io/docs/concepts/storage/volume-snapshots/"
         }
       ]
     }

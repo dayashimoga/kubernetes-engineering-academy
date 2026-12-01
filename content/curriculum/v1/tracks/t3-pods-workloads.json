@@ -4,18 +4,14 @@
     "code": "T3",
     "title": "Pods & Workload Controllers",
     "level": "Beginner",
-    "summary": "Pod lifecycle, startup/readiness/liveness probes, QoS, Deployments, StatefulSets, DaemonSets, Jobs.",
-    "certDomains": [
-      "KCNA",
-      "CKAD",
-      "CKA"
-    ],
-    "prerequisites": [
-      "t2-k8s-architecture"
-    ],
+    "summary": "Pod lifecycle, startup/readiness/liveness probes, QoS, Deployments, StatefulSets, DaemonSets, Jobs, and Scheduling.",
+    "certDomains": ["KCNA", "CKAD", "CKA"],
+    "prerequisites": ["t2-k8s-architecture"],
     "lessonIds": [
       "l3-pod-lifecycle-probes",
-      "l3-deployment-rollouts"
+      "l3-deployment-rollouts",
+      "l3-statefulset-daemonset-jobs",
+      "l3-scheduler-taints-affinity"
     ]
   },
   "lessons": [
@@ -26,24 +22,10 @@
       "subtitle": "Pending, Running, CrashLoopBackOff, startup/readiness/liveness probes, and SIGTERM.",
       "estimatedMinutes": 25,
       "kubernetesVersion": "v1.32",
-      "prerequisites": [
-        "l2-control-plane-reconciliation"
-      ],
-      "certDomains": [
-        "KCNA",
-        "CKAD",
-        "CKA"
-      ],
-      "commands": [
-        "kubectl describe pod api-0",
-        "kubectl logs api-0 --previous"
-      ],
-      "concepts": [
-        "readinessProbe",
-        "livenessProbe",
-        "startupProbe",
-        "SIGTERM"
-      ],
+      "prerequisites": ["l2-control-plane-reconciliation"],
+      "certDomains": ["KCNA", "CKAD", "CKA"],
+      "commands": ["kubectl describe pod api-0", "kubectl logs api-0 --previous"],
+      "concepts": ["readinessProbe", "livenessProbe", "startupProbe", "SIGTERM"],
       "narrativeBlocks": [
         {
           "heading": "Readiness Removes Traffic; Liveness Restarts Containers",
@@ -58,86 +40,48 @@
         "title": "Pod Probe & Termination State Machine",
         "description": "Compare readiness gate removal versus liveness container restart.",
         "nodes": [
-          {
-            "id": "pending",
-            "label": "Pending",
-            "role": "Scheduling / Image Pull"
-          },
-          {
-            "id": "starting",
-            "label": "Starting",
-            "role": "startupProbe active"
-          },
-          {
-            "id": "ready",
-            "label": "Running + Ready",
-            "role": "In EndpointSlice"
-          },
-          {
-            "id": "unready",
-            "label": "Running (NotReady)",
-            "role": "Removed from Service"
-          }
+          { "id": "pending", "label": "Pending", "role": "Scheduling / Image Pull" },
+          { "id": "starting", "label": "Starting", "role": "startupProbe active" },
+          { "id": "ready", "label": "Running + Ready", "role": "In EndpointSlice" },
+          { "id": "unready", "label": "Running (NotReady)", "role": "Removed from Service" }
         ],
         "steps": [
-          {
-            "id": "s1",
-            "title": "1. Startup Gate",
-            "caption": "startupProbe suppresses liveness/readiness until app initializes.",
-            "activeNodes": [
-              "pending",
-              "starting"
-            ]
-          },
-          {
-            "id": "s2",
-            "title": "2. Ready for Traffic",
-            "caption": "readinessProbe succeeds; EndpointSlice marks Pod ready.",
-            "activeNodes": [
-              "ready"
-            ]
-          },
-          {
-            "id": "s3",
-            "title": "3. Readiness Failure",
-            "caption": "Transient dependency loss removes Pod from Service without restarting it.",
-            "activeNodes": [
-              "unready"
-            ],
-            "yamlHighlight": "readinessProbe"
-          }
+          { "id": "s1", "title": "1. Startup Gate", "caption": "startupProbe suppresses liveness/readiness until app initializes.", "activeNodes": ["pending", "starting"] },
+          { "id": "s2", "title": "2. Ready for Traffic", "caption": "readinessProbe succeeds; EndpointSlice marks Pod ready.", "activeNodes": ["ready"] },
+          { "id": "s3", "title": "3. Readiness Failure", "caption": "Transient dependency loss removes Pod from Service without restarting it.", "activeNodes": ["unready"], "yamlHighlight": "readinessProbe" }
         ]
       },
       "modes": {
         "guided": {
           "summary": "Master when to use startup, readiness, and liveness probes safely.",
-          "steps": [
-            "Step through startup → ready → unready transitions.",
-            "Inspect terminationGracePeriodSeconds."
-          ],
-          "hints": [
-            "Never point livenessProbe at an external database dependency!"
-          ]
+          "steps": ["Step through startup → ready → unready transitions.", "Inspect terminationGracePeriodSeconds."],
+          "hints": ["Never point livenessProbe at an external database dependency!"]
         },
         "explore": {
           "summary": "Inspect CrashLoopBackOff backoff progression.",
-          "steps": [
-            "Review previous container logs via --previous flagMental model."
-          ],
-          "hints": [
-            "Backoff doubles: 10s, 20s, 40s, up to 5 minutes."
-          ]
+          "steps": ["Review previous container logs via --previous flag mental model."],
+          "hints": ["Backoff doubles: 10s, 20s, 40s, up to 5 minutes."]
         },
         "challenge": {
           "summary": "Stop cascading restarts when PostgreSQL blips for 20 seconds.",
-          "steps": [
-            "Separate /readyz (checks DB) from /healthz (checks process loop only)."
-          ],
-          "hints": [
-            "Keep liveness strictly local to the container process."
-          ]
+          "steps": ["Separate /readyz (checks DB) from /healthz (checks process loop only)."],
+          "hints": ["Keep liveness strictly local to the container process."]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l3-probe-1",
+          "prompt": "Why should a livenessProbe NOT check whether an external database is reachable?",
+          "options": [
+            "Because kubelet cannot send HTTP requests",
+            "A temporary database outage would restart every API Pod simultaneously, compounding recovery load",
+            "Because livenessProbe only checks UDP ports",
+            "Because startupProbe disables readinessProbe"
+          ],
+          "correctIndex": 1,
+          "explanation": "Use readinessProbe to stop traffic when dependencies fail; keep livenessProbe scoped to local process deadlock detection."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
@@ -153,24 +97,10 @@
       "subtitle": "Zero-downtime maxSurge / maxUnavailable mechanics across ReplicaSets.",
       "estimatedMinutes": 22,
       "kubernetesVersion": "v1.32",
-      "prerequisites": [
-        "l3-pod-lifecycle-probes"
-      ],
-      "certDomains": [
-        "KCNA",
-        "CKAD",
-        "CKA"
-      ],
-      "commands": [
-        "kubectl rollout status deploy/web",
-        "kubectl rollout undo deploy/web"
-      ],
-      "concepts": [
-        "ReplicaSet",
-        "maxSurge",
-        "maxUnavailable",
-        "Rollout"
-      ],
+      "prerequisites": ["l3-pod-lifecycle-probes"],
+      "certDomains": ["KCNA", "CKAD", "CKA"],
+      "commands": ["kubectl rollout status deploy/web", "kubectl rollout undo deploy/web"],
+      "concepts": ["ReplicaSet", "maxSurge", "maxUnavailable", "Rollout"],
       "narrativeBlocks": [
         {
           "heading": "Two ReplicaSets Coordinate Every Deployment Update",
@@ -185,77 +115,189 @@
         "title": "Zero-Downtime RollingUpdate (maxSurge: 1, maxUnavailable: 0)",
         "description": "Watch new ReplicaSet pods pass readiness before old pods terminate.",
         "nodes": [
-          {
-            "id": "deploy",
-            "label": "Deployment (web)",
-            "role": "Owns ReplicaSets"
-          },
-          {
-            "id": "rs-v1",
-            "label": "ReplicaSet v1",
-            "role": "Scaling 4 → 0"
-          },
-          {
-            "id": "rs-v2",
-            "label": "ReplicaSet v2",
-            "role": "Scaling 0 → 4"
-          }
+          { "id": "deploy", "label": "Deployment (web)", "role": "Owns ReplicaSets" },
+          { "id": "rs-v1", "label": "ReplicaSet v1", "role": "Scaling 4 → 0" },
+          { "id": "rs-v2", "label": "ReplicaSet v2", "role": "Scaling 0 → 4" }
         ],
         "steps": [
-          {
-            "id": "s1",
-            "title": "1. Surge New Pod",
-            "caption": "v2 scales to 1 while all 4 v1 pods remain Ready.",
-            "activeNodes": [
-              "deploy",
-              "rs-v2"
-            ]
-          },
-          {
-            "id": "s2",
-            "title": "2. Readiness Confirmed",
-            "caption": "Once v2 pod passes readinessProbe, one v1 pod begins graceful termination.",
-            "activeNodes": [
-              "rs-v1",
-              "rs-v2"
-            ]
-          }
+          { "id": "s1", "title": "1. Surge New Pod", "caption": "v2 scales to 1 while all 4 v1 pods remain Ready.", "activeNodes": ["deploy", "rs-v2"] },
+          { "id": "s2", "title": "2. Readiness Confirmed", "caption": "Once v2 pod passes readinessProbe, one v1 pod begins graceful termination.", "activeNodes": ["rs-v1", "rs-v2"] }
         ]
       },
       "modes": {
         "guided": {
           "summary": "Trace zero-downtime rollout constraints.",
-          "steps": [
-            "Check maxUnavailable: 0 guarantees full capacity."
-          ],
-          "hints": [
-            "Set readinessProbe before relying on RollingUpdate!"
-          ]
+          "steps": ["Check maxUnavailable: 0 guarantees full capacity."],
+          "hints": ["Set readinessProbe before relying on RollingUpdate!"]
         },
         "explore": {
           "summary": "Compare RollingUpdate vs Recreate strategies.",
-          "steps": [
-            "Review when Stateful/RWO workloads require Recreate."
-          ],
-          "hints": [
-            "Recreate terminates all old pods before starting new ones."
-          ]
+          "steps": ["Review when Stateful/RWO workloads require Recreate."],
+          "hints": ["Recreate terminates all old pods before starting new ones."]
         },
         "challenge": {
           "summary": "A rollout froze at 1 Ready new pod and 3 old pods.",
-          "steps": [
-            "Inspect new ReplicaSet Pod events and readiness status."
-          ],
-          "hints": [
-            "maxUnavailable: 0 prevents terminating old pods if new pod never turns Ready."
-          ]
+          "steps": ["Inspect new ReplicaSet Pod events and readiness status."],
+          "hints": ["maxUnavailable: 0 prevents terminating old pods if new pod never turns Ready."]
         }
       },
+      "checks": [
+        {
+          "id": "chk-l3-dep-1",
+          "prompt": "With replicas: 4, maxSurge: 1, and maxUnavailable: 0, what happens if the first new Pod fails readinessProbe?",
+          "options": [
+            "Kubernetes deletes all 4 old Pods anyway",
+            "The rollout pauses safely with 4 old Ready Pods still serving traffic",
+            "The Deployment converts into a DaemonSet",
+            "kube-proxy skips readiness checks"
+          ],
+          "correctIndex": 1,
+          "explanation": "maxUnavailable: 0 guarantees at least 4 Ready Pods remain at all times, halting further old Pod termination until new Pods become Ready."
+        }
+      ],
       "hasRealLab": true,
       "officialRefs": [
         {
           "label": "Deployments",
           "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+        }
+      ]
+    },
+    {
+      "id": "l3-statefulset-daemonset-jobs",
+      "trackId": "t3-pods-workloads",
+      "title": "StatefulSets, DaemonSets, Jobs & CronJobs",
+      "subtitle": "Choose the right workload controller for identity, per-node agents, and batch completion.",
+      "estimatedMinutes": 24,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": ["l3-deployment-rollouts"],
+      "certDomains": ["KCNA", "CKAD", "CKA"],
+      "commands": ["kubectl get sts,ds,jobs,cj", "kubectl create job backup --from=cronjob/nightly"],
+      "concepts": ["StatefulSet", "DaemonSet", "Job", "CronJob"],
+      "narrativeBlocks": [
+        {
+          "heading": "Matching Workload Controller Semantics to Operational Needs",
+          "body": "Use Deployments for interchangeable stateless replicas, StatefulSets for stable pod-0/pod-1 ordinal identity and dedicated PVCs, DaemonSets for one Pod per matching node (logs, CNI, node exporters), and Jobs/CronJobs for finite run-to-completion tasks."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "cronjob-batch.yaml",
+        "code": "apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: nightly-audit\nspec:\n  schedule: \"0 2 * * *\"\n  concurrencyPolicy: Forbid\n  jobTemplate:\n    spec:\n      backoffLimit: 3\n      template:\n        spec:\n          restartPolicy: OnFailure\n          containers:\n            - name: audit\n              image: busybox:1.37\n              command: [\"sh\", \"-c\", \"echo audit ok\"]"
+      },
+      "diagram": {
+        "title": "Controller Selection Matrix",
+        "description": "Compare stateless ReplicaSet identity, ordered StatefulSet ordinals, and finite Job completion.",
+        "nodes": [
+          { "id": "sts", "label": "StatefulSet", "role": "Ordered db-0, db-1 + Headless DNS" },
+          { "id": "ds", "label": "DaemonSet", "role": "1 Pod per Eligible Node" },
+          { "id": "job", "label": "Job / CronJob", "role": "Run to Succeeded Exit 0" }
+        ],
+        "steps": [
+          { "id": "s1", "title": "1. Stable Network & Storage Identity", "caption": "StatefulSet guarantees db-0 keeps its PVC and DNS name across reschedules.", "activeNodes": ["sts"] },
+          { "id": "s2", "title": "2. Node-Local Agents", "caption": "DaemonSet places log collectors on every node, auto-adding when nodes join.", "activeNodes": ["ds"] },
+          { "id": "s3", "title": "3. Finite Batch Work", "caption": "Job retries up to backoffLimit until completions succeed.", "activeNodes": ["job"], "yamlHighlight": "backoffLimit: 3" }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Distinguish StatefulSet, DaemonSet, and Job behaviors.",
+          "steps": ["Compare restartPolicy: Always (Deployments) vs OnFailure/Never (Jobs).", "Note concurrencyPolicy: Forbid on CronJobs."],
+          "hints": ["Jobs forbid restartPolicy: Always because completed containers must not restart endlessly."]
+        },
+        "explore": {
+          "summary": "Explore StatefulSet OrderedReady vs Parallel podManagementPolicy.",
+          "steps": ["Inspect how StatefulSets scale down in reverse ordinal order (N-1 to 0)."],
+          "hints": ["StatefulSets require a Headless Service (clusterIP: None) for per-pod DNS."]
+        },
+        "challenge": {
+          "summary": "A CronJob overlaps slow runs every minute, exhausting DB connections.",
+          "steps": ["Pick the CronJob spec field preventing overlapping Job instances."],
+          "hints": ["Set spec.concurrencyPolicy: Forbid (or Replace)."]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l3-ctrl-1",
+          "prompt": "Which restartPolicy values are valid for a Kubernetes Job Pod template?",
+          "options": ["Always only", "OnFailure or Never", "RollingUpdate or Recreate", "ClusterFirst only"],
+          "correctIndex": 1,
+          "explanation": "Jobs run to completion and therefore require restartPolicy: OnFailure or Never (never Always)."
+        }
+      ],
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Workloads Controllers",
+          "url": "https://kubernetes.io/docs/concepts/workloads/controllers/"
+        }
+      ]
+    },
+    {
+      "id": "l3-scheduler-taints-affinity",
+      "trackId": "t3-pods-workloads",
+      "title": "Scheduling: Requests, Taints, Affinity & Topology Spread",
+      "subtitle": "How kube-scheduler filters feasible nodes, scores candidates, and spreads failure domains.",
+      "estimatedMinutes": 24,
+      "kubernetesVersion": "v1.32",
+      "prerequisites": ["l3-statefulset-daemonset-jobs"],
+      "certDomains": ["CKA", "CKAD"],
+      "commands": ["kubectl taint nodes worker-1 gpu=true:NoSchedule", "kubectl describe pod unschedulable"],
+      "concepts": ["Filter & Score", "Taints & Tolerations", "nodeAffinity", "topologySpreadConstraints"],
+      "narrativeBlocks": [
+        {
+          "heading": "Taints Repel; Affinity Attracts",
+          "body": "A toleration allows a Pod to land on a tainted node—it does not force it there. Combine taints/tolerations with nodeAffinity to dedicate specialized nodes exclusively."
+        }
+      ],
+      "yamlSnippet": {
+        "filename": "pod-topology-spread.yaml",
+        "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ha-frontend\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: ha-frontend\n  template:\n    metadata:\n      labels:\n        app: ha-frontend\n    spec:\n      topologySpreadConstraints:\n        - maxSkew: 1\n          topologyKey: topology.kubernetes.io/zone\n          whenUnsatisfiable: DoNotSchedule\n          labelSelector:\n            matchLabels:\n              app: ha-frontend\n      containers:\n        - name: web\n          image: nginx:1.27-alpine"
+      },
+      "diagram": {
+        "title": "kube-scheduler Two-Phase Pipeline (Filter → Score)",
+        "description": "See why a Pod becomes Pending with FailedScheduling when Filter eliminates all nodes.",
+        "nodes": [
+          { "id": "filter", "label": "1. Filter Phase", "role": "Requests, Taints, Required Affinity" },
+          { "id": "score", "label": "2. Score Phase", "role": "LeastAllocated, Preferred Affinity" },
+          { "id": "bind", "label": "3. Bind", "role": "Writes spec.nodeName" }
+        ],
+        "steps": [
+          { "id": "s1", "title": "1. Filter Infeasible Nodes", "caption": "Nodes failing CPU/memory requests or un-tolerated NoSchedule taints are eliminated.", "activeNodes": ["filter"] },
+          { "id": "s2", "title": "2. Score Surviving Nodes", "caption": "Scheduler ranks feasible nodes using resource balance and topology spread.", "activeNodes": ["filter", "score"] },
+          { "id": "s3", "title": "3. Bind Winning Node", "caption": "Highest-scoring node is bound via API Server Binding subresource.", "activeNodes": ["score", "bind"] }
+        ]
+      },
+      "modes": {
+        "guided": {
+          "summary": "Trace Filter vs Score scheduling decisions.",
+          "steps": ["Remember scheduler evaluates requests (not limits).", "Inspect DoNotSchedule vs ScheduleAnyway."],
+          "hints": ["A Pod without a matching toleration can land on untainted nodes unless nodeAffinity restricts it."]
+        },
+        "explore": {
+          "summary": "Compare PodAntiAffinity vs topologySpreadConstraints.",
+          "steps": ["Observe how maxSkew: 1 balances Pods evenly across AZs."],
+          "hints": ["PodAntiAffinity with requiredDuringScheduling can block scaling above node count."]
+        },
+        "challenge": {
+          "summary": "A Pod stays Pending: 0/3 nodes are available: 1 node(s) had untolerated taint, 2 Insufficient cpu.",
+          "steps": ["Determine whether adding a toleration or lowering CPU request resolves scheduling safely."],
+          "hints": ["Never remove control-plane NoSchedule taints for regular app workloads."]
+        }
+      },
+      "checks": [
+        {
+          "id": "chk-l3-sched-1",
+          "prompt": "Which resource field does kube-scheduler use to decide whether a node has enough CPU/memory capacity to host a Pod?",
+          "options": ["resources.limits", "resources.requests", "ephemeral-storage limits only", "restartPolicy"],
+          "correctIndex": 1,
+          "explanation": "kube-scheduler checks allocatable node resources against Pod resources.requests during the Filter phase; limits are enforced at runtime by cgroups."
+        }
+      ],
+      "hasRealLab": true,
+      "officialRefs": [
+        {
+          "label": "Kubernetes Scheduler & Affinity",
+          "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/"
         }
       ]
     }

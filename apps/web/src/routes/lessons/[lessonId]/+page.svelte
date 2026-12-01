@@ -15,6 +15,7 @@
 		Terminal
 	} from 'lucide-svelte';
 	import InteractiveDiagram from '#lib/components/InteractiveDiagram.svelte';
+	import KnowledgeCheck from '#lib/components/KnowledgeCheck.svelte';
 	import { LESSONS } from '#lib/data/curriculum.ts';
 	import { getUnmetPrerequisites, learningState } from '#lib/stores/learning.svelte.ts';
 	import type { LearningMode, WorkspaceLayout } from '#lib/types/learning.ts';
@@ -239,6 +240,10 @@
 						{/if}
 					</div>
 				</section>
+
+				{#if data.lesson.checks && data.lesson.checks.length > 0}
+					<KnowledgeCheck checks={data.lesson.checks} />
+				{/if}
 			</div>
 		{/if}
 
