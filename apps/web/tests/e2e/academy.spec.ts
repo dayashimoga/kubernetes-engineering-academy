@@ -248,4 +248,49 @@ test.describe('Core Learning Workflows, Search & Performance', () => {
 			.analyze();
 		expect(lightConsole.violations).toEqual([]);
 	});
+
+	test('Architecture Studio validates SPOFs, exports restricted YAML, saves to /portfolio, and passes WCAG 2.2 AA', async ({
+		page
+	}) => {
+		await page.goto('/studio');
+		await page.waitForSelector('html[data-kea-ready="true"]');
+
+		await expect(page.getByRole('heading', { name: 'Multi-AZ Production SaaS Platform' })).toBeVisible();
+		await expect(page.getByText(/100% · Production Ready/)).toBeVisible();
+
+		// Switch to broken Guided Challenge and confirm SPOF + NetPol findings trigger cleanly
+		await page.locator('#studio-project-select').selectOption('proj-ha-ecommerce');
+		await expect(page.getByText('Control Plane Single Point of Failure / Split-Brain Risk')).toBeVisible();
+		await expect(page.getByText('Exposed Ingress Without Zero-Trust NetworkPolicy')).toBeVisible();
+
+		// Toggle YAML Export and Save to Portfolio
+		await page.getByRole('button', { name: 'Export Kubernetes YAML' }).click();
+		await expect(page.getByText(/pod-security\.kubernetes\.io\/enforce: restricted/)).toBeVisible();
+		await page.getByRole('button', { name: 'Save to Portfolio' }).click();
+		await expect(page.getByRole('status')).toContainText('Saved');
+
+		// Dark + Light WCAG 2.2 AA scan on /studio
+		const studioDark = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(studioDark.violations).toEqual([]);
+
+		await page.getByRole('button', { name: 'Toggle color theme' }).click();
+		const studioLight = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(studioLight.violations).toEqual([]);
+
+		// Navigate to /portfolio and verify saved design + Markdown report export
+		await page.goto('/portfolio');
+		await page.waitForSelector('html[data-kea-ready="true"]');
+		await expect(page.getByRole('heading', { name: 'Broken Dev Checkout (Fix to HA)' })).toBeVisible();
+		await page.getByRole('button', { name: 'Export Markdown Report' }).click();
+		await expect(page.getByText(/Verified Learner Portfolio/)).toBeVisible();
+
+		const portfolioScan = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect(portfolioScan.violations).toEqual([]);
+	});
 });

@@ -171,3 +171,10 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 - Implemented deterministic client-side constraint validator, resource/monthly cost estimator, 4 reference enterprise blueprints, 2 guided architecture projects, and multi-document Kubernetes YAML generator (`exportKubernetesYaml`) in `apps/web/src/lib/studio/engine.ts` (+ Vitest suite `engine.test.ts`).
 - Built Portfolio sync client (`apps/web/src/lib/api/studio.ts`) and custom `@xyflow/svelte` node card (`ArchNodeCard.svelte`).
 - Built `/studio` Interactive Architecture Studio with node palette, keyboard-accessible inspector (replicas, AZs, PSS profile, PDB, flow links), live validation scorecard, YAML export view, and Accessible Topology Table toggle (`check:web` 0 warnings, 37/37 Vitest, `build:web` OK).
+
+
+## [2026-12-01] — Stage 7 / Phase 7 / S7-P7-SP3
+### Added
+- Built `/portfolio` verifiable engineering portfolio view (`apps/web/src/routes/portfolio/+page.svelte`) aggregating Track `T0`–`T10` completion mastery, server-graded scenario attempts, saved Architecture Studio blueprints, and Markdown summary report generation.
+- Extended Global Search (`apps/web/src/lib/search/index.ts`, `SearchModal.svelte`) with a `Studio` filter indexing all 4 reference blueprints and 2 guided architecture projects, and added `/studio` and `/portfolio` navigation links to `AppShell.svelte`.
+- Expanded Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA test coverage across `/studio` and `/portfolio` (21/21 passing).

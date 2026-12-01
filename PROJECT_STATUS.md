@@ -1,9 +1,9 @@
 # Project Status
 
 **Last Updated**: 2026-12-01  
-**Active Stage**: Stage 7 — Architecture Studio (`IN_PROGRESS`)  
-**Active Phase**: Phase 7 — Interactive Architecture Studio, Constraint Validator & Portfolio (`IN_PROGRESS`)  
-**Active Subphase**: `S7-P7-SP3` (`IN_PROGRESS`) — `S7-P7-SP2` (`COMPLETED`)  
+**Active Stage**: Stage 7 — Architecture Studio (`COMPLETED` pending Stage 8 confirmation)  
+**Active Phase**: Phase 7 — Interactive Architecture Studio, Constraint Validator & Portfolio (`COMPLETED`)  
+**Active Subphase**: `S7-P7-SP3` (`COMPLETED`) — Awaiting explicit confirmation before Stage 8  
 **License**: Apache-2.0 (`LICENSE`)  
 **GitHub Remote Status**: Created and pushed to `https://github.com/dayashimoga/kubernetes-engineering-academy` (`main`).
 
@@ -50,4 +50,4 @@
 | `S6-P6-SP3` | `/scenarios` catalog, Incident Console UI, search & Playwright E2E | Frontend + Scenarios + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `/scenarios` + `/scenarios/[id]`, search indexed, 34/34 Vitest, 20/20 Playwright + axe-core WCAG 2.2 AA |
 | `S7-P7-SP1` | Studio contracts, Go `studio` validator, blueprints & `/api/v1/studio/*` | Architecture + Backend | Medium | 90 min | 2026-12-01 | `COMPLETED` | `studio` module (`90.5%`), 4 enterprise blueprints, SPOF/NetPol/KMS/PSS/PDB checks, `-race` pass |
 | `S7-P7-SP2` | Deterministic TS validator, YAML generator & `/studio` canvas | Architecture + Frontend | Large | 120 min | 2026-12-01 | `COMPLETED` | `studio/engine.ts` (`37/37` Vitest), `ArchNodeCard`, `/studio` `@xyflow/svelte` + YAML bundle export, `0` warnings |
-| `S7-P7-SP3` | `/portfolio` showcase, Global Search indexing & Playwright E2E | Frontend + QA | Medium | 90 min | 2026-12-01 | `IN_PROGRESS` | Active subphase |
+| `S7-P7-SP3` | `/portfolio` showcase, Global Search indexing & Playwright E2E | Frontend + QA | Medium | 90 min | 2026-12-01 | `COMPLETED` | `/portfolio` Markdown export, `Studio` search filter, 37/37 Vitest, 21/21 Playwright + axe-core WCAG 2.2 AA |

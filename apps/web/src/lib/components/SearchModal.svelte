@@ -15,6 +15,7 @@
 		{ id: 'all', label: 'All' },
 		{ id: 'lesson', label: 'Lessons' },
 		{ id: 'scenario', label: 'Scenarios' },
+		{ id: 'studio', label: 'Studio' },
 		{ id: 'diagram', label: 'Diagrams' },
 		{ id: 'command', label: 'Commands' },
 		{ id: 'yaml', label: 'YAML' },

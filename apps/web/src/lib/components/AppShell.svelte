@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import {
+		Award,
 		BookOpen,
+		Box,
 		Compass,
 		Cpu,
 		Flame,
@@ -195,6 +197,26 @@
 				<Flame class="h-5 w-5" aria-hidden="true" />
 			</a>
 			<a
+				href="/studio"
+				aria-label="Architecture Studio"
+				aria-current={pathname.startsWith('/studio') ? 'page' : undefined}
+				class="flex h-11 w-11 items-center justify-center rounded-xl {pathname.startsWith('/studio')
+					? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+					: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'}"
+			>
+				<Box class="h-5 w-5" aria-hidden="true" />
+			</a>
+			<a
+				href="/portfolio"
+				aria-label="Engineering Portfolio"
+				aria-current={pathname.startsWith('/portfolio') ? 'page' : undefined}
+				class="flex h-11 w-11 items-center justify-center rounded-xl {pathname.startsWith('/portfolio')
+					? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+					: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'}"
+			>
+				<Award class="h-5 w-5" aria-hidden="true" />
+			</a>
+			<a
 				href={`/lessons/${learningState.nextLessonId}`}
 				aria-label="Current Lesson"
 				aria-current={pathname.startsWith('/lessons') ? 'page' : undefined}
@@ -273,6 +295,26 @@
 						>
 							<Flame class="h-4 w-4" aria-hidden="true" />
 							<span>Incident Scenarios</span>
+						</a>
+						<a
+							href="/studio"
+							aria-current={pathname.startsWith('/studio') ? 'page' : undefined}
+							class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium {pathname.startsWith('/studio')
+								? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+								: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
+						>
+							<Box class="h-4 w-4" aria-hidden="true" />
+							<span>Architecture Studio</span>
+						</a>
+						<a
+							href="/portfolio"
+							aria-current={pathname.startsWith('/portfolio') ? 'page' : undefined}
+							class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium {pathname.startsWith('/portfolio')
+								? 'bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+								: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
+						>
+							<Award class="h-4 w-4" aria-hidden="true" />
+							<span>Portfolio</span>
 						</a>
 						<a
 							href={`/lessons/${learningState.nextLessonId}`}
@@ -436,6 +478,24 @@
 							class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-elevated)]"
 						>
 							Incident Scenarios
+						</a>
+					</li>
+					<li>
+						<a
+							href="/studio"
+							onclick={() => (learningState.mobileDrawerOpen = false)}
+							class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-elevated)]"
+						>
+							Architecture Studio
+						</a>
+					</li>
+					<li>
+						<a
+							href="/portfolio"
+							onclick={() => (learningState.mobileDrawerOpen = false)}
+							class="block rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-elevated)]"
+						>
+							Engineering Portfolio
 						</a>
 					</li>
 					{#each TRACKS as track}

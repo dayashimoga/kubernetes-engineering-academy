@@ -71,3 +71,11 @@ Organized strictly into **Stages → Phases → Subphases**. Execution advances 
 | `S6-P6-SP1` | Scenario DSL schema (`@kea/contracts`), 10 real-world scenario suites (`content/scenarios/`), compiled catalog & validator CLI | Scenarios + Kubernetes + QA | Medium | 90 min |
 | `S6-P6-SP2` | Backend `scenarios` module: deterministic fault injection lifecycle, server-side cluster-state grader (`observed` vs `expected`), attempt history & Go tests | Backend + Lab Infra + Scenarios | Medium | 120 min |
 | `S6-P6-SP3` | Frontend `/scenarios` catalog, interactive `/scenarios/[scenarioId]` Incident Console, Global Search indexing & Playwright WCAG 2.2 AA E2E | Frontend + Scenarios + QA | Medium | 90 min |
+
+## Stage 7 → Phase 7 Breakdown (`COMPLETED`)
+
+| Subphase ID | Objective | Assigned Agent(s) | Complexity | Max Budget |
+| --- | --- | --- | --- | --- |
+| `S7-P7-SP1` | Architecture Studio contracts (`@kea/contracts`), Go `studio` module (constraint checker, 4 enterprise blueprints, 3 guided projects, `/api/v1/studio/*`) & Go tests | Architecture + Backend + Security | Medium | 90 min |
+| `S7-P7-SP2` | Deterministic TS constraint & YAML export engine (`src/lib/studio/`), interactive `@xyflow/svelte` Architecture Studio (`/studio`) & accessible graph view | Architecture + Visualization + Frontend | Large | 120 min |
+| `S7-P7-SP3` | Learner `/portfolio` view (mastery, scenarios, saved architectures, export), Global Search indexing & Playwright WCAG 2.2 AA E2E | Frontend + QA + Perf/A11y | Medium | 90 min |

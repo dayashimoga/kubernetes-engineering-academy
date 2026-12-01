@@ -1,6 +1,7 @@
 import { getAllLessons, TRACKS } from '#lib/data/curriculum.ts';
 import { SCENARIOS } from '#lib/data/scenarios.ts';
 import { SIMULATORS } from '#lib/sim/engines.ts';
+import { GUIDED_PROJECTS, REFERENCE_BLUEPRINTS } from '#lib/studio/engine.ts';
 import type { SearchDocument } from '#lib/types/learning.ts';
 
 export type SearchFilterKind = 'all' | SearchDocument['kind'];
@@ -27,6 +28,28 @@ export function buildSearchCorpus(): SearchDocument[] {
 			subtitle: `Scenario (${scn.category} · ${scn.difficulty}) · ${scn.symptoms[0] ?? ''}`,
 			href: `/scenarios/${scn.id}`,
 			keywords: [scn.category, scn.difficulty, ...scn.certDomains, ...scn.symptoms]
+		});
+	}
+
+	for (const bp of REFERENCE_BLUEPRINTS) {
+		docs.push({
+			id: `studio:bp:${bp.id}`,
+			kind: 'studio',
+			title: `${bp.title} (Architecture Blueprint)`,
+			subtitle: `${bp.industry} · ${bp.summary}`,
+			href: '/studio',
+			keywords: [bp.industry, ...bp.certDomains, 'architecture', 'blueprint']
+		});
+	}
+
+	for (const proj of GUIDED_PROJECTS) {
+		docs.push({
+			id: `studio:proj:${proj.id}`,
+			kind: 'studio',
+			title: `${proj.title} (Guided Architecture Project)`,
+			subtitle: `Difficulty: ${proj.difficulty} · Architecture Studio`,
+			href: '/studio',
+			keywords: ['architecture', 'studio', 'project', ...proj.requirements]
 		});
 	}
 

@@ -373,6 +373,12 @@
 - **Requirements**: `REQ-ARCH-001`, `REQ-ARCH-002`, `REQ-PORT-001`, `NFR-A11Y-001`, `NFR-PERF-001`
 - **Dependencies**: `S7-P7-SP2` (`COMPLETED`)
 - **Tasks**:
-  - [ ] Build `/portfolio` displaying completed lessons & track mastery, saved Architecture Studio designs with constraint scores & JSON/Markdown portfolio export, and optional backend sync.
-  - [ ] Index all 4 enterprise blueprints and 2 guided architecture projects in Global Search (`apps/web/src/lib/search/index.ts`) and add `/studio` + `/portfolio` navigation entries in `AppShell.svelte`.
-  - [ ] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA tests covering `/studio` (SPOF injection & validation, YAML export, Save to Portfolio, Dark+Light accessibility scans) and `/portfolio`, then run full Stage 7 gate.
+  - [x] Build `/portfolio` displaying completed lessons & track mastery, saved Architecture Studio designs with constraint scores & JSON/Markdown portfolio export, and optional backend sync.
+  - [x] Index all 4 enterprise blueprints and 2 guided architecture projects in Global Search (`apps/web/src/lib/search/index.ts`) and add `/studio` + `/portfolio` navigation entries in `AppShell.svelte`.
+  - [x] Add Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA tests covering `/studio` (SPOF injection & validation, YAML export, Save to Portfolio, Dark+Light accessibility scans) and `/portfolio`, then run full Stage 7 gate.
+- **Status**: `COMPLETED` (2026-12-01)
+- **Evidence**:
+  - `pnpm validate:agents`, `pnpm validate:docs`, `pnpm validate:curriculum`, `pnpm validate:scenarios` -> all passed cleanly.
+  - `pnpm check:web` -> 0 errors, 0 warnings; `pnpm test:web` -> 10 files / 37 tests passed; `pnpm build:web` succeeded.
+  - `pnpm --filter @kea/web test:e2e --workers=2` -> 21/21 Playwright tests passed including `/studio` guided challenge SPOF/NetPol validation, YAML export, Save to Portfolio, Dark+Light WCAG 2.2 AA scans, and `/portfolio` Markdown report export.
+- **Phase 7 Gate**: Stage 7 → Phase 7 completed and validated. Waiting for explicit user confirmation before starting Stage 8 (Provider-Independent AI Mentor Gateway, Secret Redaction & Adaptive Learning Paths).
