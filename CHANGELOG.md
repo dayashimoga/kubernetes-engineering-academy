@@ -252,3 +252,4 @@ All notable changes to **Kubernetes Engineering Academy** are documented in this
 ## [v0.1.0] — 2026-12-01 — Release Tag
 ### Release
 - Enabled `v*` tag push trigger and automatic GitHub Release creation in `.github/workflows/release.yml` and published tag `v0.1.0`.
+- Added `GH_REPO` environment binding in `release.yml` (`publish-assets`) so `gh release create/upload` works cleanly without checking out `.git`.

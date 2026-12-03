@@ -57,6 +57,7 @@ jobs:
       - name: Archive multi-file web bundle & upload per-app assets to Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           mkdir -p release-upload
@@ -68,9 +69,12 @@ jobs:
           for target in kea-backend kea-lab-agent kea-desktop-windows kea-desktop-linux kea-desktop-macos kea-android; do
             if [ -d "release-artifacts/$target" ]; then
               for file in release-artifacts/$target/*; do
+                [ -f "$file" ] || continue
                 base="$(basename "$file")"
                 if [ "$base" = "SHA256SUMS.txt" ]; then
                   cp "$file" "release-upload/${target}.SHA256SUMS.txt"
+                elif [ "$base" = "${target}.spdx.json" ]; then
+                  cp "$file" "release-upload/${target}.spdx.json"
                 else
                   cp "$file" "release-upload/${target}-${base}"
                 fi
